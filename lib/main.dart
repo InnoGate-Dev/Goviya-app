@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:goviya_app/startup.dart';
 
 import 'login.dart';
 
@@ -17,7 +18,7 @@ class GoviyaApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         fontFamily: 'Poppins',
       ),
-      home: const LoginScreen(),
+      home: const Startup(),
     );
   }
 }
