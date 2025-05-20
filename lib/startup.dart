@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:goviya_app/login.dart';
+import 'package:goviya_app/authentication/login.dart';
+import 'package:goviya_app/authentication/signup.dart';
 
 class Startup extends StatelessWidget {
   const Startup({Key? key}) : super(key: key);
@@ -30,6 +31,9 @@ class Startup extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Navigate to login screen
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF5C8D69),
@@ -55,7 +59,7 @@ class Startup extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      MaterialPageRoute(builder: (context) => const SignupScreen()),
                     );
                   },
                   style: OutlinedButton.styleFrom(

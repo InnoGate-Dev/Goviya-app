@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/startup.dart';
 
-import 'login.dart';
+import 'authentication/login.dart';
 
 void main() {
   runApp(const GoviyaApp());

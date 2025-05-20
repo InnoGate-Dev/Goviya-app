@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:goviya_app/authentication/signup.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -156,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 24),
               const Center(
                 child: Text(
-                  'Or Login with',
+                  '-- Or --',
                   style: TextStyle(
                     color: Colors.black54,
                     fontSize: 14,
@@ -169,20 +170,32 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Google login button only
-                  Container(
-                    width: 60,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                    child: Center(
-                      child: Image.asset(
-                        'assets/images/google_logo.png',
-                        height: 24,
+                  ElevatedButton(
+                    onPressed: () {
+                      // Handle Google login
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        side: BorderSide(color: Colors.grey.shade300),
                       ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          'assets/images/google_logo.png',
+                          height: 24,
+                        ),
+                        const SizedBox(width: 10),
+                        const Text(
+                          "Login with Google",
+                          style: TextStyle(color: Colors.black),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -203,6 +216,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   GestureDetector(
                     onTap: () {
                       // Navigate to register screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SignupScreen()),
+                      );
                     },
                     child: const Text(
                       "Register Now",
@@ -223,12 +240,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
-// Don't forget to add the Google logo asset to your project:
-// - Add the image to assets/images/google_logo.png
-// - Update pubspec.yaml:
-/*
-flutter:
-  assets:
-    - assets/images/google_logo.png
-*/
