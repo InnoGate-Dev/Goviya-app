@@ -547,7 +547,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             ),
                             const SizedBox(width: 10),
                             const Text(
-                              "Sign with Google",
+                              "SignUp with Google",
                               style: TextStyle(color: Colors.black),
                             ),
                           ],

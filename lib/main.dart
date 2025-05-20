@@ -12,7 +12,7 @@ class GoviyaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Animated Login',
+      title: 'Goviya mobile app',
       theme: ThemeData(
         primarySwatch: Colors.blue,
         fontFamily: 'Poppins',
