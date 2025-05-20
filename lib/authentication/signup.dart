@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:goviya_app/authentication/login.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({Key? key}) : super(key: key);
@@ -11,30 +11,34 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _formKey = GlobalKey<FormState>();
-
   // Form controllers
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
-  final TextEditingController _dobController = TextEditingController();
-  final TextEditingController _nicController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
-  final TextEditingController _provinceController = TextEditingController();
-  final TextEditingController _districtController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _conpasswordController = TextEditingController();
+  final _dobController = TextEditingController();
+  final _nicController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _provinceController = TextEditingController();
+  final _districtController = TextEditingController();
 
+  // Password visibility
   bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
-  DateTime? _selectedDate;
+
+  // Location variables
+  Position? _currentPosition;
   bool _isGettingLocation = false;
+  bool _locationObtained = false;
+  String _locationButtonText = "Get Current Location";
+  Color _locationButtonColor = const Color(0xFF5C8D69);
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
+    _conpasswordController.dispose();
     _dobController.dispose();
     _nicController.dispose();
     _addressController.dispose();
@@ -43,19 +47,26 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  // Method to handle date picking
+  // Get current date to use as initial date for date picker
+  DateTime _selectedDate = DateTime.now();
+
+  // Handle date picking
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? DateTime.now().subtract(const Duration(days: 365 * 18)),
-      firstDate: DateTime(1900),
+      initialDate: DateTime.now().subtract(const Duration(days: 365 * 18)), // 18 years ago
+      firstDate: DateTime(1950),
       lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: ThemeData.light().copyWith(
             primaryColor: const Color(0xFF5C8D69),
-            colorScheme: const ColorScheme.light(primary: Color(0xFF5C8D69)),
-            buttonTheme: const ButtonThemeData(textTheme: ButtonTextTheme.primary),
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF5C8D69),
+            ),
+            buttonTheme: const ButtonThemeData(
+              textTheme: ButtonTextTheme.primary,
+            ),
           ),
           child: child!,
         );
@@ -65,34 +76,152 @@ class _SignupScreenState extends State<SignupScreen> {
     if (picked != null && picked != _selectedDate) {
       setState(() {
         _selectedDate = picked;
-        _dobController.text = DateFormat('dd/MM/yyyy').format(picked);
+        _dobController.text = DateFormat('yyyy-MM-dd').format(_selectedDate);
       });
     }
   }
 
-  // Method to get current location
-  void _getCurrentLocation() {
+  // Check location permissions and get current location
+  Future<void> _getCurrentLocation() async {
     setState(() {
       _isGettingLocation = true;
     });
 
-    // Simulating location fetch - in a real app, use location plugin
-    Future.delayed(const Duration(seconds: 2), () {
+    final LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      final LocationPermission requestedPermission = await Geolocator.requestPermission();
+      if (requestedPermission == LocationPermission.denied) {
+        _showLocationPermissionDialog();
+        setState(() {
+          _isGettingLocation = false;
+        });
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      _showLocationPermissionDialog();
       setState(() {
         _isGettingLocation = false;
-        // Here you would normally set the address fields with the retrieved location
-        _addressController.text = "Auto-detected Address";
-        _provinceController.text = "Auto-detected Province";
-        _districtController.text = "Auto-detected District";
+      });
+      return;
+    }
+
+    // Check if location service is enabled
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _showEnableLocationServiceDialog();
+      setState(() {
+        _isGettingLocation = false;
+      });
+      return;
+    }
+
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _currentPosition = position;
+        _isGettingLocation = false;
+        _locationObtained = true;
+        _locationButtonText = "Location Obtained";
+        _locationButtonColor = Colors.lightGreen;
       });
 
+      print('LOCATION: Lat: ${position.latitude}, Lng: ${position.longitude}');
+
+    } catch (e) {
+      print('Error getting location: $e');
+      setState(() {
+        _isGettingLocation = false;
+      });
+    }
+  }
+
+  // Show dialog to request permission
+  void _showLocationPermissionDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Location Permission Required'),
+          content: const Text('Please enable location permissions to continue. This app needs access to your location.'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                openAppSettings();
+              },
+              child: const Text('Enable'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Show dialog to enable location service
+  void _showEnableLocationServiceDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Location Service Disabled'),
+          content: const Text('Please enable location services to continue.'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Geolocator.openLocationSettings();
+              },
+              child: const Text('Enable'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Submit form and print all details
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      // Print all details to console
+      print('REGISTRATION DETAILS:');
+      print('Name: ${_nameController.text}');
+      print('Email: ${_emailController.text}');
+      print('Password: ${_passwordController.text}');
+      print('Date of Birth: ${_dobController.text}');
+      print('NIC: ${_nicController.text}');
+      print('Address: ${_addressController.text}');
+      print('Province: ${_provinceController.text}');
+      print('District: ${_districtController.text}');
+
+      if (_currentPosition != null) {
+        print('Latitude: ${_currentPosition!.latitude}');
+        print('Longitude: ${_currentPosition!.longitude}');
+      } else {
+        print('Location: Not provided');
+      }
+
+      // Here you would normally submit to an API or database
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Location detected successfully!'),
-          backgroundColor: Color(0xFF5C8D69),
-        ),
+        const SnackBar(content: Text('Registration details submitted!')),
       );
-    });
+    }
   }
 
   @override
@@ -106,273 +235,358 @@ class _SignupScreenState extends State<SignupScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              children: [
-                // Header text
-                const SizedBox(height: 12),
-                const Text(
-                  'Hello! Register to get',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-                const Text(
-                  'started',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 30),
-
-                // Name field
-                _buildTextField(
-                  controller: _nameController,
-                  hintText: 'Name',
-                  keyboardType: TextInputType.name,
-                ),
-                const SizedBox(height: 16),
-
-                // Email field
-                _buildTextField(
-                  controller: _emailController,
-                  hintText: 'Email',
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                const SizedBox(height: 16),
-
-                // Date of Birth field
-                GestureDetector(
-                  onTap: () => _selectDate(context),
-                  child: AbsorbPointer(
-                    child: _buildTextField(
-                      controller: _dobController,
-                      hintText: 'Date of Birth',
-                      keyboardType: TextInputType.datetime,
-                      suffixIcon: const Icon(Icons.calendar_today, size: 20),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // NIC field
-                _buildTextField(
-                  controller: _nicController,
-                  hintText: 'NIC',
-                  keyboardType: TextInputType.text,
-                ),
-                const SizedBox(height: 16),
-
-                // Address field
-                _buildTextField(
-                  controller: _addressController,
-                  hintText: 'Address',
-                  keyboardType: TextInputType.streetAddress,
-                ),
-                const SizedBox(height: 16),
-
-                // Province field
-                _buildTextField(
-                  controller: _provinceController,
-                  hintText: 'Province',
-                  keyboardType: TextInputType.text,
-                ),
-                const SizedBox(height: 16),
-
-                // District field
-                _buildTextField(
-                  controller: _districtController,
-                  hintText: 'District',
-                  keyboardType: TextInputType.text,
-                ),
-                const SizedBox(height: 16),
-
-                // Get Location button
-                SizedBox(
-                  height: 44,
-                  child: ElevatedButton.icon(
-                    onPressed: _isGettingLocation ? null : _getCurrentLocation,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey[200],
-                      foregroundColor: Colors.black87,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    icon: _isGettingLocation
-                        ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF5C8D69)),
-                      ),
-                    )
-                        : const Icon(Icons.location_on, size: 20),
-                    label: Text(_isGettingLocation ? 'Getting location...' : 'Get current location'),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Password field
-                _buildTextField(
-                  controller: _passwordController,
-                  hintText: 'Password',
-                  obscureText: _obscurePassword,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.grey,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Confirm password field
-                _buildTextField(
-                  controller: _confirmPasswordController,
-                  hintText: 'Confirm password',
-                  obscureText: _obscureConfirmPassword,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.grey,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureConfirmPassword = !_obscureConfirmPassword;
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Register button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // Handle registration
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF5C8D69),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      'Register',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Or Register with
-                const SizedBox(height: 20),
-                const Center(
-                  child: Text(
-                    'Or Register with',
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Welcome text
+                  const Text(
+                    'Hello! Register to get',
                     style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 14,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
                   ),
-                ),
+                  const Text(
+                    'started',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
 
-                // Google login button only
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () {
-                        // Handle Google login
-                      },
+                  // Form Fields
+                  _buildTextField(
+                    controller: _nameController,
+                    hintText: 'Name',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your name';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _emailController,
+                    hintText: 'Email',
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your email';
+                      }
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                        return 'Please enter a valid email';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Date of Birth field
+                  GestureDetector(
+                    onTap: () => _selectDate(context),
+                    child: AbsorbPointer(
+                      child: _buildTextField(
+                        controller: _dobController,
+                        hintText: 'Date of Birth',
+                        suffixIcon: const Icon(Icons.calendar_today, size: 20),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please select your date of birth';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _nicController,
+                    hintText: 'NIC',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your NIC';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _addressController,
+                    hintText: 'Address',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your address';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _provinceController,
+                    hintText: 'Province',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your province';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _districtController,
+                    hintText: 'District',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your district';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  // Password field
+                  TextFormField(
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
+                    decoration: InputDecoration(
+                      hintText: 'Password',
+                      fillColor: Colors.grey[200],
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          color: Colors.grey,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your password';
+                      }
+                      if (value.length < 6) {
+                        return 'Password must be at least 6 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  TextFormField(
+                    controller: _conpasswordController,
+                    obscureText: _obscurePassword,
+                    decoration: InputDecoration(
+                      fillColor: Colors.grey[200],
+                      hintText: 'Confirmed Password',
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          color: Colors.grey,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your password';
+                      }
+                      if (value.length < 6) {
+                        return 'Password must be at least 6 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  // Get Location Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _isGettingLocation ? null : _getCurrentLocation,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        elevation: 0,
+                        backgroundColor: _locationButtonColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
-                          side: BorderSide(color: Colors.grey.shade300),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        disabledBackgroundColor: Colors.grey.shade400,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      child: _isGettingLocation
+                          ? const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Image.asset(
-                            'assets/images/google_logo.png',
-                            height: 24,
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           ),
-                          const SizedBox(width: 10),
-                          const Text(
-                            "Signup with Google",
-                            style: TextStyle(color: Colors.black),
+                          SizedBox(width: 12),
+                          Text(
+                              'Getting Location...',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              )
                           ),
                         ],
+                      )
+                          : Text(
+                        _locationButtonText,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 24),
 
-                // Already have an account
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Already have an account? ",
+                  // Register Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _submitForm,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF5C8D69),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text(
+                        'Register',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Or Register with text
+                  const Center(
+                    child: Text(
+                      "Or Register with",
                       style: TextStyle(
                         color: Colors.black54,
                         fontSize: 14,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        // Navigate to login screen
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) =>
-                              LoginScreen()),
-                        );
-                      },
-                      child: const Text(
-                        "Login Now",
-                        style: TextStyle(
-                          color: Color(0xFF5C8D69),
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
+                  ),
+
+                  // Google login button
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          // Handle Google login
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/images/google_logo.png',
+                              height: 24,
+                            ),
+                            const SizedBox(width: 10),
+                            const Text(
+                              "Sign with Google",
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 30),
-              ],
+                    ],
+                  ),
+
+                  // Already have an account
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        "Already have an account? ",
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          // Navigate to login screen
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text(
+                          "Login Now",
+                          style: TextStyle(
+                            color: Color(0xFF5C8D69),
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ),
@@ -380,17 +594,16 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // Helper method to build text fields
+  // Helper method to create consistent text fields
   Widget _buildTextField({
     required TextEditingController controller,
     required String hintText,
     TextInputType keyboardType = TextInputType.text,
-    bool obscureText = false,
+    String? Function(String?)? validator,
     Widget? suffixIcon,
   }) {
     return TextFormField(
       controller: controller,
-      obscureText: obscureText,
       keyboardType: keyboardType,
       decoration: InputDecoration(
         hintText: hintText,
@@ -406,13 +619,7 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
         suffixIcon: suffixIcon,
       ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Please enter $hintText';
-        }
-        return null;
-      },
+      validator: validator,
     );
   }
 }
-
