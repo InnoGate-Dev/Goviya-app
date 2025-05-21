@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
+import 'package:goviya_app/profile/profile_screen.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({Key? key}) : super(key: key);
@@ -31,29 +32,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
-        body: Stack(
-          children: [
-            const Center(child: Text("Profile Page Content")),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+        body: ProfileScreen(),
         bottomNavigationBar: NavBar(currentIndex: 3),
       ),
     );

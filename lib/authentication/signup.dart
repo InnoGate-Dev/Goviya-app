@@ -22,6 +22,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _addressController = TextEditingController();
   final _provinceController = TextEditingController();
   final _districtController = TextEditingController();
+  final _contactnumberController = TextEditingController();
 
   // Password visibility
   bool _obscurePassword = true;
@@ -44,6 +45,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _addressController.dispose();
     _provinceController.dispose();
     _districtController.dispose();
+    _contactnumberController.dispose();
     super.dispose();
   }
 
@@ -322,6 +324,23 @@ class _SignupScreenState extends State<SignupScreen> {
                       return null;
                     },
                   ),
+                  const SizedBox(height: 16),
+
+                  _buildTextField(
+                    controller: _contactnumberController,
+                    hintText: 'Contact Number',
+                    keyboardType: TextInputType.phone, // This brings up the number pad
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your contact number';
+                      } else if (!RegExp(r'^\d{10}$').hasMatch(value)) {
+                        return 'Enter a valid 10-digit contact number';
+                      }
+                      return null;
+                    },
+                  ),
+
+
                   const SizedBox(height: 16),
 
                   _buildTextField(

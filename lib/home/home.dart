@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 
+import 'dashboard.dart';
+
 class HomePage extends StatelessWidget {
   const HomePage({Key? key}) : super(key: key);
 
@@ -32,27 +34,10 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
+
         body: Stack(
           children: [
-            const Center(child: Text("Home Page Content")),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            Dashboard()
           ],
         ),
         bottomNavigationBar: NavBar(currentIndex: 0),
