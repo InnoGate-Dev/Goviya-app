@@ -1,73 +1,45 @@
 import 'package:flutter/material.dart';
 
 class RecentActivitiesSection extends StatelessWidget {
-  const RecentActivitiesSection({Key? key}) : super(key: key);
+  const RecentActivitiesSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Recent Activities',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+    return Container(
+      color: Colors.grey[100], // Light background matching dashboard
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Recent Activities',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        ActivityItem(
-          icon: Icons.cloud_outlined,
-          title: 'Updated weather forecast',
-          subtitle: '10:30 AM',
-          onTap: () {
-            // Handle tap
-          },
-        ),
-        const SizedBox(height: 12),
-        ActivityItem(
-          icon: Icons.location_on_outlined,
-          title: 'Location updated to New York',
-          subtitle: 'Yesterday',
-          onTap: () {
-            // Handle tap
-          },
-        ),
-        const SizedBox(height: 16),
-        _buildQuickActions(),
-      ],
-    );
-  }
-
-  Widget _buildQuickActions() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        QuickActionButton(
-          icon: Icons.cloud,
-          onTap: () {
-            // Handle tap
-          },
-        ),
-        QuickActionButton(
-          icon: Icons.access_time,
-          onTap: () {
-            // Handle tap
-          },
-        ),
-        QuickActionButton(
-          icon: Icons.map,
-          onTap: () {
-            // Handle tap
-          },
-        ),
-        QuickActionButton(
-          icon: Icons.settings,
-          onTap: () {
-            // Handle tap
-          },
-        ),
-      ],
+          const SizedBox(height: 16),
+          ActivityItem(
+            icon: Icons.cloud_outlined,
+            title: 'Updated weather forecast',
+            subtitle: '10:30 AM',
+            onTap: () {
+              // Handle tap
+            },
+          ),
+          const SizedBox(height: 12),
+          ActivityItem(
+            icon: Icons.location_on_outlined,
+            title: 'Location updated to New York',
+            subtitle: 'Yesterday',
+            onTap: () {
+              // Handle tap
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
     );
   }
 }
@@ -79,12 +51,12 @@ class ActivityItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const ActivityItem({
-    Key? key,
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +80,12 @@ class ActivityItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.green[100], // Light color matching dashboard
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
-                color: Colors.blue,
+                color: Colors.green[600], // Darker shade for contrast
               ),
             ),
             const SizedBox(width: 16),
@@ -126,6 +98,7 @@ class ActivityItem extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
+                      color: Colors.black87,
                     ),
                   ),
                   Text(
@@ -155,10 +128,10 @@ class QuickActionButton extends StatelessWidget {
   final VoidCallback onTap;
 
   const QuickActionButton({
-    Key? key,
+    super.key,
     required this.icon,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +153,7 @@ class QuickActionButton extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          color: Colors.blue,
+          color: Colors.green[600], // Matching dashboard color scheme
         ),
       ),
     );

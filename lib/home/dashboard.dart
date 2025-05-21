@@ -10,8 +10,8 @@ class Dashboard extends StatelessWidget {
       color: Colors.grey[100], // Light background color
       child: GridView.count(
         crossAxisCount: 2, // Two columns
-        crossAxisSpacing: 16.0, // Spacing between columns
-        mainAxisSpacing: 16.0, // Spacing between rows
+        crossAxisSpacing: 8.0, // Spacing between columns
+        mainAxisSpacing: 8.0, // Spacing between rows
         childAspectRatio: 1.0, // Square cards (width = height)
         shrinkWrap: true, // Prevent GridView from taking infinite height
         physics: const NeverScrollableScrollPhysics(), // Disable scrolling
@@ -66,6 +66,7 @@ class Dashboard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+
             Icon(icon, size: 40, color: iconColor),
             const SizedBox(height: 8.0),
             Text(
@@ -76,7 +77,7 @@ class Dashboard extends StatelessWidget {
                 color: Colors.black87,
               ),
             ),
-            const SizedBox(height: 4.0),
+            const SizedBox(height: 8.0),
             Text(
               label,
               style: const TextStyle(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 
+import 'advertisement.dart';
+
 class ExplorePage extends StatelessWidget {
   const ExplorePage({Key? key}) : super(key: key);
 
@@ -25,25 +27,7 @@ class ExplorePage extends StatelessWidget {
         ),
         body: Stack(
           children: [
-            const Center(child: Text("Explore Page Content")),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            BleDeviceScreen(),
           ],
         ),
         bottomNavigationBar: NavBar(currentIndex: 1),
