@@ -46,7 +46,7 @@ class ExplorePage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: NavBar(),
+        bottomNavigationBar: NavBar(currentIndex: 1),
       ),
     );
   }

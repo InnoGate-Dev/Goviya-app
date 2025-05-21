@@ -46,7 +46,7 @@ class MessagePage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: NavBar(),
+        bottomNavigationBar: NavBar(currentIndex: 2),
       ),
     );
   }

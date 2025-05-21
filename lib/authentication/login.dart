@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:goviya_app/authentication/signup.dart';
 import 'package:goviya_app/home/home.dart';
 
+import '../app_content.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
 
@@ -137,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () {
                     // Handle login
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => HomePage()),
+                      MaterialPageRoute(builder: (context) => AppContent()),
                     );
                   },
                   style: ElevatedButton.styleFrom(

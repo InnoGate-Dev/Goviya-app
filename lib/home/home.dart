@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 
@@ -56,7 +55,7 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: NavBar(),
+        bottomNavigationBar: NavBar(currentIndex: 0),
       ),
     );
   }

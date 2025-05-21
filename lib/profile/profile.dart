@@ -54,7 +54,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: NavBar(),
+        bottomNavigationBar: NavBar(currentIndex: 3),
       ),
     );
   }
