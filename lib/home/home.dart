@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 
+import 'banner.dart';
 import 'dashboard.dart';
 
 class HomePage extends StatelessWidget {
@@ -35,9 +36,10 @@ class HomePage extends StatelessWidget {
           ],
         ),
 
-        body: Stack(
+        body: Column(
           children: [
-            Dashboard()
+            Dashboard(),
+            AdBanner(),
           ],
         ),
         bottomNavigationBar: NavBar(currentIndex: 0),
