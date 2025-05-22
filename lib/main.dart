@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/startup.dart';
 
 
-void main() {
-  runApp(const GoviyaApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Future.delayed(Duration(seconds: 2)); // optional delay
+  runApp(GoviyaApp());
 }
+
 
 class GoviyaApp extends StatelessWidget {
   const GoviyaApp({super.key});

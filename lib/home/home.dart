@@ -1,17 +1,39 @@
 import 'package:flutter/material.dart';
-//import 'package:goviya_app/home/ad_banner.dart';
 import 'package:goviya_app/home/dashboard.dart';
-//import 'package:goviya_app/home/recent_activities_section.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/home/recentactivities.dart';
-
 import 'banner.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  bool isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Ensure widgets depending on context are initialized after first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() {
+        isReady = true;
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (!isReady) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.grey[100], // Light background matching components
       appBar: AppBar(
@@ -40,7 +62,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AdBanner(), // Carousel banner
+           // const AdBanner(), // Carousel banner
             const SizedBox(height: 8.0),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -57,7 +79,7 @@ class HomePage extends StatelessWidget {
             const Dashboard(), // Grid of stats
             const SizedBox(height: 4.0),
             const RecentActivitiesSection(), // Recent activities
-            const SizedBox(height: 16.0), // Extra padding at the bottom
+            const SizedBox(height: 16.0),
           ],
         ),
       ),

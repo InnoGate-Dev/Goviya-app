@@ -16,7 +16,7 @@ class AboutScreen extends StatelessWidget {
           // App Logo
           Center(
             child: Image.asset(
-              './assets/images/ChatGPT_Image_May_21__2025__11_20_25_AM-removebg-preview.png',
+              './assets/images/logo.png',
               height: 120,
             ),
           ),

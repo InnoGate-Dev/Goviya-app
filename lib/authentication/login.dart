@@ -4,6 +4,7 @@ import 'package:goviya_app/authentication/signup.dart';
 import 'package:goviya_app/home/home.dart';
 
 import '../app_content.dart';
+import 'forgetpassword.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -119,6 +120,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: TextButton(
                   onPressed: () {
                     // Navigate to forgot password screen
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => ForgotPasswordScreen()),
+                    );
                   },
                   child: const Text(
                     'Forgot Password?',

@@ -39,10 +39,10 @@ class _NavBarState extends State<NavBar> {
         destination = const HomePage();
         break;
       case 1:
-        destination = const ExplorePage();
+        destination = const InformPage();
         break;
       case 2:
-        destination = const MessagePage();
+        destination = const ExplorePage();
         break;
       case 3:
         destination = const ProfilePage();
@@ -87,8 +87,8 @@ class _NavBarState extends State<NavBar> {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildNavItem(0, Icons.home),
-            _buildNavItem(1, Icons.explore),
-            _buildNavItem(2, Icons.eco),
+            _buildNavItem(1, Icons.eco),
+            _buildNavItem(2, Icons.explore),
             _buildNavItem(3, Icons.person),
           ],
         ),

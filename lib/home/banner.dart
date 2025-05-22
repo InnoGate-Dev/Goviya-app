@@ -7,12 +7,12 @@ class AdBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<String> imagePaths = [
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
-      './assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+      'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
     ];
 
     return Container(
