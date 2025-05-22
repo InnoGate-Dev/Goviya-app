@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/profile/profile_screen.dart';
 
+import 'accountdelete.dart';
+
 class ProfilePage extends StatelessWidget {
   const ProfilePage({Key? key}) : super(key: key);
 
@@ -29,7 +31,10 @@ class ProfilePage extends StatelessWidget {
               onSelected: (value) {
                 if (value == 1) {
                   // Handle Delete Account action
-                  print("Delete account selected");
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => DeleteAccountScreen()),
+                  );
+
                   // You can show a confirmation dialog or call delete logic here
                 }
               },
