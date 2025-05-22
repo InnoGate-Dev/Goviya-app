@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/startup.dart';
 
-import 'authentication/login.dart';
 
-void main() {
-  runApp(const GoviyaApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Future.delayed(Duration(seconds: 2)); // optional delay
+  runApp(GoviyaApp());
 }
+
 
 class GoviyaApp extends StatelessWidget {
   const GoviyaApp({super.key});
@@ -13,7 +15,7 @@ class GoviyaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Animated Login',
+      title: 'Goviya mobile app',
       theme: ThemeData(
         primarySwatch: Colors.blue,
         fontFamily: 'Poppins',

@@ -9,11 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:goviya_app/main.dart';
+import 'package:goviya_app/startup.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const Startup());
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
