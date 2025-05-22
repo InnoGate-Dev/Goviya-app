@@ -24,8 +24,8 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isEnabled && !isLoading ? onPressed : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryGreen,
-          disabledBackgroundColor: AppColors.primaryGreen.withOpacity(0.6),
+          backgroundColor: ForgetPassColor.primaryGreen,
+          disabledBackgroundColor: ForgetPassColor.primaryGreen.withOpacity(0.6),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

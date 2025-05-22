@@ -85,19 +85,19 @@ class _HomeScreenState extends State<InformPage> {
               child: Row(
                 children: [
                   TabButton(
-                    text: 'My Plant',
+                    text: 'All',
                     isSelected: selectedTab == PlantTab.myPlant,
                     onTap: () => _onTabChanged(PlantTab.myPlant),
                   ),
                   const SizedBox(width: 8),
                   TabButton(
-                    text: 'Scheduled',
+                    text: 'Ongoing',
                     isSelected: selectedTab == PlantTab.scheduled,
                     onTap: () => _onTabChanged(PlantTab.scheduled),
                   ),
                   const SizedBox(width: 8),
                   TabButton(
-                    text: 'Favorite',
+                    text: 'Complete',
                     isSelected: selectedTab == PlantTab.favorite,
                     onTap: () => _onTabChanged(PlantTab.favorite),
                   ),

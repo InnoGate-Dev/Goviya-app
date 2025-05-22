@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
         title: const Padding(
           padding: EdgeInsets.only(left: 8.0),
           child: Text(
-            "Home",
+            "Dashboard",
             style: TextStyle(
               color: Colors.black,
               fontWeight: FontWeight.bold,
@@ -62,19 +62,6 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           // const AdBanner(), // Carousel banner
-            const SizedBox(height: 8.0),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10.0),
-              child: const Text(
-                'Dashboard',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-            ),
             const SizedBox(height: 4.0),
             const Dashboard(), // Grid of stats
             const SizedBox(height: 4.0),

@@ -41,7 +41,7 @@ class Startup extends StatelessWidget {
               },
               blendMode: BlendMode.darken,
               child: Image.asset(
-                'assets/images/ca556c8f249545f65b819694c1f275ae.jpg',
+                'assets/images/start123.png',
                 fit: BoxFit.cover,
               ),
             ),

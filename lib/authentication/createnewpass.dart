@@ -149,7 +149,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
               const Text(
                 'Create new password',
                 style: AppTextStyles.heading,
@@ -159,7 +159,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                 'Your new password must be unique from those previously used.',
                 style: AppTextStyles.subheading,
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
               CustomInputField(
                 hintText: 'New Password',
                 controller: _passwordController,
@@ -187,7 +187,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                   }
                 },
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 20),
               CustomButton(
                 text: 'Reset Password',
                 onPressed: _resetPassword,
