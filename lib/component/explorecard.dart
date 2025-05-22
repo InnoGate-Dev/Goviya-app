@@ -71,41 +71,7 @@ class PlantCard extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Text(
-                      'Schedule',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: ExploreSection.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    InkWell(
-                      onTap: onScheduleTap,
-                      borderRadius: BorderRadius.circular(4),
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: ExploreSection.scheduleButtonBackground,
-                          border: Border.all(
-                            color: ExploreSection.scheduleButtonBorder,
-                            width: 1,
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Icon(
-                          Icons.add,
-                          size: 16,
-                          color: ExploreSection.primaryGreen,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+
               ],
             ),
           ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../message/nitifyharvest.dart';
 
 class Dashboard extends StatefulWidget {
@@ -52,15 +51,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Section
               _buildHeader(),
               const SizedBox(height: 24),
-
-              // Main Stats Grid
               _buildStatsGrid(),
               const SizedBox(height: 24),
-
-              // Quick Actions Section
               _buildQuickActions(),
             ],
           ),
@@ -143,7 +137,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       crossAxisCount: 2,
       crossAxisSpacing: 16.0,
       mainAxisSpacing: 16.0,
-      childAspectRatio: 0.9, // Decreased to make cards taller and larger
+      childAspectRatio: 0.9,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       children: [
@@ -224,7 +218,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               borderRadius: BorderRadius.circular(20),
               child: Stack(
                 children: [
-                  // Subtle background pattern
                   Positioned(
                     right: -20,
                     top: -20,
@@ -238,7 +231,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(20.0), // Increased padding back
+                    padding: const EdgeInsets.all(20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -247,14 +240,14 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(12), // Increased padding
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: backgroundColor,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
                                 icon,
-                                size: 28, // Increased icon size
+                                size: 28,
                                 color: primaryColor,
                               ),
                             ),
@@ -297,23 +290,23 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16), // Increased spacing
+                        const SizedBox(height: 16),
                         Flexible(
                           child: Text(
                             value,
                             style: TextStyle(
-                              fontSize: 26, // Increased font size
+                              fontSize: 26,
                               fontWeight: FontWeight.bold,
                               color: Colors.grey[800],
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6), // Increased spacing
+                        const SizedBox(height: 6),
                         Flexible(
                           child: Text(
                             label,
                             style: TextStyle(
-                              fontSize: 14, // Increased font size
+                              fontSize: 14,
                               color: Colors.grey[600],
                               fontWeight: FontWeight.w500,
                             ),
@@ -338,7 +331,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Quick Actions',
+          'Notify Harvest',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -351,28 +344,15 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.add_circle_outline,
-                label: 'New Harvest',
-                color: Colors.green[500]!,
+                label: "Dashboard",
+                color: Colors.green,
                 onTap: () {
-                  // Navigate to the screen
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => const NotifyHarvestScreen(),
                     ),
                   );
-
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.analytics_outlined,
-                label: 'View Reports',
-                color: Colors.blue[500]!,
-                onTap: () {
-                  // Handle view reports action
                 },
               ),
             ),
@@ -396,7 +376,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white70,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: color.withOpacity(0.2)),
             boxShadow: [

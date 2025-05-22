@@ -362,9 +362,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   style: TextStyle(color: Color(0xFF5C8D69)),
                 ),
               ),
-              //const SizedBox(height: 24),
-
-              // Notes
+             // const SizedBox(height: 5),
               const Text(
                 'Notes (Optional)',
                 style: TextStyle(

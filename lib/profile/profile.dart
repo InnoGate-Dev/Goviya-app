@@ -24,12 +24,26 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           actions: [
-            IconButton(
+            PopupMenuButton<int>(
               icon: const Icon(Icons.settings, color: Colors.black),
-              onPressed: () {
-                // Settings icon action
+              onSelected: (value) {
+                if (value == 1) {
+                  // Handle Delete Account action
+                  print("Delete account selected");
+                  // You can show a confirmation dialog or call delete logic here
+                }
               },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
+                PopupMenuItem<int>(
+                  value: 1,
+                  child: ListTile(
+                    leading: const Icon(Icons.delete, color: Colors.red),
+                    title: const Text('Delete Account'),
+                  ),
+                ),
+              ],
             ),
+
           ],
         ),
         body: ProfileScreen(),

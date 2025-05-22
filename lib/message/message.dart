@@ -132,16 +132,16 @@ class _HomeScreenState extends State<InformPage> {
 
     switch (selectedTab) {
       case PlantTab.myPlant:
-        message = 'No plants added yet';
+        message = 'No harvest notification';
         icon = Icons.add_circle_outline;
         break;
       case PlantTab.scheduled:
-        message = 'No scheduled plants';
-        icon = Icons.schedule_outlined;
+        message = 'No Ongoing tasks';
+        icon = Icons.local_shipping;
         break;
       case PlantTab.favorite:
-        message = 'No favorite plants';
-        icon = Icons.favorite_border;
+        message = 'No Completed tasks';
+        icon = Icons.task_alt_sharp;
         break;
     }
 
