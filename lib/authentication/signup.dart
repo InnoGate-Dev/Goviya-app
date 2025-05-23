@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import '../component/getlocation.dart';
 //import 'location_button.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({Key? key}) : super(key: key);
@@ -12,6 +13,9 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
+
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -78,32 +82,48 @@ class _SignupScreenState extends State<SignupScreen> {
       _currentPosition = position;
     });
   }
-
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
-      print('REGISTRATION DETAILS:');
-      print('Name: ${_nameController.text}');
-      print('Email: ${_emailController.text}');
-      print('Password: ${_passwordController.text}');
-      print('Date of Birth: ${_dobController.text}');
-      print('NIC: ${_nicController.text}');
-      print('Address: ${_addressController.text}');
-      print('Province: ${_provinceController.text}');
-      print('District: ${_districtController.text}');
-      print('Contact Number: ${_contactnumberController.text}');
-
-      if (_currentPosition != null) {
-        print('Latitude: ${_currentPosition!.latitude}');
-        print('Longitude: ${_currentPosition!.longitude}');
-      } else {
-        print('Location: Not provided');
-      }
+  Future<void> AddDataFirebase() async {
+    try {
+      await firestore.collection("user_data").add({
+        "name": _nameController.text.trim(),
+        "email": _emailController.text.trim(),
+        "dob": _dobController.text.trim(),
+        "nic": _nicController.text.trim(),
+        "contact_number": _contactnumberController.text.trim(),
+        "address": _addressController.text.trim(),
+        "province": _provinceController.text.trim(),
+        "district": _districtController.text.trim(),
+        "location": _currentPosition != null
+            ? {
+          "latitude": _currentPosition!.latitude,
+          "longitude": _currentPosition!.longitude,
+        }
+            : null,
+        "timestamp": FieldValue.serverTimestamp(), // Optional: for sorting
+      });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration details submitted!')),
+        const SnackBar(content: Text('User registered successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error saving data: $e')),
       );
     }
   }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      if (_currentPosition != null) {
+        AddDataFirebase(); // Send data to Firebase
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please set location before registering')),
+        );
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
