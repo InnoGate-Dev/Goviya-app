@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'package:geolocator/geolocator.dart';
+import '../component/getlocation.dart';
 
 class NotifyHarvestScreen extends StatefulWidget {
   const NotifyHarvestScreen({Key? key}) : super(key: key);
@@ -8,6 +10,7 @@ class NotifyHarvestScreen extends StatefulWidget {
   @override
   State<NotifyHarvestScreen> createState() => _NotifyHarvestScreenState();
 }
+Position? _currentPosition;
 
 class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   final _formKey = GlobalKey<FormState>();
@@ -137,6 +140,11 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     }
   }
 
+  void _handleLocationObtained(Position? position) {
+    setState(() {
+      _currentPosition = position;
+    });
+  }
   void _clearForm() {
     _notesController.clear();
     for (var product in _products) {
@@ -362,7 +370,67 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   style: TextStyle(color: Color(0xFF5C8D69)),
                 ),
               ),
-             // const SizedBox(height: 5),
+              const SizedBox(height: 5),
+              const Text(
+                'Set Pickup Location',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Address or Default pickup location',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              TextFormField(
+                controller: _notesController,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: 'Add pick up location',
+                  hintStyle: const TextStyle(color: Colors.grey),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.grey),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.green),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                '-- Or --',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Current Location',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 5),
+              LocationButton(
+                onLocationObtained: _handleLocationObtained,
+              ),
+              const SizedBox(height: 15),
               const Text(
                 'Notes (Optional)',
                 style: TextStyle(

@@ -344,7 +344,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.add_circle_outline,
-                label: "Dashboard",
+                label: "Notify New Harvest",
                 color: Colors.green,
                 onTap: () {
                   Navigator.push(

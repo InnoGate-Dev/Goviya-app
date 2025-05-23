@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
+import 'package:goviya_app/message/nitifyharvest.dart';
 import '../component/tab_button.dart';
+//import '../home/notification.dart';
 import '../models/product.dart';
 import '../data/exploredata.dart';
 import '../component/explorecard.dart';
-import '../component/explorecard.dart';
+//import '../component/explorecard.dart';
 import '../constants/colors.dart';
 
 enum PlantTab { myPlant, scheduled, favorite }
@@ -62,8 +64,20 @@ class _HomeScreenState extends State<InformPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_circle_rounded, color: Colors.black),
+            onPressed: () {
+              // TODO: Implement notification action
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => NotifyHarvestScreen()),
+              );
+            },
+          ),
+        ],
         title: const Padding(
           padding: EdgeInsets.only(left: 8.0),
           child: Text(

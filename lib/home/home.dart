@@ -38,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: Colors.grey[100], // Light background matching components
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Padding(
@@ -66,9 +67,9 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 4.0),
+            // const SizedBox(height: 4.0),
             const Dashboard(), // Grid of stats
-            const SizedBox(height: 4.0),
+            //const SizedBox(height: 4.0),
             const RecentActivitiesSection(), // Recent activities
             const SizedBox(height: 16.0),
           ],
