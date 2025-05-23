@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/startup.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Future.delayed(Duration(seconds: 2)); // optional delay
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(GoviyaApp());
 }
 
