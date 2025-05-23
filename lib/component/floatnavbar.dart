@@ -75,22 +75,34 @@ class _NavBarState extends State<NavBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 16, // Adjust this value to control the distance from the bottom
       child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF5C8D69),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(0, Icons.home),
-            _buildNavItem(1, Icons.eco),
-            _buildNavItem(2, Icons.explore),
-            _buildNavItem(3, Icons.person),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF5C8D69),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 10,
+                offset: Offset(0, -2), // Adds shadow above to enhance floating effect
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(0, Icons.home),
+              _buildNavItem(1, Icons.eco),
+              _buildNavItem(2, Icons.explore),
+              _buildNavItem(3, Icons.person),
+            ],
+          ),
         ),
       ),
     );

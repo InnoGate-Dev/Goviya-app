@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:goviya_app/authentication/login.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/message/nitifyharvest.dart';
 import '../component/tab_button.dart';
-//import '../home/notification.dart';
+import '../home/notification.dart';
 import '../models/product.dart';
 import '../data/exploredata.dart';
 import '../component/explorecard.dart';
-//import '../component/explorecard.dart';
 import '../constants/colors.dart';
 
 enum PlantTab { myPlant, scheduled, favorite }
@@ -51,7 +51,6 @@ class _HomeScreenState extends State<InformPage> {
   }
 
   void _onScheduleTap(Plant plant) {
-    // Handle schedule tap
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Schedule ${plant.name}'),
@@ -67,17 +66,6 @@ class _HomeScreenState extends State<InformPage> {
         automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_rounded, color: Colors.black),
-            onPressed: () {
-              // TODO: Implement notification action
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => NotifyHarvestScreen()),
-              );
-            },
-          ),
-        ],
         title: const Padding(
           padding: EdgeInsets.only(left: 8.0),
           child: Text(
@@ -91,50 +79,72 @@ class _HomeScreenState extends State<InformPage> {
       ),
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            // Tab buttons
-            Container(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  TabButton(
-                    text: 'All',
-                    isSelected: selectedTab == PlantTab.myPlant,
-                    onTap: () => _onTabChanged(PlantTab.myPlant),
+            // Main content (tabs and plant list)
+            Column(
+              children: [
+                // Tab buttons
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      TabButton(
+                        text: 'All',
+                        isSelected: selectedTab == PlantTab.myPlant,
+                        onTap: () => _onTabChanged(PlantTab.myPlant),
+                      ),
+                      const SizedBox(width: 8),
+                      TabButton(
+                        text: 'Ongoing',
+                        isSelected: selectedTab == PlantTab.scheduled,
+                        onTap: () => _onTabChanged(PlantTab.scheduled),
+                      ),
+                      const SizedBox(width: 8),
+                      TabButton(
+                        text: 'Complete',
+                        isSelected: selectedTab == PlantTab.favorite,
+                        onTap: () => _onTabChanged(PlantTab.favorite),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  TabButton(
-                    text: 'Ongoing',
-                    isSelected: selectedTab == PlantTab.scheduled,
-                    onTap: () => _onTabChanged(PlantTab.scheduled),
+                ),
+                // Plant list
+                Expanded(
+                  child: plants.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.builder(
+                    itemCount: plants.length,
+                    itemBuilder: (context, index) {
+                      return PlantCard(
+                        plant: plants[index],
+                        onScheduleTap: () => _onScheduleTap(plants[index]),
+                      );
+                    },
                   ),
-                  const SizedBox(width: 8),
-                  TabButton(
-                    text: 'Complete',
-                    isSelected: selectedTab == PlantTab.favorite,
-                    onTap: () => _onTabChanged(PlantTab.favorite),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 80), // Reserve space for NavBar
+              ],
             ),
-            // Plant list
-            Expanded(
-              child: plants.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                itemCount: plants.length,
-                itemBuilder: (context, index) {
-                  return PlantCard(
-                    plant: plants[index],
-                    onScheduleTap: () => _onScheduleTap(plants[index]),
+            // Floating Action Button
+            Positioned(
+              right: 16,
+              bottom: 100, // Adjust based on NavBar height
+              child: FloatingActionButton.extended(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => const NotifyHarvestScreen()),
                   );
                 },
+                label: const Text('Notify New harvest'),
+                icon: const Icon(Icons.add),
               ),
             ),
-            NavBar(currentIndex: 1)
+            // Floating NavBar
+            const NavBar(currentIndex: 1),
           ],
-
         ),
       ),
     );

@@ -31,6 +31,34 @@ class PlantData {
         description: 'Bule face is a species of flower in many countries...',
         imagePath: 'assets/images/philodendron.png',
       ),
+      Plant(
+        id: '5',
+        name: 'Bule face',
+        size: 'Small',
+        description: 'Bule face is a species of flower in many countries...',
+        imagePath: 'assets/images/bule_face.png',
+      ),
+      Plant(
+        id: '6',
+        name: 'Snake plant',
+        size: 'Small',
+        description: 'Bule face is a species of flower in many countries...',
+        imagePath: 'assets/images/snake_plant.png',
+      ),
+      Plant(
+        id: '7',
+        name: 'Split-leaf',
+        size: 'Small',
+        description: 'Bule face is a species of flower in many countries...',
+        imagePath: 'assets/images/split_leaf.png',
+      ),
+      Plant(
+        id: '8',
+        name: 'Philodendron',
+        size: 'Small',
+        description: 'Bule face is a species of flower in many countries...',
+        imagePath: 'assets/images/philodendron.png',
+      ),
     ];
   }
 

@@ -63,19 +63,22 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // const SizedBox(height: 4.0),
-            const Dashboard(), // Grid of stats
-            //const SizedBox(height: 4.0),
-            const RecentActivitiesSection(), // Recent activities
-            const SizedBox(height: 16.0),
-          ],
-        ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Dashboard(), // Grid of stats
+                const RecentActivitiesSection(), // Recent activities
+                const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
+              ],
+            ),
+          ),
+          // Floating NavBar
+          const NavBar(currentIndex: 0),
+        ],
       ),
-      bottomNavigationBar: const NavBar(currentIndex: 0),
     );
   }
 }
