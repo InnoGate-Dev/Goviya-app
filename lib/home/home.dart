@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/home/dashboard.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
+import 'package:goviya_app/home/notification.dart';
 import 'package:goviya_app/home/recentactivities.dart';
 import 'banner.dart';
 
@@ -37,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: Colors.grey[100], // Light background matching components
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Padding(
@@ -54,23 +56,29 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.notifications, color: Colors.black),
             onPressed: () {
               // TODO: Implement notification action
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => const NotifScreen()),
+              );
             },
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4.0),
-            const Dashboard(), // Grid of stats
-            const SizedBox(height: 4.0),
-            const RecentActivitiesSection(), // Recent activities
-            const SizedBox(height: 16.0),
-          ],
-        ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Dashboard(), // Grid of stats
+                const RecentActivitiesSection(), // Recent activities
+                const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
+              ],
+            ),
+          ),
+          // Floating NavBar
+          const NavBar(currentIndex: 0),
+        ],
       ),
-      bottomNavigationBar: const NavBar(currentIndex: 0),
     );
   }
 }

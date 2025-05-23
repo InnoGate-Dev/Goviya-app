@@ -21,7 +21,7 @@ class RecentActivitiesSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ActivityItem(
-            icon: Icons.cloud_outlined,
+            icon: Icons.eco_sharp,
             title: 'Updated weather forecast',
             subtitle: '10:30 AM',
             onTap: () {
@@ -30,7 +30,7 @@ class RecentActivitiesSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ActivityItem(
-            icon: Icons.location_on_outlined,
+            icon: Icons.eco_sharp,
             title: 'Location updated to New York',
             subtitle: 'Yesterday',
             onTap: () {
@@ -111,11 +111,7 @@ class ActivityItem extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.grey,
-            ),
+
           ],
         ),
       ),

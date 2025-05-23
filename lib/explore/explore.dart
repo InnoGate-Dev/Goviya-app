@@ -30,7 +30,6 @@ class _ExplorePageState extends State<ExplorePage> {
     setState(() {});
   }
 
-
   void _onScheduleTap(Plant plant) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -44,6 +43,7 @@ class _ExplorePageState extends State<ExplorePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Padding(
@@ -58,27 +58,35 @@ class _ExplorePageState extends State<ExplorePage> {
         ),
       ),
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // No tabs here
-            Expanded(
-              child: plants.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                itemCount: plants.length,
-                itemBuilder: (context, index) {
-                  return PlantCard(
-                    plant: plants[index],
-                    onScheduleTap: () => _onScheduleTap(plants[index]),
-                  );
-                },
-              ),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    Expanded(
+                      child: plants.isEmpty
+                          ? _buildEmptyState()
+                          : ListView.builder(
+                        itemCount: plants.length,
+                        itemBuilder: (context, index) {
+                          return PlantCard(
+                            plant: plants[index],
+                            onScheduleTap: () => _onScheduleTap(plants[index]),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
+                  ],
+                ),
+                const NavBar(currentIndex: 2),
+              ],
             ),
-            NavBar(currentIndex: 2),
-          ],
-        ),
-      ),
+          ),
+        ],
+      )
     );
   }
 

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:intl/intl.dart';
+import '../component/getlocation.dart';
+//import 'location_button.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({Key? key}) : super(key: key);
@@ -11,7 +13,9 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  // Form controllers
+
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -24,15 +28,9 @@ class _SignupScreenState extends State<SignupScreen> {
   final _districtController = TextEditingController();
   final _contactnumberController = TextEditingController();
 
-  // Password visibility
   bool _obscurePassword = true;
-
-  // Location variables
   Position? _currentPosition;
-  bool _isGettingLocation = false;
-  bool _locationObtained = false;
-  String _locationButtonText = "Get Current Location";
-  Color _locationButtonColor = const Color(0xFF5C8D69);
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void dispose() {
@@ -49,14 +47,10 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  // Get current date to use as initial date for date picker
-  DateTime _selectedDate = DateTime.now();
-
-  // Handle date picking
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now().subtract(const Duration(days: 365 * 18)), // 18 years ago
+      initialDate: DateTime.now().subtract(const Duration(days: 365 * 18)),
       firstDate: DateTime(1950),
       lastDate: DateTime.now(),
       builder: (context, child) {
@@ -83,148 +77,53 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  // Check location permissions and get current location
-  Future<void> _getCurrentLocation() async {
+  void _handleLocationObtained(Position? position) {
     setState(() {
-      _isGettingLocation = true;
+      _currentPosition = position;
     });
-
-    final LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      final LocationPermission requestedPermission = await Geolocator.requestPermission();
-      if (requestedPermission == LocationPermission.denied) {
-        _showLocationPermissionDialog();
-        setState(() {
-          _isGettingLocation = false;
-        });
-        return;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      _showLocationPermissionDialog();
-      setState(() {
-        _isGettingLocation = false;
-      });
-      return;
-    }
-
-    // Check if location service is enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      _showEnableLocationServiceDialog();
-      setState(() {
-        _isGettingLocation = false;
-      });
-      return;
-    }
-
+  }
+  Future<void> AddDataFirebase() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      await firestore.collection("user_data").add({
+        "name": _nameController.text.trim(),
+        "email": _emailController.text.trim(),
+        "dob": _dobController.text.trim(),
+        "nic": _nicController.text.trim(),
+        "contact_number": _contactnumberController.text.trim(),
+        "address": _addressController.text.trim(),
+        "province": _provinceController.text.trim(),
+        "district": _districtController.text.trim(),
+        "location": _currentPosition != null
+            ? {
+          "latitude": _currentPosition!.latitude,
+          "longitude": _currentPosition!.longitude,
+        }
+            : null,
+        "timestamp": FieldValue.serverTimestamp(), // Optional: for sorting
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('User registered successfully')),
       );
-
-      setState(() {
-        _currentPosition = position;
-        _isGettingLocation = false;
-        _locationObtained = true;
-        _locationButtonText = "Location Obtained";
-        _locationButtonColor = Colors.lightGreen;
-      });
-
-      print('LOCATION: Lat: ${position.latitude}, Lng: ${position.longitude}');
-
     } catch (e) {
-      print('Error getting location: $e');
-      setState(() {
-        _isGettingLocation = false;
-      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error saving data: $e')),
+      );
     }
   }
 
-  // Show dialog to request permission
-  void _showLocationPermissionDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Location Permission Required'),
-          content: const Text('Please enable location permissions to continue. This app needs access to your location.'),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                openAppSettings();
-              },
-              child: const Text('Enable'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // Show dialog to enable location service
-  void _showEnableLocationServiceDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Location Service Disabled'),
-          content: const Text('Please enable location services to continue.'),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Geolocator.openLocationSettings();
-              },
-              child: const Text('Enable'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // Submit form and print all details
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
-      // Print all details to console
-      print('REGISTRATION DETAILS:');
-      print('Name: ${_nameController.text}');
-      print('Email: ${_emailController.text}');
-      print('Password: ${_passwordController.text}');
-      print('Date of Birth: ${_dobController.text}');
-      print('NIC: ${_nicController.text}');
-      print('Address: ${_addressController.text}');
-      print('Province: ${_provinceController.text}');
-      print('District: ${_districtController.text}');
-
       if (_currentPosition != null) {
-        print('Latitude: ${_currentPosition!.latitude}');
-        print('Longitude: ${_currentPosition!.longitude}');
+        AddDataFirebase(); // Send data to Firebase
       } else {
-        print('Location: Not provided');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please set location before registering')),
+        );
       }
-
-      // Here you would normally submit to an API or database
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration details submitted!')),
-      );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +146,6 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Welcome text
                   const Text(
                     'Hello! Register to get',
                     style: TextStyle(
@@ -266,7 +164,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  // Form Fields
                   _buildTextField(
                     controller: _nameController,
                     hintText: 'Name',
@@ -295,7 +192,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Date of Birth field
                   GestureDetector(
                     onTap: () => _selectDate(context),
                     child: AbsorbPointer(
@@ -329,7 +225,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   _buildTextField(
                     controller: _contactnumberController,
                     hintText: 'Contact Number',
-                    keyboardType: TextInputType.phone, // This brings up the number pad
+                    keyboardType: TextInputType.phone,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your contact number';
@@ -339,8 +235,6 @@ class _SignupScreenState extends State<SignupScreen> {
                       return null;
                     },
                   ),
-
-
                   const SizedBox(height: 16),
 
                   _buildTextField(
@@ -378,7 +272,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  // Password field
+
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -447,64 +341,29 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return 'Please confirm your password';
                       }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                      if (value != _passwordController.text) {
+                        return 'Passwords do not match';
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
-                  // Get Location Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _isGettingLocation ? null : _getCurrentLocation,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _locationButtonColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        disabledBackgroundColor: Colors.grey.shade400,
-                      ),
-                      child: _isGettingLocation
-                          ? const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                              'Getting Location...',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              )
-                          ),
-                        ],
-                      )
-                          : Text(
-                        _locationButtonText,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                  const Text(
+                    'Set Default pick up location (Optional)',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black45,
                     ),
+                  ),
+                  const SizedBox(height: 5),
+                  LocationButton(
+                    onLocationObtained: _handleLocationObtained,
                   ),
                   const SizedBox(height: 24),
 
-                  // Register Button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -528,7 +387,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Or Register with text
                   const Center(
                     child: Text(
                       "Or Register with",
@@ -539,15 +397,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
 
-                  // Google login button
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ElevatedButton(
-                        onPressed: () {
-                          // Handle Google login
-                        },
+                        onPressed: () {},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           elevation: 0,
@@ -575,7 +430,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ],
                   ),
 
-                  // Already have an account
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -588,10 +442,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () {
-                          // Navigate to login screen
-                          Navigator.of(context).pop();
-                        },
+                        onTap: () => Navigator.of(context).pop(),
                         child: const Text(
                           "Login Now",
                           style: TextStyle(
@@ -613,7 +464,6 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  // Helper method to create consistent text fields
   Widget _buildTextField({
     required TextEditingController controller,
     required String hintText,

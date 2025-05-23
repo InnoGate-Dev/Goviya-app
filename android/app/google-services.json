@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "539897832847",
+    "project_id": "goviya-99c13",
+    "storage_bucket": "goviya-99c13.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:539897832847:android:094b6c0474dc4762d497fa",
+        "android_client_info": {
+          "package_name": "com.example.goviya_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbVJ7xdqb-WQa9n6yvYNONjwoW55307P0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
