@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
+import 'package:crypto/crypto.dart';
+import 'dart:convert';
 import '../component/getlocation.dart';
-//import 'location_button.dart';
+import 'login.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -29,8 +31,10 @@ class _SignupScreenState extends State<SignupScreen> {
   final _contactnumberController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   Position? _currentPosition;
   DateTime _selectedDate = DateTime.now();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -45,6 +49,42 @@ class _SignupScreenState extends State<SignupScreen> {
     _districtController.dispose();
     _contactnumberController.dispose();
     super.dispose();
+  }
+
+  // Hash password for security
+  String _hashPassword(String password) {
+    var bytes = utf8.encode(password);
+    var digest = sha256.convert(bytes);
+    return digest.toString();
+  }
+
+  // Check if email already exists
+  Future<bool> _checkEmailExists(String email) async {
+    try {
+      final QuerySnapshot result = await firestore
+          .collection("user_data")
+          .where("email", isEqualTo: email.trim().toLowerCase())
+          .limit(1)
+          .get();
+      return result.docs.isNotEmpty;
+    } catch (e) {
+      print('Error checking email: $e');
+      return false;
+    }
+  }
+
+  Future<bool> _checkNicExists(String nic) async{
+    try{
+      final QuerySnapshot result = await firestore
+          .collection("user_data")
+          .where("nic",isEqualTo: nic.trim())
+          .limit(1)
+          .get();
+      return result.docs.isNotEmpty;
+    }catch(e){
+      print('Error checking NIC : $e');
+      return false;
+    }
   }
 
   Future<void> _selectDate(BuildContext context) async {
@@ -82,11 +122,43 @@ class _SignupScreenState extends State<SignupScreen> {
       _currentPosition = position;
     });
   }
+
   Future<void> AddDataFirebase() async {
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
+      // Check if email already exists
+      bool emailExists = await _checkEmailExists(_emailController.text);
+      if (emailExists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Email already registered. Please use a different email.')),
+        );
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      bool NicExists = await _checkNicExists(_nicController.text);
+      if(NicExists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('NIC already registered. Please use a different NIC.')),
+        );
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Hash the password before storing
+      String hashedPassword = _hashPassword(_passwordController.text);
+
       await firestore.collection("user_data").add({
         "name": _nameController.text.trim(),
-        "email": _emailController.text.trim(),
+        "email": _emailController.text.trim().toLowerCase(), // Fixed: Store as String, not Set
+        "password": hashedPassword, // Store hashed password
         "dob": _dobController.text.trim(),
         "nic": _nicController.text.trim(),
         "contact_number": _contactnumberController.text.trim(),
@@ -99,31 +171,64 @@ class _SignupScreenState extends State<SignupScreen> {
           "longitude": _currentPosition!.longitude,
         }
             : null,
-        "timestamp": FieldValue.serverTimestamp(), // Optional: for sorting
+        "created_at": FieldValue.serverTimestamp(),
+        "updated_at": FieldValue.serverTimestamp(),
+        "is_active": true,
       });
 
+      // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User registered successfully')),
+        const SnackBar(
+          content: Text('User registered successfully!'),
+          backgroundColor: Color(0xFF5C8D69),
+        ),
       );
+
+      // Navigate to login screen
+      Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const LoginScreen())
+      );
+
+      // Clear form after successful registration
+      _clearForm();
+
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving data: $e')),
+        SnackBar(
+          content: Text('Error saving data: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
-  void _submitForm() {
+  void _clearForm() {
+    _nameController.clear();
+    _emailController.clear();
+    _passwordController.clear();
+    _conpasswordController.clear();
+    _dobController.clear();
+    _nicController.clear();
+    _addressController.clear();
+    _provinceController.clear();
+    _districtController.clear();
+    _contactnumberController.clear();
+    setState(() {
+      _currentPosition = null;
+      _selectedDate = DateTime.now();
+    });
+  }
+
+  void _submitForm() async {
     if (_formKey.currentState!.validate()) {
-      if (_currentPosition != null) {
-        AddDataFirebase(); // Send data to Firebase
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please set location before registering')),
-        );
-      }
+      // Since location is optional, we don't need to check for it
+      await AddDataFirebase();
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +237,14 @@ class _SignupScreenState extends State<SignupScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        title: const Text(
+          'Hello! Register to get',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
@@ -146,14 +259,6 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Hello! Register to get',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
                   const Text(
                     'started',
                     style: TextStyle(
@@ -170,6 +275,9 @@ class _SignupScreenState extends State<SignupScreen> {
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your name';
+                      }
+                      if (value.trim().length < 2) {
+                        return 'Name must be at least 2 characters';
                       }
                       return null;
                     },
@@ -217,6 +325,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your NIC';
                       }
+                      // Add NIC format validation if needed
                       return null;
                     },
                   ),
@@ -304,8 +413,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
                       }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                      if (value.length < 8) {
+                        return 'Password must be at least 8 characters';
+                      }
+                      if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)').hasMatch(value)) {
+                        return 'Password must contain uppercase, lowercase and number';
                       }
                       return null;
                     },
@@ -314,10 +426,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   TextFormField(
                     controller: _conpasswordController,
-                    obscureText: _obscurePassword,
+                    obscureText: _obscureConfirmPassword,
                     decoration: InputDecoration(
                       fillColor: Colors.grey[200],
-                      hintText: 'Confirmed Password',
+                      hintText: 'Confirm Password',
                       filled: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -329,12 +441,12 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
                           color: Colors.grey,
                         ),
                         onPressed: () {
                           setState(() {
-                            _obscurePassword = !_obscurePassword;
+                            _obscureConfirmPassword = !_obscureConfirmPassword;
                           });
                         },
                       ),
@@ -368,14 +480,23 @@ class _SignupScreenState extends State<SignupScreen> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _submitForm,
+                      onPressed: _isLoading ? null : _submitForm,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF5C8D69),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: const Text(
+                      child: _isLoading
+                          ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                          : const Text(
                         'Register',
                         style: TextStyle(
                           color: Colors.white,

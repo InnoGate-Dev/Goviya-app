@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../startup.dart';
 import 'edit_profile_screen.dart';
 import 'account_settings_screen.dart';
 import 'language_selection_sheet.dart';
@@ -427,19 +429,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop();
-                // Handle logout here
-                // In a real app, you would call your auth service
-                // Then navigate to login screen
+                 await FirebaseAuth.instance.signOut();
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (context) => const Startup()),
+                      (route) => false,
+                );
 
-                // For example:
-                // AuthService.logout().then((_) {
-                //   Navigator.of(context).pushAndRemoveUntil(
-                //     MaterialPageRoute(builder: (context) => LoginScreen()),
-                //     (route) => false,
-                //   );
-                // });
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE57373),
