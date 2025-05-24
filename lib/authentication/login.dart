@@ -19,8 +19,14 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _signIn() async {
-    // Validate form first
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -30,20 +36,14 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // Debug: Print the email being used (remove in production)
-      print('Attempting login with email: ${_emailController.text.trim()}');
-
+      print('Attempting to sign in with email: ${_emailController.text.trim()}');
       final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
 
-      // Debug: Print user info
-      print('Login successful for user: ${credential.user?.email}');
-      print('User verified: ${credential.user?.emailVerified}');
-
-      // If sign in is successful, navigate to home page
       if (credential.user != null) {
+        print('Login successful for user: ${credential.user!.email}');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Login successful!'),
@@ -51,17 +51,12 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
 
-        // Navigate to HomePage and remove all previous routes
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const HomePage()),
               (Route<dynamic> route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
-      // Enhanced error logging
-      print('FirebaseAuthException: ${e.code}');
-      print('FirebaseAuthException message: ${e.message}');
-
       String errorMessage;
       switch (e.code) {
         case 'user-not-found':
@@ -77,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
           errorMessage = 'This account has been disabled.';
           break;
         case 'too-many-requests':
-          errorMessage = 'Too many failed attempts. Please try again later.';
+          errorMessage = 'Too many failed login attempts. Please try again later.';
           break;
         case 'invalid-credential':
           errorMessage = 'Invalid email or password. Please check your credentials.';
@@ -85,22 +80,10 @@ class _LoginScreenState extends State<LoginScreen> {
         case 'network-request-failed':
           errorMessage = 'Network error. Please check your internet connection.';
           break;
-        case 'weak-password':
-          errorMessage = 'The password is too weak.';
-          break;
-        case 'email-already-in-use':
-          errorMessage = 'An account already exists with this email.';
-          break;
-        case 'operation-not-allowed':
-          errorMessage = 'Email/password sign-in is not enabled.';
-          break;
-        case 'requires-recent-login':
-          errorMessage = 'Please log out and log in again to perform this operation.';
-          break;
         default:
-          errorMessage = 'Login failed: ${e.code} - ${e.message}';
+          errorMessage = 'Login failed: ${e.message ?? 'An unknown error occurred.'}';
       }
-
+      print('FirebaseAuthException: $errorMessage');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(errorMessage),
@@ -109,10 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } catch (e) {
-      // Enhanced general error logging
-      print('General exception: $e');
-      print('Exception type: ${e.runtimeType}');
-
+      print('Unexpected error during login: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('An unexpected error occurred: ${e.toString()}'),
@@ -127,34 +107,6 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     }
-  }
-
-  // Add method to test Firebase connection
-  Future<void> _testFirebaseConnection() async {
-    try {
-      final currentUser = FirebaseAuth.instance.currentUser;
-      print('Current user: ${currentUser?.email ?? "No user signed in"}');
-
-      // Test if Firebase is properly initialized
-      await FirebaseAuth.instance.fetchSignInMethodsForEmail('test@example.com');
-      print('Firebase connection successful');
-    } catch (e) {
-      print('Firebase connection error: $e');
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // Test Firebase connection on init
-    _testFirebaseConnection();
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
   }
 
   @override
@@ -178,7 +130,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Welcome text
                 const SizedBox(height: 12),
                 const Text(
                   'Welcome back!',
@@ -197,8 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 40),
-
-                // Email field with better validation
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -221,7 +170,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your email';
                     }
-                    // More robust email validation
                     if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$').hasMatch(value.trim())) {
                       return 'Please enter a valid email';
                     }
@@ -229,8 +177,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // Password field
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -270,8 +216,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-
-                // Forgot password
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -289,8 +233,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
-                // Login button
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -322,26 +264,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
-                // Debug button (remove in production)
-                const SizedBox(height: 8),
-                if (true) // Set to false in production
-                  SizedBox(
-                    width: double.infinity,
-                    child: TextButton(
-                      onPressed: () {
-                        _testFirebaseConnection();
-                        print('Email: ${_emailController.text}');
-                        print('Password length: ${_passwordController.text.length}');
-                      },
-                      child: const Text(
-                        'Debug: Test Connection',
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                    ),
-                  ),
-
-                // Or login with
                 const SizedBox(height: 24),
                 const Center(
                   child: Text(
@@ -352,8 +274,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
-                // Social login buttons
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -392,8 +312,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-
-                // Don't have an account
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
