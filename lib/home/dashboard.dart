@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../firebase/firestore_service.dart';
 import '../message/nitifyharvest.dart';
+import '../models/user.dart';
+import '../util/util.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -12,6 +15,50 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
+  final _firestoreService = FirestoreService();
+  late final TextEditingController _usernameController;
+
+  bool isLoading = true;
+  String? userId;
+  UserModel? currentUser;
+
+  void initializeControllers(){
+    _usernameController = TextEditingController();
+  }
+
+  void loadUserData() async{
+    try{
+      String? userId = await getUserId();
+      if (userId != null) {
+        UserModel? user = await _firestoreService.getUser(userId);
+        if (user != null && mounted) {
+          setState(() {
+            currentUser = user;
+            _usernameController.text = user.name ?? '';
+            isLoading = false;
+          });
+        } else {
+          setState(() {
+            isLoading = false;
+          });
+        }
+      } else {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }catch(e){
+      setState(() {
+        isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading user data: $e')),
+        );
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -23,11 +70,14 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
+    initializeControllers();
+    loadUserData(); // Call the correct method
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _usernameController.dispose();
     super.dispose();
   }
 
@@ -96,9 +146,19 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'John Deo',
-                  style: TextStyle(
+                // Dynamic name display
+                isLoading
+                    ? Container(
+                  width: 120,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                )
+                    : Text(
+                  currentUser?.name ?? 'Farmer',
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
