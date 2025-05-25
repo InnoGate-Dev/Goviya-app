@@ -1,10 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/profile/profile_screen.dart';
+import '../firebase/firestore_service.dart';
+import '../util/util.dart';
 import 'accountdelete.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({Key? key}) : super(key: key);
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  final _firestoreService = FirestoreService();
+  bool isLoading = true;
+  String? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserId();
+  }
+
+  Future<void> _loadUserId() async {
+    try {
+      String? id = await getUserId();
+      setState(() {
+        userId = id;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading user data: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +62,8 @@ class ProfilePage extends StatelessWidget {
             icon: const Icon(Icons.settings, color: Colors.black),
             onSelected: (value) {
               if (value == 1) {
-                // Handle Delete Account action
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => DeleteAccountScreen()),
+                  MaterialPageRoute(builder: (context) => const DeleteAccountScreen()),
                 );
               }
             },
@@ -48,9 +81,22 @@ class ProfilePage extends StatelessWidget {
       ),
       body: Stack(
         children: [
-          const ProfileScreen(),
-          const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
-          const NavBar(currentIndex: 3),
+          Positioned.fill(
+            bottom: 80,
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : userId != null
+                ? ProfileScreen(uid: userId!)
+                : const Center(
+              child: Text(
+                'Unable to load profile',
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ),
+            ),
+          ),
+
+          NavBar(currentIndex: 3),
+
         ],
       ),
     );

@@ -32,7 +32,7 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
   late TextEditingController _conpasswordController;
 
   bool isLoading = true;
-  bool _obscurePassword = true;
+  //bool _obscurePassword = true;
 
   @override
   void initState() {
