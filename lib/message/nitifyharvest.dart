@@ -1,8 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:goviya_app/message/message.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:geolocator/geolocator.dart';
 import '../component/getlocation.dart';
+import '../firebase/firestore_service.dart';
+import '../util/util.dart';
 
 class NotifyHarvestScreen extends StatefulWidget {
   const NotifyHarvestScreen({Key? key}) : super(key: key);
@@ -10,15 +14,16 @@ class NotifyHarvestScreen extends StatefulWidget {
   @override
   State<NotifyHarvestScreen> createState() => _NotifyHarvestScreenState();
 }
+
 Position? _currentPosition;
 
 class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   final _formKey = GlobalKey<FormState>();
   final _notesController = TextEditingController();
+  final _addressController = TextEditingController(); // Added separate controller for address
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   List<ProductItem> _products = [ProductItem()];
-  File? _selectedImage;
-  final ImagePicker _picker = ImagePicker();
 
   void _addProduct() {
     setState(() {
@@ -35,30 +40,85 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     }
   }
 
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
-      // Collect all product data
-      final List<Map<String, dynamic>> productsData = _products.map((product) => {
-        'productName': product.nameController.text,
-        'amount': product.amountController.text,
-      }).toList();
+  Future<void> _submitForm() async {
+    //get uid
+    // final _firestoreService = FirestoreService();
+    String? userId = await getUserId();
+    if(userId != null){
+      if (_formKey.currentState!.validate()) {
+        // Validate that either address or current location is provided
+        if (_addressController.text.trim().isEmpty && _currentPosition == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Please provide either an address or get current location'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
 
-      final harvestData = {
-        'products': productsData,
-        'notes': _notesController.text,
-        'image': _selectedImage?.path,
-      };
+        // Collect all product data
+        final List<Map<String, dynamic>> productsData = _products.map((product) => {
+          'productName': product.nameController.text,
+          'amount': product.amountController.text,
+        }).toList();
 
-      // Show success message
+        // Prepare pickup location data
+        Map<String, dynamic> pickupLocationData = {};
+
+        if (_addressController.text.trim().isNotEmpty) {
+          pickupLocationData['type'] = 'address';
+          pickupLocationData['address'] = _addressController.text.trim();
+        }
+
+        if (_currentPosition != null) {
+          pickupLocationData['type'] = _addressController.text.trim().isNotEmpty ? 'both' : 'coordinates';
+          pickupLocationData['latitude'] = _currentPosition!.latitude;
+          pickupLocationData['longitude'] = _currentPosition!.longitude;
+          pickupLocationData['accuracy'] = _currentPosition!.accuracy;
+        }
+
+        try {
+          //store data in firebase
+          await firestore.collection("harvest_notification").doc().set({
+            'products': productsData,
+            'notes': _notesController.text.trim(),
+            'pickup_location': pickupLocationData,
+            'farmer_id': userId,
+            'created_at': FieldValue.serverTimestamp(),
+            'status': 'active', // You might want to add status tracking
+          });
+
+          // Show success message
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Harvest notification submitted successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          // Clear the form
+          _clearForm();
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => InformPage()),
+          );
+        } catch (e) {
+          // Handle error
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error submitting notification: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Harvest notification submitted successfully!'),
-          backgroundColor: Colors.green,
+          content: Text('User not authenticated. Please login again.'),
+          backgroundColor: Colors.red,
         ),
       );
-
-      // Clear the form
-      _clearForm();
     }
   }
 
@@ -66,21 +126,33 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     setState(() {
       _currentPosition = position;
     });
+    if (position != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Location obtained successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   }
+
   void _clearForm() {
     _notesController.clear();
-    for (var product in _products) {
-      product.dispose();
-    }
+    _addressController.clear();
     setState(() {
+      _currentPosition = null;
+      // Reset products to single empty product
+      for (var product in _products) {
+        product.dispose();
+      }
       _products = [ProductItem()];
-      _selectedImage = null;
     });
   }
 
   @override
   void dispose() {
     _notesController.dispose();
+    _addressController.dispose();
     for (var product in _products) {
       product.dispose();
     }
@@ -237,7 +309,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             ),
                             SizedBox(width: 8),
                             Text(
-                              '(Kilograms)',
+                              '(Kilograms / count)',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,
@@ -250,7 +322,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                           controller: _products[index].amountController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           decoration: InputDecoration(
-                            hintText: 'Enter amount in kg',
+                            hintText: 'Enter amount',
                             hintStyle: const TextStyle(color: Colors.grey),
                             suffixText: 'kg',
                             suffixStyle: const TextStyle(color: Colors.grey),
@@ -292,16 +364,20 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   style: TextStyle(color: Color(0xFF5C8D69)),
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 24),
+
+              // Pickup Location Section
               const Text(
                 'Set Pickup Location',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                   color: Colors.black,
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Address Input
               const Text(
                 'Address or Default pickup location',
                 style: TextStyle(
@@ -310,11 +386,12 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   color: Colors.black,
                 ),
               ),
+              const SizedBox(height: 8),
               TextFormField(
-                controller: _notesController,
+                controller: _addressController, // Using separate controller
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'Add pick up location',
+                  hintText: 'Add pick up location address',
                   hintStyle: const TextStyle(color: Colors.grey),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -331,15 +408,20 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '-- Or --',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
+
+              const Center(
+                child: Text(
+                  '-- OR --',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Current Location Section
               const Text(
                 'Current Location',
                 style: TextStyle(
@@ -348,11 +430,41 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 8),
               LocationButton(
                 onLocationObtained: _handleLocationObtained,
               ),
-              const SizedBox(height: 15),
+
+              // Display current location status
+              if (_currentPosition != null)
+                Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.green.shade200),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_circle, color: Colors.green.shade600, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Location obtained: ${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}',
+                          style: TextStyle(
+                            color: Colors.green.shade700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 24),
+
+              // Notes Section
               const Text(
                 'Notes (Optional)',
                 style: TextStyle(
@@ -383,6 +495,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+
               // Submit Button
               SizedBox(
                 width: double.infinity,
@@ -390,7 +503,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 child: ElevatedButton(
                   onPressed: _submitForm,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF5C8D69),
+                    backgroundColor: const Color(0xFF5C8D69),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

@@ -13,7 +13,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final _firestoreService = FirestoreService();
+
   bool isLoading = true;
   String? userId;
 
