@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:goviya_app/authentication/signup.dart';
 import 'package:goviya_app/home/home.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:goviya_app/util/util.dart';
 import 'forgetpassword.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -41,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-
+      await saveUserId(credential.user!.uid);
       if (credential.user != null) {
         print('Login successful for user: ${credential.user!.email}');
         ScaffoldMessenger.of(context).showSnackBar(

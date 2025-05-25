@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../startup.dart';
-import 'edit_profile_screen.dart';
+import '../util/util.dart';
+//import 'edit_profile_screen.dart';
 import 'account_settings_screen.dart';
 import 'language_selection_sheet.dart';
 import 'help_center_screen.dart';
@@ -15,12 +16,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // Sample user data - in a real app, this would come from your user service/provider
   final Map<String, dynamic> _userData = {
     'name': 'John Doe',
     'email': 'johndoe@example.com',
     'contact': '+94433242345',
-    'profileImage': './assets/images/ChatGPT_Image_May_21__2025__11_20_22_AM-removebg-preview.png',
+    'profileImage': 'assets/images/ChatGPT_Image_May_21__2025__11_20_22_AM-removebg-preview.png',
   };
 
   @override
@@ -29,7 +29,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: const Color(0xFFF8FFFE),
       body: CustomScrollView(
         slivers: [
-          // Custom App Bar with profile header
           SliverAppBar(
             expandedHeight: 325,
             floating: false,
@@ -41,7 +40,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             leading: Container(),
           ),
-          // Settings Section
           SliverToBoxAdapter(
             child: Column(
               children: [
@@ -75,7 +73,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             children: [
               const SizedBox(height: 20),
-              // Profile Image with edit button
               Stack(
                 children: [
                   Container(
@@ -99,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Image.asset(
                             _userData['profileImage'],
                             width: 100,
-                            height: 100,
+                            height: 80,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Icon(Icons.person, size: 60, color: Colors.grey[600]!),
@@ -108,13 +105,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
-
                 ],
               ),
-
               const SizedBox(height: 20),
-
-              // User Information
               Text(
                 _userData['name'],
                 style: const TextStyle(
@@ -124,9 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   letterSpacing: 0.5,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -153,9 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 8),
-
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -217,40 +206,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
-
-          // Account Settings
           _buildSettingItem(
             icon: Icons.person_outline,
             title: 'Account Settings',
             subtitle: 'Manage your account preferences',
             onTap: _navigateToAccountSettings,
           ),
-
-          // Language
           _buildSettingItem(
             icon: Icons.language_outlined,
             title: 'Language',
             subtitle: 'Choose your preferred language',
             onTap: _showLanguageSelection,
           ),
-
-          // Help
           _buildSettingItem(
             icon: Icons.help_outline,
             title: 'Help',
             subtitle: 'Get support and find answers',
             onTap: _navigateToHelpCenter,
           ),
-
-          // About
           _buildSettingItem(
             icon: Icons.info_outline,
             title: 'About',
             subtitle: 'App information and version',
             onTap: _navigateToAbout,
           ),
-
-          // Logout
           _buildSettingItem(
             icon: Icons.logout,
             title: 'Logout',
@@ -259,8 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             showDivider: false,
             isDestructive: true,
           ),
-
-          const SizedBox(height: 8),
+          const SizedBox(height: 50),
         ],
       ),
     );
@@ -350,18 +328,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Navigation Methods
-  void _navigateToEditProfile() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const EditProfileScreen()),
-    );
-  }
 
-  void _navigateToAccountSettings() {
+
+  Future<void> _navigateToAccountSettings() async {
+    String? userId = await getUserId();
+    if (!mounted) return;
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const AccountSettingsScreen()),
+      MaterialPageRoute(
+        builder: (context) =>  AccountSettingsScreen(uid: userId!),
+      ),
     );
   }
 
@@ -431,12 +407,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ElevatedButton(
               onPressed: () async {
                 Navigator.of(context).pop();
-                 await FirebaseAuth.instance.signOut();
+                await FirebaseAuth.instance.signOut();
+                if (!mounted) return;
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(builder: (context) => const Startup()),
                       (route) => false,
                 );
-
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE57373),
