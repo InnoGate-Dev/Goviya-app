@@ -62,7 +62,8 @@ class AboutScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Plant App is designed to help plant enthusiasts care for their plants, identify new species, and connect with a community of like-minded individuals.',
+                    'Plant App is designed to help plant enthusiasts care for their plants, '
+                        'identify new species, and connect with a community of like-minded individuals.',
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.5,

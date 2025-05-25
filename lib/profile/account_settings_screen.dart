@@ -1,56 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:permission_handler/permission_handler.dart';
+// import 'package:geolocator/geolocator.dart';
+// import 'package:permission_handler/permission_handler.dart';
+
+import '../firebase/firestore_service.dart';
+import '../models/user.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
-  const AccountSettingsScreen({Key? key}) : super(key: key);
+  final String uid;
+  AccountSettingsScreen({required this.uid});
 
   @override
-  State<AccountSettingsScreen> createState() => _SignupScreenState();
+  State<AccountSettingsScreen> createState() => _AccountSettingsScreen();
 }
 
-class _SignupScreenState extends State<AccountSettingsScreen> {
+class _AccountSettingsScreen extends State<AccountSettingsScreen> {
   // Form controllers
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _conpasswordController = TextEditingController();
-  final _dobController = TextEditingController();
-  final _nicController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _provinceController = TextEditingController();
-  final _districtController = TextEditingController();
-  final _contactnumberController = TextEditingController();
+  final _firestoreService = FirestoreService();
 
-  // Password visibility
-  bool _obscurePassword = true;
+  // Text editing controllers
+  late TextEditingController _nameController;
+  late TextEditingController _emailController;
+  late TextEditingController _nicController;
+  late TextEditingController _addressController;
+  late TextEditingController _contactnumberController;
+  late TextEditingController _districtController;
+  late TextEditingController _provinceController;
+  late TextEditingController _dobController;
+  late TextEditingController _passwordController;
+  late TextEditingController _conpasswordController;
 
-  // Location variables
-  Position? _currentPosition;
-  bool _isGettingLocation = false;
-  bool _locationObtained = false;
-  String _locationButtonText = "Get Current Location";
-  Color _locationButtonColor = const Color(0xFF5C8D69);
+  bool isLoading = true;
+  //bool _obscurePassword = true;
 
   @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _conpasswordController.dispose();
-    _dobController.dispose();
-    _nicController.dispose();
-    _addressController.dispose();
-    _provinceController.dispose();
-    _districtController.dispose();
-    _contactnumberController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    initializeControllers();
+    loadUserData();
   }
 
-  // Get current date to use as initial date for date picker
-  DateTime _selectedDate = DateTime.now();
+  void initializeControllers() {
+    _nameController = TextEditingController();
+    _emailController = TextEditingController();
+    _nicController = TextEditingController();
+    _addressController = TextEditingController();
+    _contactnumberController = TextEditingController();
+    _districtController = TextEditingController();
+    _provinceController = TextEditingController();
+    _dobController = TextEditingController();
+    _passwordController = TextEditingController();
+    _conpasswordController = TextEditingController();
+  }
+
+  void loadUserData() async {
+    try {
+      UserModel? user = await _firestoreService.getUser(widget.uid);
+      if (user != null) {
+        _nameController.text = user.name ?? '';
+        _emailController.text = user.email ?? '';
+        _nicController.text = user.nic ?? '';
+        _addressController.text = user.address ?? '';
+        _contactnumberController.text = user.contactNumber ?? '';
+        _districtController.text = user.district ?? '';
+        _provinceController.text = user.province ?? '';
+        _dobController.text = user.dob ?? '';
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading user data: $e')),
+      );
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
+
+  void _submitForm() async {
+    if (_formKey.currentState!.validate()) {
+
+      try {
+        UserModel updatedUser = UserModel(
+          name: _nameController.text,
+          email: _emailController.text,
+          nic: _nicController.text,
+          address: _addressController.text,
+          contactNumber: _contactnumberController.text,
+          district: _districtController.text,
+          province: _provinceController.text,
+          dob: _dobController.text,
+        );
+
+        await _firestoreService.updateUser(widget.uid, updatedUser);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('User data updated successfully')),
+        );
+        Navigator.pop(context);
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error updating user data: $e')),
+        );
+      }
+    }
+  }
 
   // Handle date picking
   Future<void> _selectDate(BuildContext context) async {
@@ -75,159 +128,58 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
       },
     );
 
-    if (picked != null && picked != _selectedDate) {
+    if (picked != null) {
       setState(() {
-        _selectedDate = picked;
-        _dobController.text = DateFormat('yyyy-MM-dd').format(_selectedDate);
+        _dobController.text = DateFormat('yyyy-MM-dd').format(picked);
       });
-    }
-  }
-
-  // Check location permissions and get current location
-  Future<void> _getCurrentLocation() async {
-    setState(() {
-      _isGettingLocation = true;
-    });
-
-    final LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      final LocationPermission requestedPermission = await Geolocator.requestPermission();
-      if (requestedPermission == LocationPermission.denied) {
-        _showLocationPermissionDialog();
-        setState(() {
-          _isGettingLocation = false;
-        });
-        return;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      _showLocationPermissionDialog();
-      setState(() {
-        _isGettingLocation = false;
-      });
-      return;
-    }
-
-    // Check if location service is enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      _showEnableLocationServiceDialog();
-      setState(() {
-        _isGettingLocation = false;
-      });
-      return;
-    }
-
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      setState(() {
-        _currentPosition = position;
-        _isGettingLocation = false;
-        _locationObtained = true;
-        _locationButtonText = "Location Obtained";
-        _locationButtonColor = Colors.lightGreen;
-      });
-
-      print('LOCATION: Lat: ${position.latitude}, Lng: ${position.longitude}');
-
-    } catch (e) {
-      print('Error getting location: $e');
-      setState(() {
-        _isGettingLocation = false;
-      });
-    }
-  }
-
-  // Show dialog to request permission
-  void _showLocationPermissionDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Location Permission Required'),
-          content: const Text('Please enable location permissions to continue. This app needs access to your location.'),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                openAppSettings();
-              },
-              child: const Text('Enable'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // Show dialog to enable location service
-  void _showEnableLocationServiceDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Location Service Disabled'),
-          content: const Text('Please enable location services to continue.'),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Geolocator.openLocationSettings();
-              },
-              child: const Text('Enable'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // Submit form and print all details
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
-      // Print all details to console
-      print('REGISTRATION DETAILS:');
-      print('Name: ${_nameController.text}');
-      print('Email: ${_emailController.text}');
-      print('Password: ${_passwordController.text}');
-      print('Date of Birth: ${_dobController.text}');
-      print('NIC: ${_nicController.text}');
-      print('Address: ${_addressController.text}');
-      print('Province: ${_provinceController.text}');
-      print('District: ${_districtController.text}');
-
-      if (_currentPosition != null) {
-        print('Latitude: ${_currentPosition!.latitude}');
-        print('Longitude: ${_currentPosition!.longitude}');
-      } else {
-        print('Location: Not provided');
-      }
-
-      // Here you would normally submit to an API or database
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registration details submitted!')),
-      );
     }
   }
 
   @override
+  void dispose() {
+    // Dispose all controllers to prevent memory leaks
+    _nameController.dispose();
+    _emailController.dispose();
+    _nicController.dispose();
+    _addressController.dispose();
+    _contactnumberController.dispose();
+    _districtController.dispose();
+    _provinceController.dispose();
+    _dobController.dispose();
+    _passwordController.dispose();
+    _conpasswordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          title: const Text(
+            'Account Settings',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF5C8D69),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -255,6 +207,8 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 16),
+
                   // Form Fields
                   _buildTextField(
                     controller: _nameController,
@@ -318,7 +272,7 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
                   _buildTextField(
                     controller: _contactnumberController,
                     hintText: 'Contact Number',
-                    keyboardType: TextInputType.phone, // This brings up the number pad
+                    keyboardType: TextInputType.phone,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your contact number';
@@ -328,8 +282,6 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
                       return null;
                     },
                   ),
-
-
                   const SizedBox(height: 16),
 
                   _buildTextField(
@@ -367,87 +319,7 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  // Password field
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      hintText: 'Password',
-                      fillColor: Colors.grey[200],
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                          color: Colors.grey,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: _conpasswordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      fillColor: Colors.grey[200],
-                      hintText: 'Confirmed Password',
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                          color: Colors.grey,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-
-                  // Register Button
+                  // Update Button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -460,7 +332,7 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
                         ),
                       ),
                       child: const Text(
-                        'Change Details',
+                        'Update Details',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -470,7 +342,6 @@ class _SignupScreenState extends State<AccountSettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-
                 ],
               ),
             ),
