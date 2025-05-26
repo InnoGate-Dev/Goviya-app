@@ -29,6 +29,10 @@ class _HomeScreenState extends State<InformPage> {
     _loadPlants();
   }
 
+  void _loadRequest() async {
+
+  }
+
   void _loadPlants() {
     switch (selectedTab) {
       case PlantTab.myPlant:
