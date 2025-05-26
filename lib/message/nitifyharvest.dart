@@ -95,7 +95,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'pickup_location': pickupLocationData,
             'farmer_id': userId,
             'created_at': FieldValue.serverTimestamp(),
-            'status': 'active', // You might want to add status tracking
+            'status': 'Pending',
+            'isComplete':'false',
           });
 
           // Show success message
