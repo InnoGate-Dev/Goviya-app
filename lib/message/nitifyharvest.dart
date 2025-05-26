@@ -40,6 +40,15 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     }
   }
 
+  Future<void> _setDefeultPickupAddress() async{
+    String? userId = await getUserId();
+    if(userId != null){
+      //get user data
+      //if default pick up address
+      //set to text field
+    }
+  }
+
   Future<void> _submitForm() async {
     //get uid
     // final _firestoreService = FirestoreService();

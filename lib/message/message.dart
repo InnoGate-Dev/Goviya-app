@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/authentication/login.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/message/nitifyharvest.dart';
+import '../component/harvest_notify_card.dart';
 import '../component/tab_button.dart';
 import '../home/notification.dart';
 import '../models/product.dart';
@@ -116,7 +117,7 @@ class _HomeScreenState extends State<InformPage> {
                       : ListView.builder(
                     itemCount: plants.length,
                     itemBuilder: (context, index) {
-                      return PlantCard(
+                      return HarvestCard(
                         plant: plants[index],
                         onScheduleTap: () => _onScheduleTap(plants[index]),
                       );
