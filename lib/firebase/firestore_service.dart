@@ -25,22 +25,30 @@ class FirestoreService {
     }
   }
 
-  Future<HarvestNotificationModel?> getHarvestNotificationsByUser(
-    String uid,
-  ) async {
+  Future<List<HarvestNotificationModel>> getHarvestNotificationsByUser(
+      String uid,
+      ) async {
     try {
-      DocumentSnapshot doc =
-          await _db.collection('harvest_notification').doc(uid).get();
-      if (doc.exists) {
-        return HarvestNotificationModel.fromMap(
-          doc.data() as Map<String, dynamic>,
-          uid,
-        );
+      QuerySnapshot querySnapshot = await _db
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: uid)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Convert all matching documents to HarvestNotificationModel
+        return querySnapshot.docs.map((doc) {
+          return HarvestNotificationModel.fromMap(
+            doc.data() as Map<String, dynamic>,
+            doc.id,  // Using the actual document ID
+          );
+        }).toList();
       }
     } catch (e) {
       // Log error: cannot retrieve the data
       print("Error : cannot retrieve the data: $e");
     }
-    return null;
+    // Return empty list if no documents found or error occurs
+    return [];
   }
+
 }

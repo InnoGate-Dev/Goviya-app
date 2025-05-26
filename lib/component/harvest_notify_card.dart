@@ -1,109 +1,162 @@
 import 'package:flutter/material.dart';
-import '../models/product.dart';
+import '../models/harvestNotification.dart';
 import '../constants/colors.dart';
 
-class HarvestCard extends StatelessWidget {
-  final Plant plant;
-  final VoidCallback? onScheduleTap;
+class HarvestNotificationCard extends StatelessWidget {
+  final HarvestNotificationModel notification;
+  final VoidCallback? onTap;
 
-  const HarvestCard({
+  const HarvestNotificationCard({
     Key? key,
-    required this.plant,
-    this.onScheduleTap,
+    required this.notification,
+    this.onTap,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => _showPlantDetailsPopup(context),
+      onTap: onTap ?? () => _showNotificationDetailsPopup(context),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: ExploreSection.cardBackground,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: ExploreSection.cardBorder,
+            color: Colors.grey[300]!,
             width: 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           children: [
+            // Status indicator
+            Container(
+              width: 4,
+              height: 60,
+              decoration: BoxDecoration(
+                color: _getStatusColor(),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Status and date
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        plant.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: ExploreSection.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: ExploreSection.lightGreen,
+                          color: _getStatusColor().withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          plant.size,
-                          style: const TextStyle(
+                          notification.status,
+                          style: TextStyle(
                             fontSize: 12,
-                            color: ExploreSection.textSecondary,
-                            fontWeight: FontWeight.w500,
+                            color: _getStatusColor(),
+                            fontWeight: FontWeight.w600,
                           ),
+                        ),
+                      ),
+                      Text(
+                        _formatDate(notification.createdAt),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
+                  // Products summary
                   Text(
-                    plant.description,
+                    notification.productSummary,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: ExploreSection.textSecondary,
-                      height: 1.4,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  const SizedBox(height: 4),
+                  // Location
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on,
+                        size: 14,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          notification.pickupLocation.displayLocation,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  // Notes (if available)
+                  if (notification.notes != null && notification.notes!.isNotEmpty)
+                    Text(
+                      notification.notes!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey[500],
+                        height: 1.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
-            const SizedBox(width: 16),
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: Colors.grey[100],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  plant.imagePath,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.lightGreen,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.eco,
-                        size: 40,
-                        color: AppColors.primaryGreen,
-                      ),
-                    );
-                  },
-                ),
-              ),
+            const SizedBox(width: 12),
+            // Arrow icon and completion indicator
+            Column(
+              children: [
+                if (notification.isCompleted)
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check,
+                      size: 12,
+                      color: Colors.white,
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16,
+                    color: Colors.grey[400],
+                  ),
+              ],
             ),
           ],
         ),
@@ -111,15 +164,51 @@ class HarvestCard extends StatelessWidget {
     );
   }
 
-  void _showPlantDetailsPopup(BuildContext context) {
+  Color _getStatusColor() {
+    switch (notification.status.toLowerCase()) {
+      case 'pending':
+        return Colors.orange;
+      case 'accepted':
+        return Colors.blue;
+      case 'in progress':
+        return Colors.purple;
+      case 'completed':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'No date';
+
+    final now = DateTime.now();
+    final difference = now.difference(date);
+
+    if (difference.inDays == 0) {
+      if (difference.inHours == 0) {
+        return '${difference.inMinutes}m ago';
+      }
+      return '${difference.inHours}h ago';
+    } else if (difference.inDays == 1) {
+      return 'Yesterday';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    } else {
+      return '${date.day}/${date.month}/${date.year}';
+    }
+  }
+
+  void _showNotificationDetailsPopup(BuildContext context) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          child: PlantDetailsPopup(
-            plant: plant,
-            onScheduleTap: onScheduleTap,
+          child: NotificationDetailsPopup(
+            notification: notification,
           ),
         );
       },
@@ -127,24 +216,20 @@ class HarvestCard extends StatelessWidget {
   }
 }
 
-class PlantDetailsPopup extends StatelessWidget {
-  final Plant plant;
-  final VoidCallback? onScheduleTap;
+class NotificationDetailsPopup extends StatelessWidget {
+  final HarvestNotificationModel notification;
 
-  const PlantDetailsPopup({
+  const NotificationDetailsPopup({
     Key? key,
-    required this.plant,
-    this.onScheduleTap,
+    required this.notification,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      //margin: const EdgeInsets.all(5), // Reduced margin for more width
-      width: MediaQuery.of(context).size.width * 0.95, // 90% of screen width
+      width: MediaQuery.of(context).size.width * 0.9,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-        maxWidth: MediaQuery.of(context).size.width * 0.95,
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -173,11 +258,11 @@ class PlantDetailsPopup extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Plant Details',
+                  'Harvest Details',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: ExploreSection.textPrimary,
+                    color: Colors.black87,
                   ),
                 ),
                 GestureDetector(
@@ -202,123 +287,212 @@ class PlantDetailsPopup extends StatelessWidget {
           // Scrollable content
           Flexible(
             child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Plant image
-                  Container(
-                    height: 180,
-                    width: double.infinity,
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Colors.grey[100],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.asset(
-                        plant.imagePath,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.lightGreen,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.eco,
-                              size: 60,
-                              color: AppColors.primaryGreen,
-                            ),
-                          );
-                        },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Status badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor().withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        notification.status,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: _getStatusColor(),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                  // Plant information
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Name and size
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                plant.name,
+                    // Products section
+                    const Text(
+                      'Products',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...notification.products.map((product) =>
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.green[50],
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.green[200]!),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                product.productName,
                                 style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: ExploreSection.textPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black87,
                                 ),
                               ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ExploreSection.lightGreen,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                plant.size,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: ExploreSection.textSecondary,
+                              Text(
+                                '${product.amount} kg',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.green[700],
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        // Description
-                        const Text(
-                          'Description',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: ExploreSection.textPrimary,
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          plant.description,
+                    ).toList(),
+
+                    const SizedBox(height: 16),
+
+                    // Total amount
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Amount',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          Text(
+                            '${notification.totalAmount.toStringAsFixed(1)} kg',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Location section
+                    const Text(
+                      'Pickup Location',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.blue[50],
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.blue[200]!),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_on,
+                            color: Colors.blue[700],
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              notification.pickupLocation.displayLocation,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Additional details
+                    if (notification.notes != null && notification.notes!.isNotEmpty) ...[
+                      const Text(
+                        'Notes',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[50],
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey[300]!),
+                        ),
+                        child: Text(
+                          notification.notes!,
                           style: const TextStyle(
                             fontSize: 14,
-                            color: ExploreSection.textSecondary,
+                            color: Colors.black54,
                             height: 1.5,
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
 
-                        const SizedBox(height: 20),
+                    // Metadata
+                    _buildDetailRow('Farmer ID', notification.farmerId),
+                    _buildDetailRow('Created', _formatFullDate(notification.createdAt)),
+                    _buildDetailRow('Completed', notification.isCompleted ? 'Yes' : 'No'),
 
-                        // Additional details - you can add more fields when available in your Plant model
-                        _buildDetailRow('Size', plant.size),
-                        _buildDetailRow('Type', 'Indoor Plant'),
-                        _buildDetailRow('Care Level', 'Easy'),
-                        _buildDetailRow('Light Requirements', 'Bright indirect light'),
-
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
           ),
-
-          // Fixed action buttons at bottom
         ],
       ),
     );
+  }
+
+  Color _getStatusColor() {
+    switch (notification.status.toLowerCase()) {
+      case 'pending':
+        return Colors.orange;
+      case 'accepted':
+        return Colors.blue;
+      case 'in progress':
+        return Colors.purple;
+      case 'completed':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 
   Widget _buildDetailRow(String label, String value) {
@@ -328,13 +502,13 @@ class PlantDetailsPopup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 120,
+            width: 100,
             child: Text(
               '$label:',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: ExploreSection.textPrimary,
+                color: Colors.black87,
               ),
             ),
           ),
@@ -343,7 +517,7 @@ class PlantDetailsPopup extends StatelessWidget {
               value,
               style: const TextStyle(
                 fontSize: 14,
-                color: ExploreSection.textSecondary,
+                color: Colors.black54,
               ),
             ),
           ),
@@ -352,4 +526,14 @@ class PlantDetailsPopup extends StatelessWidget {
     );
   }
 
+  String _formatFullDate(DateTime? date) {
+    if (date == null) return 'No date available';
+
+    const months = [
+      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    return '${date.day} ${months[date.month]} ${date.year} at ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  }
 }

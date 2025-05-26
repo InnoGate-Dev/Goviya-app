@@ -3,62 +3,67 @@ import 'package:goviya_app/authentication/login.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/message/nitifyharvest.dart';
 import '../component/harvest_notify_card.dart';
-import '../component/tab_button.dart';
+import '../firebase/firestore_service.dart';
 import '../home/notification.dart';
-import '../models/product.dart';
-import '../data/exploredata.dart';
-import '../component/explorecard.dart';
+import '../models/harvestNotification.dart';
 import '../constants/colors.dart';
-
-enum PlantTab { myPlant, scheduled, favorite }
+import '../util/util.dart';
 
 class InformPage extends StatefulWidget {
-  const InformPage({Key? key}) : super(key: key);
+  final String uid;
+  InformPage({required this.uid});
 
   @override
-  State<InformPage> createState() => _HomeScreenState();
+  State<InformPage> createState() => _InformPageState();
 }
 
-class _HomeScreenState extends State<InformPage> {
-  PlantTab selectedTab = PlantTab.myPlant;
-  List<Plant> plants = [];
+class _InformPageState extends State<InformPage> {
+  final FirestoreService _firestoreService = FirestoreService();
+  List<HarvestNotificationModel> notifications = [];
+  bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadPlants();
+    _loadNotifications();
   }
 
-  void _loadRequest() async {
+  void _loadNotifications() async {
+    if (!mounted) return;
 
-  }
+    setState(() => isLoading = true);
+    try {
+      // FIX 1: Use widget.uid instead of getUserId() if this page should show notifications
+      // for the specified user ID passed to the widget
+      final userId = widget.uid;
 
-  void _loadPlants() {
-    switch (selectedTab) {
-      case PlantTab.myPlant:
-        plants = PlantData.getMyPlants();
-        break;
-      case PlantTab.scheduled:
-        plants = PlantData.getScheduledPlants();
-        break;
-      case PlantTab.favorite:
-        plants = PlantData.getFavoritePlants();
-        break;
+      List<HarvestNotificationModel> fetchedNotifications =
+      await _firestoreService.getHarvestNotificationsByUser(userId);
+
+      // FIX 2: Safe null handling for createdAt
+      fetchedNotifications.sort((a, b) {
+        final aDate = a.createdAt ?? DateTime(1970);
+        final bDate = b.createdAt ?? DateTime(1970);
+        return bDate.compareTo(aDate);
+      });
+
+      if (!mounted) return;
+      setState(() => notifications = fetchedNotifications);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading notifications: ${e.toString()}')),
+      );
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
-    setState(() {});
   }
 
-  void _onTabChanged(PlantTab tab) {
-    setState(() {
-      selectedTab = tab;
-    });
-    _loadPlants();
-  }
-
-  void _onScheduleTap(Plant plant) {
+  void _onNotificationTap(HarvestNotificationModel notification) {
+    // Handle notification tap - you can navigate to detail page or show popup
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Schedule ${plant.name}'),
+        content: Text('Tapped on ${notification.createdAt ?? 'Notification'}'),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -74,58 +79,44 @@ class _HomeScreenState extends State<InformPage> {
         title: const Padding(
           padding: EdgeInsets.only(left: 8.0),
           child: Text(
-            "Informed Messages",
+            "Harvest Notifications",
             style: TextStyle(
               color: Colors.black,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.black),
+            onPressed: _loadNotifications,
+          ),
+        ],
       ),
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Stack(
           children: [
-            // Main content (tabs and plant list)
+            // Main content
             Column(
               children: [
-                // Tab buttons
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      TabButton(
-                        text: 'All',
-                        isSelected: selectedTab == PlantTab.myPlant,
-                        onTap: () => _onTabChanged(PlantTab.myPlant),
-                      ),
-                      const SizedBox(width: 8),
-                      TabButton(
-                        text: 'Ongoing',
-                        isSelected: selectedTab == PlantTab.scheduled,
-                        onTap: () => _onTabChanged(PlantTab.scheduled),
-                      ),
-                      const SizedBox(width: 8),
-                      TabButton(
-                        text: 'Complete',
-                        isSelected: selectedTab == PlantTab.favorite,
-                        onTap: () => _onTabChanged(PlantTab.favorite),
-                      ),
-                    ],
-                  ),
-                ),
-                // Plant list
+                // Notification list
                 Expanded(
-                  child: plants.isEmpty
+                  child: isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : notifications.isEmpty
                       ? _buildEmptyState()
-                      : ListView.builder(
-                    itemCount: plants.length,
-                    itemBuilder: (context, index) {
-                      return HarvestCard(
-                        plant: plants[index],
-                        onScheduleTap: () => _onScheduleTap(plants[index]),
-                      );
-                    },
+                      : RefreshIndicator(
+                    onRefresh: () async => _loadNotifications(),
+                    child: ListView.builder(
+                      itemCount: notifications.length,
+                      itemBuilder: (context, index) {
+                        return HarvestNotificationCard(
+                          notification: notifications[index],
+                          onTap: () => _onNotificationTap(notifications[index]),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 const SizedBox(height: 80), // Reserve space for NavBar
@@ -140,10 +131,12 @@ class _HomeScreenState extends State<InformPage> {
                 foregroundColor: Colors.white,
                 onPressed: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => const NotifyHarvestScreen()),
-                  );
+                    MaterialPageRoute(
+                      builder: (context) => const NotifyHarvestScreen(),
+                    ),
+                  ).then((_) => _loadNotifications()); // Refresh after adding new notification
                 },
-                label: const Text('Notify New harvest'),
+                label: const Text('Notify New Harvest'),
                 icon: const Icon(Icons.add),
               ),
             ),
@@ -156,40 +149,30 @@ class _HomeScreenState extends State<InformPage> {
   }
 
   Widget _buildEmptyState() {
-    String message;
-    IconData icon;
-
-    switch (selectedTab) {
-      case PlantTab.myPlant:
-        message = 'No harvest notification';
-        icon = Icons.add_circle_outline;
-        break;
-      case PlantTab.scheduled:
-        message = 'No Ongoing tasks';
-        icon = Icons.local_shipping;
-        break;
-      case PlantTab.favorite:
-        message = 'No Completed tasks';
-        icon = Icons.task_alt_sharp;
-        break;
-    }
-
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            icon,
+            Icons.notifications_none,
             size: 64,
-            color: ExploreSection.textSecondary,
+            color: Colors.grey[400],
           ),
           const SizedBox(height: 16),
           Text(
-            message,
-            style: const TextStyle(
+            'No harvest notifications',
+            style: TextStyle(
               fontSize: 18,
-              color: ExploreSection.textSecondary,
+              color: Colors.grey[600],
               fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Tap the + button to add a new notification',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey[500],
             ),
           ),
         ],

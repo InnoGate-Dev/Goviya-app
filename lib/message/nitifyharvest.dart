@@ -23,6 +23,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   final _addressController = TextEditingController(); // Added separate controller for address
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+  bool isLoading = true;
+  String? userId;
+
   List<ProductItem> _products = [ProductItem()];
 
   void _addProduct() {
@@ -46,6 +49,23 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
       //get user data
       //if default pick up address
       //set to text field
+    }
+  }
+
+  Future<void> _loadUserId() async {
+    try {
+      String? id = await getUserId();
+      setState(() {
+        userId = id;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading user data: $e')),
+      );
     }
   }
 
@@ -110,7 +130,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
           // Clear the form
           _clearForm();
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => InformPage()),
+            MaterialPageRoute(builder: (context) => InformPage(uid: userId ?? '')),
           );
         } catch (e) {
           // Handle error
