@@ -32,6 +32,7 @@ class FirestoreService {
       QuerySnapshot querySnapshot = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: uid)
+          .where('isActive', isEqualTo: 'true')
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {

@@ -117,6 +117,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'created_at': FieldValue.serverTimestamp(),
             'status': 'Pending',
             'isComplete':'false',
+            'isActive':'true',
           });
 
           // Show success message

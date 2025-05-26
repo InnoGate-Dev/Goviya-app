@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/authentication/login.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
+import 'package:goviya_app/component/harvest_notify_popup.dart';
 import 'package:goviya_app/message/nitifyharvest.dart';
 import '../component/harvest_notify_card.dart';
 import '../firebase/firestore_service.dart';
@@ -59,16 +60,23 @@ class _InformPageState extends State<InformPage> {
     }
   }
 
-  void _onNotificationTap(HarvestNotificationModel notification) {
-    // Handle notification tap - you can navigate to detail page or show popup
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Tapped on ${notification.createdAt ?? 'Notification'}'),
-        duration: const Duration(seconds: 2),
+  void _onNotificationTap(HarvestNotificationModel notificationMsg) {
+    // Show the HarvestNotifyPopUp as a custom dialog
+    showDialog(
+      context: context,
+      builder: (context) => Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: Material(
+              borderRadius: BorderRadius.circular(16),
+              child: HarvestNotifyPopUp(notification: notificationMsg),
+            ),
+          ),
+        ),
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
