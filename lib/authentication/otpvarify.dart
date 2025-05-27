@@ -3,9 +3,8 @@ import '../constants/colors.dart';
 import '../constants/custom_button.dart';
 import '../constants/otp_input_field.dart';
 import '../constants/text_styles.dart';
-// import '../widgets/custom_button.dart';
-// import '../widgets/otp_input_field.dart';
-// import 'create_new_password_screen.dart';
+import '../firebase/forgetpass.dart';
+//import '../services/auth_service.dart'; // Import your auth service
 import 'createnewpass.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -21,8 +20,10 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+  final AuthService _authService = AuthService();
   String _otpValue = '';
   bool _isLoading = false;
+  bool _isResending = false;
   String? _errorText;
 
   void _onOtpChanged(String value) {
@@ -45,31 +46,78 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       _errorText = null;
     });
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      // Verify OTP with Firebase
+      await _authService.verifyOTP(widget.email, _otpValue);
 
-    setState(() {
-      _isLoading = false;
-    });
+      setState(() {
+        _isLoading = false;
+      });
 
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const CreateNewPasswordScreen(),
-        ),
-      );
+      if (mounted) {
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('OTP verified successfully'),
+            backgroundColor: AppColors.primaryGreen,
+          ),
+        );
+
+        // Navigate to create new password screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CreateNewPasswordScreen(
+              email: widget.email, // Pass email to the next screen
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorText = e.toString().replaceAll('Exception: ', '');
+      });
     }
   }
 
   void _resendCode() async {
-    // Simulate resend API call
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('OTP sent successfully'),
-        backgroundColor: AppColors.primaryGreen,
-      ),
-    );
+    setState(() {
+      _isResending = true;
+    });
+
+    try {
+      // Resend OTP
+      await _authService.sendOTPToEmail(widget.email);
+
+      setState(() {
+        _isResending = false;
+        _otpValue = ''; // Clear current OTP
+        _errorText = null;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('New OTP sent to your email'),
+            backgroundColor: AppColors.primaryGreen,
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isResending = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to resend OTP: ${e.toString().replaceAll('Exception: ', '')}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -108,7 +156,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Enter the verification code we just sent on your email address.',
+                    'Enter the verification code we just sent to ${widget.email}',
                     style: AppTextStyles.subheading,
                   ),
                   const SizedBox(height: 40),
@@ -125,6 +173,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           color: Colors.red,
                           fontSize: 14,
                         ),
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ],
@@ -133,7 +182,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     text: 'Verify',
                     onPressed: _verifyOtp,
                     isLoading: _isLoading,
-                    isEnabled: _otpValue.length == 5,
+                    isEnabled: _otpValue.length == 5 && !_isLoading,
                   ),
                   const Spacer(),
                   Center(
@@ -148,10 +197,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           ),
                         ),
                         GestureDetector(
-                          onTap: _resendCode,
-                          child: const Text(
-                            'Resend',
-                            style: ForgetPass.linkText,
+                          onTap: _isResending ? null : _resendCode,
+                          child: Text(
+                            _isResending ? 'Resending...' : 'Resend',
+                            style: ForgetPass.linkText.copyWith(
+                              color: _isResending
+                                  ? ForgetPassColor.textSecondary
+                                  : ForgetPass.linkText.color,
+                            ),
                           ),
                         ),
                       ],
@@ -167,4 +220,3 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     );
   }
 }
-

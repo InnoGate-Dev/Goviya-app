@@ -3,10 +3,9 @@ import '../constants/colors.dart';
 import '../constants/custom_button.dart';
 import '../constants/custom_input_field.dart';
 import '../constants/text_styles.dart';
+import '../firebase/forgetpass.dart';
+//import '../services/auth_service.dart'; // Import your auth service
 import 'otpvarify.dart';
-// import '../widgets/custom_button.dart';
-// import '../widgets/custom_input_field.dart';
-// import 'otp_verification_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({Key? key}) : super(key: key);
@@ -17,6 +16,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
+  final AuthService _authService = AuthService();
   bool _isLoading = false;
   String? _errorText;
 
@@ -53,22 +53,49 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       _isLoading = true;
     });
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      // Check if email exists in database
+      final emailExists = await _authService.emailExists(_emailController.text);
 
-    setState(() {
-      _isLoading = false;
-    });
+      if (!emailExists) {
+        setState(() {
+          _errorText = 'No account found with this email address';
+          _isLoading = false;
+        });
+        return;
+      }
 
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OtpVerificationScreen(
-            email: _emailController.text,
+      // Send OTP to email
+      await _authService.sendOTPToEmail(_emailController.text);
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      if (mounted) {
+        // Show success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('OTP sent to your email successfully'),
+            backgroundColor: AppColors.primaryGreen,
           ),
-        ),
-      );
+        );
+
+        // Navigate to OTP verification screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OtpVerificationScreen(
+              email: _emailController.text,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorText = e.toString().replaceAll('Exception: ', '');
+      });
     }
   }
 
