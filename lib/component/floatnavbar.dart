@@ -63,7 +63,7 @@ class _NavBarState extends State<NavBar> {
         destination = InformPage(uid: userId ?? ''); // Provide default value if userId is null
         break;
       case 2:
-        destination = const ExplorePage();
+        destination = ExploreAdsScreen();
         break;
       case 3:
         destination = const ProfilePage();

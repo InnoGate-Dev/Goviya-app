@@ -1,4 +1,4 @@
-
+// lib/models/exploredata.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ExploreAdModel {
@@ -14,7 +14,7 @@ class ExploreAdModel {
     required this.id,
     required this.title,
     required this.requiredAmount,
-    required this.dateTime,
+    this.dateTime,
     required this.description,
     required this.expectQual,
     required this.isAvailable,
@@ -26,12 +26,14 @@ class ExploreAdModel {
 
     return ExploreAdModel(
       id: doc.id,
-      title: data['title'] ?? '',
-      requiredAmount: data['requiredAmount'] ?? '',
-      dateTime: data['dateTime']?.toDate(),
-      description: data['description'] ?? '',
-      expectQual: data['expectQual'] ?? '',
-      isAvailable: data['isAvailable'] ?? '',
+      title: data['title'] ?? 'Untitled',
+      requiredAmount: data['requiredAmount'] ?? 'Not specified',
+      dateTime: data['dateTime'] != null
+          ? (data['dateTime'] as Timestamp).toDate()
+          : null,
+      description: data['description'] ?? 'No description available',
+      expectQual: data['expectQual'] ?? 'No requirements specified',
+      isAvailable: data['isAvailable'] ?? 'Unknown',
     );
   }
 
@@ -40,10 +42,60 @@ class ExploreAdModel {
     return {
       'title': title,
       'requiredAmount': requiredAmount,
-      'dateTime': dateTime,
+      'dateTime': dateTime != null ? Timestamp.fromDate(dateTime!) : null,
       'description': description,
       'expectQual': expectQual,
       'isAvailable': isAvailable,
     };
+  }
+
+  // Copy with method for easy updates
+  ExploreAdModel copyWith({
+    String? id,
+    String? title,
+    String? requiredAmount,
+    DateTime? dateTime,
+    String? description,
+    String? expectQual,
+    String? isAvailable,
+  }) {
+    return ExploreAdModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      requiredAmount: requiredAmount ?? this.requiredAmount,
+      dateTime: dateTime ?? this.dateTime,
+      description: description ?? this.description,
+      expectQual: expectQual ?? this.expectQual,
+      isAvailable: isAvailable ?? this.isAvailable,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'ExploreAdModel(id: $id, title: $title, requiredAmount: $requiredAmount, dateTime: $dateTime, description: $description, expectQual: $expectQual, isAvailable: $isAvailable)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ExploreAdModel &&
+        other.id == id &&
+        other.title == title &&
+        other.requiredAmount == requiredAmount &&
+        other.dateTime == dateTime &&
+        other.description == description &&
+        other.expectQual == expectQual &&
+        other.isAvailable == isAvailable;
+  }
+
+  @override
+  int get hashCode {
+    return id.hashCode ^
+    title.hashCode ^
+    requiredAmount.hashCode ^
+    dateTime.hashCode ^
+    description.hashCode ^
+    expectQual.hashCode ^
+    isAvailable.hashCode;
   }
 }
