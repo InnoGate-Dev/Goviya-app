@@ -23,6 +23,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   final _addressController = TextEditingController(); // Added separate controller for address
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+  bool isLoading = true;
+  String? userId;
+
   List<ProductItem> _products = [ProductItem()];
 
   void _addProduct() {
@@ -37,6 +40,32 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
         _products[index].dispose();
         _products.removeAt(index);
       });
+    }
+  }
+
+  Future<void> _setDefeultPickupAddress() async{
+    String? userId = await getUserId();
+    if(userId != null){
+      //get user data
+      //if default pick up address
+      //set to text field
+    }
+  }
+
+  Future<void> _loadUserId() async {
+    try {
+      String? id = await getUserId();
+      setState(() {
+        userId = id;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading user data: $e')),
+      );
     }
   }
 
@@ -86,7 +115,10 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'pickup_location': pickupLocationData,
             'farmer_id': userId,
             'created_at': FieldValue.serverTimestamp(),
-            'status': 'active', // You might want to add status tracking
+            'status': 'Pending',
+            'isComplete':'false',
+            'isActive':'true',
+            'referenceNumber':'',
           });
 
           // Show success message
@@ -100,7 +132,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
           // Clear the form
           _clearForm();
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => InformPage()),
+            MaterialPageRoute(builder: (context) => InformPage(uid: userId ?? '')),
           );
         } catch (e) {
           // Handle error

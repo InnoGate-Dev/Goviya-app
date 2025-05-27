@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/explore/explore.dart';
 import '../home/home.dart';
-import '../message/message.dart';
+import '../message/message.dart'; // Make sure this import path is correct for InformPage
 import '../profile/profile.dart';
+import '../util/util.dart';
 
 class NavBar extends StatefulWidget {
   final int currentIndex;
@@ -18,11 +19,31 @@ class NavBar extends StatefulWidget {
 
 class _NavBarState extends State<NavBar> {
   late int _selectedIndex;
+  bool isLoading = true;
+  String? userId;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.currentIndex;
+    _loadUserId(); // Call _loadUserId when the widget initializes
+  }
+
+  Future<void> _loadUserId() async {
+    try {
+      String? id = await getUserId();
+      setState(() {
+        userId = id;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading user data: $e')),
+      );
+    }
   }
 
   void _onItemTapped(int index) {
@@ -39,7 +60,7 @@ class _NavBarState extends State<NavBar> {
         destination = const HomePage();
         break;
       case 1:
-        destination = const InformPage();
+        destination = InformPage(uid: userId ?? ''); // Provide default value if userId is null
         break;
       case 2:
         destination = const ExplorePage();
@@ -78,7 +99,7 @@ class _NavBarState extends State<NavBar> {
     return Positioned(
       left: 0,
       right: 0,
-      bottom: 16, // Adjust this value to control the distance from the bottom
+      bottom: 16,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Container(
@@ -89,7 +110,7 @@ class _NavBarState extends State<NavBar> {
               BoxShadow(
                 color: Colors.black26,
                 blurRadius: 10,
-                offset: Offset(0, -2), // Adds shadow above to enhance floating effect
+                offset: const Offset(0, -2),
               ),
             ],
           ),

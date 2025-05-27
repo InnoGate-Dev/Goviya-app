@@ -1,0 +1,222 @@
+class HarvestNotificationModel {
+  final String id;
+  final PickupLocation pickupLocation;
+  final String referenceNumber;
+  final List<Product> products;
+  final String? notes;
+  final String farmerId;
+  final DateTime? createdAt;
+  final String status;
+  final String isComplete;
+  final String isActive;
+
+  HarvestNotificationModel({
+    required this.id,
+    required this.pickupLocation,
+    required this.products,
+    required this.referenceNumber,
+    this.notes,
+    required this.farmerId,
+    this.createdAt,
+    required this.status,
+    required this.isComplete,
+    required this.isActive,
+  });
+
+  factory HarvestNotificationModel.fromMap(
+    Map<String, dynamic> data,
+    String documentId,
+  ) {
+    return HarvestNotificationModel(
+      id: documentId,
+      pickupLocation: PickupLocation.fromMap(data['pickup_location']),
+      products:
+          (data['products'] as List)
+              .map((product) => Product.fromMap(product))
+              .toList(),
+      notes: data['notes'],
+      farmerId: data['farmer_id'],
+      referenceNumber: data['reference_number'] ?? '',
+      createdAt: data['created_at']?.toDate(),
+      status: data['status'] ?? 'Pending',
+      isComplete: data['isComplete'] ?? 'false',
+      isActive:  data['isActive']?? 'false',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'pickup_location': pickupLocation.toMap(),
+      'products': products.map((product) => product.toMap()).toList(),
+      'notes': notes,
+      'farmer_id': farmerId,
+      'created_at': createdAt,
+      'status': status,
+      'isComplete': isComplete,
+      'referenceNumber':referenceNumber
+    };
+  }
+
+  // Helper method to convert to Firestore format (excluding id since it's the document ID)
+  Map<String, dynamic> toFirestore() {
+    final data = toMap();
+    data.remove('id'); // Remove id as it's handled by Firestore document ID
+    return data;
+  }
+
+  // Copy with method for easy updates
+  HarvestNotificationModel copyWith({
+    String? id,
+    PickupLocation? pickupLocation,
+    List<Product>? products,
+    String? notes,
+    String? farmerId,
+    DateTime? createdAt,
+    String? status,
+    String? isComplete,
+  }) {
+    return HarvestNotificationModel(
+      id: id ?? this.id,
+      pickupLocation: pickupLocation ?? this.pickupLocation,
+      products: products ?? this.products,
+      notes: notes ?? this.notes,
+      farmerId: farmerId ?? this.farmerId,
+      createdAt: createdAt ?? this.createdAt,
+      status: status ?? this.status,
+      isComplete: isComplete ?? this.isComplete, referenceNumber: '', isActive: '',
+    );
+  }
+}
+
+class PickupLocation {
+  final double? accuracy;
+  final double? latitude;
+  final double? longitude;
+  final String type; // 'address', 'coordinates', or 'both'
+  final String? address;
+
+  PickupLocation({
+    this.accuracy,
+    this.latitude,
+    this.longitude,
+    required this.type,
+    this.address,
+  });
+
+  factory PickupLocation.fromMap(Map<String, dynamic> data) {
+    return PickupLocation(
+      accuracy: data['accuracy']?.toDouble(),
+      latitude: data['latitude']?.toDouble(),
+      longitude: data['longitude']?.toDouble(),
+      type: data['type'] ?? 'address',
+      address: data['address'],
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    final Map<String, dynamic> data = {'type': type};
+
+    if (accuracy != null) data['accuracy'] = accuracy;
+    if (latitude != null) data['latitude'] = latitude;
+    if (longitude != null) data['longitude'] = longitude;
+    if (address != null) data['address'] = address;
+
+    return data;
+  }
+
+  // Helper methods
+  bool get hasCoordinates => latitude != null && longitude != null;
+  bool get hasAddress => address != null && address!.isNotEmpty;
+
+  String get displayLocation {
+    if (hasAddress && hasCoordinates) {
+      return '$address (${latitude!.toStringAsFixed(6)}, ${longitude!.toStringAsFixed(6)})';
+    } else if (hasAddress) {
+      return address!;
+    } else if (hasCoordinates) {
+      return '${latitude!.toStringAsFixed(6)}, ${longitude!.toStringAsFixed(6)}';
+    }
+    return 'No location specified';
+  }
+}
+
+class Product {
+  final String amount;
+  final String productName;
+
+  Product({required this.amount, required this.productName});
+
+  factory Product.fromMap(Map<String, dynamic> data) {
+    return Product(
+      amount: data['amount'] ?? '',
+      productName: data['productName'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {'amount': amount, 'productName': productName};
+  }
+
+  // Helper methods
+  double? get numericAmount {
+    return double.tryParse(amount);
+  }
+
+  bool get isValid {
+    return productName.isNotEmpty &&
+        amount.isNotEmpty &&
+        numericAmount != null &&
+        numericAmount! > 0;
+  }
+
+  @override
+  String toString() {
+    return '$productName: ${amount}kg';
+  }
+}
+
+// Enum for harvest notification status
+enum HarvestStatus {
+  pending('Pending'),
+  accepted('Accepted'),
+  inProgress('In Progress'),
+  completed('Completed'),
+  cancelled('Cancelled');
+
+  const HarvestStatus(this.value);
+  final String value;
+
+  static HarvestStatus fromString(String status) {
+    return HarvestStatus.values.firstWhere(
+      (e) => e.value == status,
+      orElse: () => HarvestStatus.pending,
+    );
+  }
+}
+
+// Extension to add convenience methods to HarvestNotificationModel
+extension HarvestNotificationModelExtension on HarvestNotificationModel {
+  HarvestStatus get harvestStatus => HarvestStatus.fromString(status);
+
+  bool get isPending => status == 'Pending';
+  bool get isCompleted => isComplete == 'true';
+  bool get isActive => !isCompleted && !isCancelled;
+  bool get isCancelled => status == 'Cancelled';
+
+  String get formattedCreatedAt {
+    if (createdAt == null) return 'Unknown';
+    return '${createdAt!.day}/${createdAt!.month}/${createdAt!.year}';
+  }
+
+  double get totalAmount {
+    return products.fold(0.0, (sum, product) {
+      return sum + (product.numericAmount ?? 0.0);
+    });
+  }
+
+  String get productSummary {
+    if (products.isEmpty) return 'No products';
+    if (products.length == 1) return products.first.toString();
+    return '${products.length} products (${totalAmount.toStringAsFixed(1)}kg total)';
+  }
+}
