@@ -78,7 +78,7 @@ class AdDetailPopup extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: ad.isAvailable.toLowerCase() == 'available'
+                        color: ad.isAvailable.toLowerCase() == 'true'
                             ? Colors.green[100]
                             : Colors.orange[100],
                         borderRadius: BorderRadius.circular(20),

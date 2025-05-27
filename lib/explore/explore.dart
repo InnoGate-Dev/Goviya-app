@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../component/addDetailPopUp.dart';
 import '../constants/colors.dart';
 import '../firebase/exploreAd_Service.dart';
-import '../firebase/firestore_service.dart';
+//import '../firebase/firestore_service.dart';
 import '../models/exploredata.dart';
 //import '../widgets/ad_detail_popup.dart';
 
@@ -281,7 +281,7 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: ad.isAvailable.toLowerCase() == 'available'
+                        color: ad.isAvailable.toLowerCase() == 'true'
                             ? Colors.green[100]
                             : Colors.orange[100],
                         borderRadius: BorderRadius.circular(12),
@@ -291,7 +291,7 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: ad.isAvailable.toLowerCase() == 'available'
+                          color: ad.isAvailable.toLowerCase() == 'true'
                               ? Colors.green[700]
                               : Colors.orange[700],
                         ),
