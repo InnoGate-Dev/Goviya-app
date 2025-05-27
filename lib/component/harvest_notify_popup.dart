@@ -444,7 +444,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           ),
         ),
         Text(
-          widget.notification.farmerId,
+          widget.notification.referenceNumber == null ? "Not Allocated yet" : widget.notification.referenceNumber,
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],

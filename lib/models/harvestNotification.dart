@@ -1,22 +1,26 @@
 class HarvestNotificationModel {
   final String id;
   final PickupLocation pickupLocation;
+  final String referenceNumber;
   final List<Product> products;
   final String? notes;
   final String farmerId;
   final DateTime? createdAt;
   final String status;
   final String isComplete;
+  final String isActive;
 
   HarvestNotificationModel({
     required this.id,
     required this.pickupLocation,
     required this.products,
+    required this.referenceNumber,
     this.notes,
     required this.farmerId,
     this.createdAt,
     required this.status,
     required this.isComplete,
+    required this.isActive,
   });
 
   factory HarvestNotificationModel.fromMap(
@@ -32,9 +36,11 @@ class HarvestNotificationModel {
               .toList(),
       notes: data['notes'],
       farmerId: data['farmer_id'],
+      referenceNumber: data['reference_number'] ?? '',
       createdAt: data['created_at']?.toDate(),
       status: data['status'] ?? 'Pending',
       isComplete: data['isComplete'] ?? 'false',
+      isActive:  data['isActive']?? 'false',
     );
   }
 
@@ -47,6 +53,7 @@ class HarvestNotificationModel {
       'created_at': createdAt,
       'status': status,
       'isComplete': isComplete,
+      'referenceNumber':referenceNumber
     };
   }
 
@@ -76,7 +83,7 @@ class HarvestNotificationModel {
       farmerId: farmerId ?? this.farmerId,
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
-      isComplete: isComplete ?? this.isComplete,
+      isComplete: isComplete ?? this.isComplete, referenceNumber: '', isActive: '',
     );
   }
 }

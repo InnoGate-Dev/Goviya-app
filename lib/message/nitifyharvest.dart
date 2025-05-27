@@ -118,6 +118,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'status': 'Pending',
             'isComplete':'false',
             'isActive':'true',
+            'referenceNumber':'',
           });
 
           // Show success message

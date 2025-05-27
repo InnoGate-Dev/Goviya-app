@@ -1,31 +1,49 @@
-class ExploreSection {
-  final String topic;
-  final String note;
-  final String expectedQuality;
-  final String requiredAmount;
 
-  ExploreSection({
-    required this.topic,
-    required this.note,
-    required this.expectedQuality,
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ExploreAdModel {
+  final String id;
+  final String title;
+  final String requiredAmount;
+  final DateTime? dateTime;
+  final String description;
+  final String expectQual;
+  final String isAvailable;
+
+  ExploreAdModel({
+    required this.id,
+    required this.title,
     required this.requiredAmount,
+    required this.dateTime,
+    required this.description,
+    required this.expectQual,
+    required this.isAvailable,
   });
 
-  factory ExploreSection.fromJson(Map<String, dynamic> json) {
-    return ExploreSection(
-      topic: json['topic'],
-      note: json['note'],
-      expectedQuality: json['expectedQuality'],
-      requiredAmount: json['requiredAmount'],
+  // Factory constructor to create an ExploreAdModel from a Firestore document
+  factory ExploreAdModel.fromFirestore(DocumentSnapshot doc) {
+    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+    return ExploreAdModel(
+      id: doc.id,
+      title: data['title'] ?? '',
+      requiredAmount: data['requiredAmount'] ?? '',
+      dateTime: data['dateTime']?.toDate(),
+      description: data['description'] ?? '',
+      expectQual: data['expectQual'] ?? '',
+      isAvailable: data['isAvailable'] ?? '',
     );
   }
 
-  Map<String, dynamic> toJson() {
+  // Convert to map for uploading to Firestore
+  Map<String, dynamic> toMap() {
     return {
-      'topic': topic,
-      'note': note,
-      'expectedQuality': expectedQuality,
+      'title': title,
       'requiredAmount': requiredAmount,
+      'dateTime': dateTime,
+      'description': description,
+      'expectQual': expectQual,
+      'isAvailable': isAvailable,
     };
   }
 }
