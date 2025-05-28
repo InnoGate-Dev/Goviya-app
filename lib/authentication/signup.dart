@@ -7,6 +7,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../component/getlocation.dart';
 import '../firebase/google.dart';
 import '../home/home.dart';
+import '../privacy_policy/policy.dart';
+import '../term_condition/condition.dart';
 import '../util/util.dart';
 import 'login.dart';
 
@@ -690,6 +692,47 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (context) => const PrivacyPolicyScreen()),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.grey.withOpacity(0.8),
+                          ),
+                          child: const Text(
+                            'Privacy Policy',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (context) => const TermsAndConditionsScreen()),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.grey.withOpacity(0.8),
+                          ),
+                          child: const Text(
+                            'Terms & Conditions',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
                 ],
