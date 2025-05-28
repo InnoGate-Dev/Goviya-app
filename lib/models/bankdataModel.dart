@@ -5,23 +5,25 @@ class BankDataModel {
   final String bankBranch;
   final String accountHolder;
   final String farmer_Id;
+  final String bankAccountNumber; // Added bank account number
 
   BankDataModel({
     required this.accountHolder,
     required this.bankname,
     required this.bankBranch,
     required this.farmer_Id,
+    required this.bankAccountNumber, // Added to constructor
   });
 
   /// Creates a BankDataModel instance from a Firestore document snapshot.
   factory BankDataModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final Map<String, dynamic>? data = doc.data();
     return BankDataModel(
-      // Using consistent key names as in toMap and providing default values.
       bankname: data?['bankName'] as String? ?? 'not-mentioned',
-      accountHolder: data?['accountHolder'] as String? ?? 'not-mentioned', // Corrected key from 'holdername'
+      accountHolder: data?['accountHolder'] as String? ?? 'not-mentioned',
       bankBranch: data?['bankBranch'] as String? ?? 'not-mentioned',
       farmer_Id: data?['farmer_id'] as String? ?? 'unavailable',
+      bankAccountNumber: data?['bankAccountNumber'] as String? ?? 'not-provided', // Added field from Firestore
     );
   }
 
@@ -32,26 +34,30 @@ class BankDataModel {
       'bankName': bankname, // Consistent key name
       'bankBranch': bankBranch, // Consistent key name
       'farmer_id': farmer_Id,
+      'bankAccountNumber': bankAccountNumber, // Added field to map
     };
   }
 
+  /// Creates a copy of this BankDataModel instance with optional new values.
   BankDataModel copyWith({
-    String? bankname, // Parameter name matches class field
+    String? bankname,
     String? accountHolder,
-    String? bankBranch, // Parameter name matches class field
-    String? farmer_Id,  // Parameter name matches class field
+    String? bankBranch,
+    String? farmer_Id,
+    String? bankAccountNumber, // Added to copyWith
   }) {
     return BankDataModel(
       accountHolder: accountHolder ?? this.accountHolder,
       bankname: bankname ?? this.bankname,
       bankBranch: bankBranch ?? this.bankBranch,
       farmer_Id: farmer_Id ?? this.farmer_Id,
+      bankAccountNumber: bankAccountNumber ?? this.bankAccountNumber, // Added to copyWith logic
     );
   }
 
   @override
   String toString() {
-    return 'BankDataModel(bankname: $bankname, bankBranch: $bankBranch, accountHolder: $accountHolder, farmer_Id: $farmer_Id)';
+    return 'BankDataModel(bankname: $bankname, bankBranch: $bankBranch, accountHolder: $accountHolder, farmer_Id: $farmer_Id, bankAccountNumber: $bankAccountNumber)'; // Added to toString
   }
 
   // When overriding ==, you must also override hashCode.
@@ -64,7 +70,8 @@ class BankDataModel {
         other.bankname == bankname &&
         other.bankBranch == bankBranch &&
         other.accountHolder == accountHolder &&
-        other.farmer_Id == farmer_Id;
+        other.farmer_Id == farmer_Id &&
+        other.bankAccountNumber == bankAccountNumber; // Added to equality check
   }
 
   @override
@@ -73,6 +80,7 @@ class BankDataModel {
     return bankname.hashCode ^
     bankBranch.hashCode ^
     accountHolder.hashCode ^
-    farmer_Id.hashCode;
+    farmer_Id.hashCode ^
+    bankAccountNumber.hashCode; // Added to hashCode calculation
   }
 }

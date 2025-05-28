@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
-import '../firebase/firestore_service.dart';
-import '../models/user.dart';
-import '../util/bankdetail.dart';
+// Adjust these import paths as per your project structure
+import '../models/bankdataModel.dart';
+import '../util/bankdetail.dart';   // Assuming BankDataModel is in 'models'
 
 class BankDataScreen extends StatefulWidget {
-  final String uid;
+  final String uid; // User ID, likely also the farmer_Id or related to it
   const BankDataScreen({super.key, required this.uid});
 
   @override
-  State<BankDataScreen> createState() => _BankDataScreen();
+  State<BankDataScreen> createState() => _BankDataScreenState();
 }
 
-class _BankDataScreen extends State<BankDataScreen> {
-  // Form controllers
+class _BankDataScreenState extends State<BankDataScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _firestoreService = FirestoreService();
   final _bankDetailService = ManageBankDetails();
-  // Text editing controllers
+
   late TextEditingController _bankNameController;
   late TextEditingController _accountNumberController;
   late TextEditingController _accountHolderNameController;
   late TextEditingController _branchController;
+  // To store farmer_Id, assuming it's loaded and needs to be re-saved
+  String? _farmerId;
 
   bool isLoading = true;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -39,14 +40,18 @@ class _BankDataScreen extends State<BankDataScreen> {
   }
 
   Future<void> loadUserData() async {
+    if (!mounted) return;
+    setState(() => isLoading = true);
     try {
-      UserModel? user = await _firestoreService.getUser(widget.uid);
-      if (user != null && mounted) {
+      // Pass uid to loadUserBankData
+      BankDataModel? bankData = await _bankDetailService.loadUserBankData(widget.uid, context);
+      if (bankData != null && mounted) {
         setState(() {
-          _bankNameController.text = user.bankName ?? '';
-          _accountNumberController.text = user.accountNumber ?? '';
-          _accountHolderNameController.text = user.accountHolderName ?? '';
-          _branchController.text = user.branch ?? '';
+          _bankNameController.text = bankData.bankname;
+          _accountNumberController.text = bankData.bankAccountNumber;
+          _accountHolderNameController.text = bankData.accountHolder;
+          _branchController.text = bankData.bankBranch;
+          _farmerId = bankData.farmer_Id; // Store farmer_Id
         });
       }
     } catch (e) {
@@ -64,17 +69,25 @@ class _BankDataScreen extends State<BankDataScreen> {
 
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
+      if (!mounted) return;
+      setState(() => _isSaving = true);
+
       try {
-        // Create a map of bank details to update
-        final bankDetails = {
-          'bankName': _bankNameController.text.trim(),
-          'accountNumber': _accountNumberController.text.trim(),
-          'accountHolderName': _accountHolderNameController.text.trim(),
-          'branch': _branchController.text.trim(),
-        };
+        // Create a BankDataModel instance with current form values and loaded farmer_Id
+        final bankDataToSave = BankDataModel(
+          bankname: _bankNameController.text.trim(),
+          bankAccountNumber: _accountNumberController.text.trim(),
+          accountHolder: _accountHolderNameController.text.trim(),
+          bankBranch: _branchController.text.trim(),
+
+          farmer_Id: _farmerId ?? widget.uid, // Fallback to widget.uid if _farmerId is null
+        );
+
+        // Convert to map for Firestore
+        final bankDetailsMap = bankDataToSave.toMap();
 
         // Update bank details in Firestore
-        await _bankDetailService.updateUserBankDetails(widget.uid, bankDetails);
+        await _bankDetailService.updateUserBankDetails(widget.uid, bankDetailsMap, context);
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -88,13 +101,16 @@ class _BankDataScreen extends State<BankDataScreen> {
             SnackBar(content: Text('Error updating bank details: $e')),
           );
         }
+      } finally {
+        if (mounted) {
+          setState(() => _isSaving = false);
+        }
       }
     }
   }
 
   @override
   void dispose() {
-    // Dispose all controllers to prevent memory leaks
     _bankNameController.dispose();
     _accountNumberController.dispose();
     _accountHolderNameController.dispose();
@@ -108,48 +124,80 @@ class _BankDataScreen extends State<BankDataScreen> {
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text(
-            'Bank Details',
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          title: const Text('Bank Details', style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
           backgroundColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
+          leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.black), onPressed: () => Navigator.of(context).pop()),
         ),
-        body: const Center(
-          child: CircularProgressIndicator(
-            color: Color(0xFF5C8D69),
-          ),
-        ),
+        body: const Center(child: CircularProgressIndicator(color: Color(0xFF5C8D69))),
       );
     }
 
     return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          title: const Text(
-            'Bank Details',
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text('Bank Details', style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.black), onPressed: () => Navigator.of(context).pop()),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            // Added Form widget here
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _buildTextField(_bankNameController, 'Bank Name', 'Enter bank name'),
+                  const SizedBox(height: 16),
+                  _buildTextField(_accountHolderNameController, 'Account Holder Name', 'Enter account holder name'),
+                  const SizedBox(height: 16),
+                  _buildTextField(_accountNumberController, 'Account Number', 'Enter account number', keyboardType: TextInputType.number),
+                  const SizedBox(height: 16),
+                  _buildTextField(_branchController, 'Branch Name', 'Enter branch name'),
+                  const SizedBox(height: 32),
+                  _isSaving
+                      ? const Center(child: CircularProgressIndicator(color: Color(0xFF5C8D69)))
+                      : ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF5C8D69),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _submitForm,
+                    child: const Text('Save Details', style: TextStyle(fontSize: 16, color: Colors.white)),
+                  ),
+                ],
+              ),
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
         ),
-        body: SafeArea(
-        child: SingleChildScrollView(
-        child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      ),
+    );
+  }
+
+  Widget _buildTextField(TextEditingController controller, String label, String hint, {TextInputType keyboardType = TextInputType.text}) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFF5C8D69), width: 2),
+        ),
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'Please enter $label';
+        }
+        return null;
+      },
+    );
+  }
+}
