@@ -1,17 +1,25 @@
 import 'dart:ui';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:goviya_app/authentication/login.dart';
-import 'package:goviya_app/authentication/signup.dart';
-import 'package:goviya_app/privacy_policy/policy.dart';
 
-class Startup extends StatelessWidget {
+import 'authentication/login.dart';
+import 'authentication/signup.dart';
+
+class Startup extends StatefulWidget {
   const Startup({Key? key}) : super(key: key);
 
   @override
+  State<Startup> createState() => _StartupState();
+}
+
+class _StartupState extends State<Startup> {
+  String? selectedLanguage;
+
+  @override
   Widget build(BuildContext context) {
-    // Set status bar to transparent for a more immersive experience
+    // Set status bar to transparent
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -19,12 +27,10 @@ class Startup extends StatelessWidget {
       ),
     );
 
-    final Size screenSize = MediaQuery.of(context).size;
-
     return Scaffold(
       body: Stack(
         children: [
-          // Background Image with Gradient Overlay
+          // Background with gradient overlay
           SizedBox(
             width: double.infinity,
             height: double.infinity,
@@ -47,7 +53,7 @@ class Startup extends StatelessWidget {
             ),
           ),
 
-          // Content
+          // Foreground content
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0),
@@ -56,7 +62,7 @@ class Startup extends StatelessWidget {
                 children: [
                   const Spacer(),
 
-                  // App Name and Tagline
+                  // Title and tagline
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -84,7 +90,6 @@ class Startup extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,
-                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],
@@ -92,7 +97,7 @@ class Startup extends StatelessWidget {
 
                   const Spacer(flex: 5),
 
-                  // Buttons Container with Blur Effect
+                  // Buttons
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: BackdropFilter(
@@ -128,7 +133,7 @@ class Startup extends StatelessWidget {
                             ),
                             const SizedBox(height: 24),
 
-                            // Login Button
+                            // Login button
                             SizedBox(
                               width: double.infinity,
                               height: 56,
@@ -157,7 +162,7 @@ class Startup extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
 
-                            // Register Button
+                            // Register button
                             SizedBox(
                               width: double.infinity,
                               height: 56,
@@ -192,24 +197,36 @@ class Startup extends StatelessWidget {
 
                   const Spacer(),
 
-                  // Privacy Policy
+                  // Language dropdown
                   Center(
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const PrivacyPolicyScreen()),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white.withOpacity(0.8),
-                      ),
-                      child: const Text(
-                        'Privacy Policy',
+                    child: DropdownButton<String>(
+                      value: selectedLanguage,
+                      hint: Text(
+                        'Language',
                         style: TextStyle(
+                          color: Colors.white.withOpacity(0.8),
                           fontSize: 14,
-                          fontWeight: FontWeight.w400,
                         ),
                       ),
+                      items: ['English', 'Sinhala', 'Tamil'].map((String language) {
+                        return DropdownMenuItem<String>(
+                          value: language,
+                          child: Text(
+                            language,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 14,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          selectedLanguage = newValue;
+                        });
+                      },
+                      dropdownColor: Colors.white,
+                      underline: const SizedBox(),
                     ),
                   ),
                   const SizedBox(height: 16),

@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter/gestures.dart'; // Added for TapGestureRecognizer
+import 'package:flutter/gestures.dart';
 import '../component/getlocation.dart';
 import '../firebase/google.dart';
 import '../home/home.dart';
@@ -35,6 +35,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _provinceController = TextEditingController();
   final _districtController = TextEditingController();
   final _contactnumberController = TextEditingController();
+  final _defaultPickupAddressController = TextEditingController();
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -42,7 +43,8 @@ class _SignupScreenState extends State<SignupScreen> {
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = false;
   bool _isGoogleLoading = false;
-  bool _agreedToTerms = false; // Added to track checkbox state
+  bool _agreedToTerms = false;
+  bool _setAddressAsDefault = false;
 
   @override
   void dispose() {
@@ -56,6 +58,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _provinceController.dispose();
     _districtController.dispose();
     _contactnumberController.dispose();
+    _defaultPickupAddressController.dispose();
     super.dispose();
   }
 
@@ -128,7 +131,7 @@ class _SignupScreenState extends State<SignupScreen> {
         password: _passwordController.text,
       );
 
-      await firestore.collection("user_data").doc(userCredential.user!.uid).set({
+      Map<String, dynamic> userData = {
         "uid": userCredential.user!.uid,
         "name": _nameController.text.trim(),
         "email": _emailController.text.trim().toLowerCase(),
@@ -148,7 +151,13 @@ class _SignupScreenState extends State<SignupScreen> {
         "created_at": FieldValue.serverTimestamp(),
         "updated_at": FieldValue.serverTimestamp(),
         "is_active": true,
-      });
+      };
+
+      if (_setAddressAsDefault && _defaultPickupAddressController.text.isNotEmpty) {
+        userData["default_pickup_address"] = _defaultPickupAddressController.text.trim();
+      }
+
+      await firestore.collection("user_data").doc(userCredential.user!.uid).set(userData);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -445,11 +454,15 @@ class _SignupScreenState extends State<SignupScreen> {
     _formKey.currentState?.reset();
     _currentPosition = null;
     _selectedDate = DateTime.now();
-    _agreedToTerms = false; // Reset checkbox state
+    _agreedToTerms = false;
+    _setAddressAsDefault = false;
+    _defaultPickupAddressController.clear();
   }
 
   @override
   Widget build(BuildContext context) {
+    bool isLocationButtonEnabled = !(_setAddressAsDefault || _defaultPickupAddressController.text.isNotEmpty);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -595,10 +608,46 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text('Set Default location (Optional)',
-                      style: TextStyle(color: Colors.black45)),
-                  const SizedBox(height: 5),
-                  LocationButton(onLocationObtained: _handleLocationObtained),
+                  TextFormField(
+                    controller: _defaultPickupAddressController,
+                    decoration: _inputDecoration('Default Pickup Address (Optional)'),
+                    onChanged: (value) {
+                      setState(() {});
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: _setAddressAsDefault,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _setAddressAsDefault = value ?? false;
+                            // ADD THIS: Populate default address when checked
+                            if (_setAddressAsDefault) {
+                              _defaultPickupAddressController.text = _addressController.text;
+                            }
+                          });
+                        },
+                      ),
+                      const Text('Set address as default pickup location'),
+                    ],
+                  ),
+                  const Center(
+                    child: Text(
+                      '-- OR --',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  LocationButton(
+                    onLocationObtained: _handleLocationObtained,
+                    enabled: !_setAddressAsDefault && _defaultPickupAddressController.text.isEmpty,
+                  ),
                   const SizedBox(height: 24),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
