@@ -213,8 +213,8 @@ class _StartupState extends State<Startup> {
                           value: language,
                           child: Text(
                             language,
-                            style: const TextStyle(
-                              color: Colors.black,
+                            style:  TextStyle(
+                              color: Colors.white.withOpacity(0.8),
                               fontSize: 14,
                             ),
                           ),
@@ -225,7 +225,7 @@ class _StartupState extends State<Startup> {
                           selectedLanguage = newValue;
                         });
                       },
-                      dropdownColor: Colors.white,
+                      dropdownColor: Colors.black.withOpacity(0.8),
                       underline: const SizedBox(),
                     ),
                   ),
