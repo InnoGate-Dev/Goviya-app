@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/home/dashboard.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/home/notification.dart';
-import 'package:goviya_app/home/recentactivities.dart';
-import 'banner.dart';
+//
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -70,7 +69,7 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Dashboard(), // Grid of stats
-                const RecentActivitiesSection(), // Recent activities
+                //const RecentActivitiesSection(), // Recent activities
                 const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
               ],
             ),

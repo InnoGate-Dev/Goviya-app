@@ -3,11 +3,16 @@ import '../constants/colors.dart';
 import '../constants/custom_button.dart';
 import '../constants/custom_input_field.dart';
 import '../constants/text_styles.dart';
-// import '../widgets/custom_button.dart';
-// import '../widgets/custom_input_field.dart';
+import '../firebase/forgetpass.dart';
+//import '../services/auth_service.dart'; // Import your auth service
 
 class CreateNewPasswordScreen extends StatefulWidget {
-  const CreateNewPasswordScreen({Key? key}) : super(key: key);
+  final String email; // Add email parameter
+
+  const CreateNewPasswordScreen({
+    Key? key,
+    required this.email,
+  }) : super(key: key);
 
   @override
   State<CreateNewPasswordScreen> createState() => _CreateNewPasswordScreenState();
@@ -16,6 +21,7 @@ class CreateNewPasswordScreen extends StatefulWidget {
 class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
+  final AuthService _authService = AuthService();
   bool _isLoading = false;
   String? _passwordError;
   String? _confirmPasswordError;
@@ -71,59 +77,76 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       _isLoading = true;
     });
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      // Reset password using Firebase
+      await _authService.resetPassword(widget.email, _passwordController.text);
 
-    setState(() {
-      _isLoading = false;
-    });
+      setState(() {
+        _isLoading = false;
+      });
 
-    if (mounted) {
-      // Show success dialog
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: const Icon(
-              Icons.check_circle,
-              color: AppColors.primaryGreen,
-              size: 64,
-            ),
-            content: const Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Password Reset Successful',
-                  style: AppTextStyles.heading,
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Your password has been reset successfully',
-                  style: AppTextStyles.subheading,
-                  textAlign: TextAlign.center,
+      if (mounted) {
+        // Show success dialog
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: const Icon(
+                Icons.check_circle,
+                color: AppColors.primaryGreen,
+                size: 64,
+              ),
+              content: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Password Reset Successful',
+                    style: AppTextStyles.heading,
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Your password has been reset successfully',
+                    style: AppTextStyles.subheading,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+              actions: [
+                SizedBox(
+                  width: double.infinity,
+                  child: CustomButton(
+                    text: 'Login Now',
+                    onPressed: () {
+                      // Navigate back to login screen
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                    },
+                  ),
                 ),
               ],
-            ),
-            actions: [
-              SizedBox(
-                width: double.infinity,
-                child: CustomButton(
-                  text: 'Login Now',
-                  onPressed: () {
-                    // Navigate back to login screen
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  },
-                ),
-              ),
-            ],
-          );
-        },
-      );
+            );
+          },
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _passwordError = e.toString().replaceAll('Exception: ', '');
+      });
+
+      // Show error snackbar
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to reset password: ${e.toString().replaceAll('Exception: ', '')}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 

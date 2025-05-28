@@ -3,7 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../component/getlocation.dart';
+import '../firebase/google.dart';
+import '../home/home.dart';
+import '../privacy_policy/policy.dart';
+import '../term_condition/condition.dart';
+import '../util/util.dart';
 import 'login.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -34,6 +40,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Position? _currentPosition;
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   @override
   void dispose() {
@@ -138,6 +145,7 @@ class _SignupScreenState extends State<SignupScreen> {
           "longitude": _currentPosition!.longitude,
         }
             : null,
+        "auth_provider": "email",
         "created_at": FieldValue.serverTimestamp(),
         "updated_at": FieldValue.serverTimestamp(),
         "is_active": true,
@@ -173,6 +181,231 @@ class _SignupScreenState extends State<SignupScreen> {
     } finally {
       setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _signUpWithGoogle() async {
+    setState(() => _isGoogleLoading = true);
+
+    try {
+      final result = await AuthService().signUpWithGoogle();
+
+      if (result == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Google sign-up was cancelled'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      final userCredential = result['userCredential'] as UserCredential;
+      final isNewUser = result['isNewUser'] as bool;
+
+      if (!isNewUser) {
+        // Existing user, navigate to home
+        await saveUserId(userCredential.user!.uid);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Welcome back! Logged in successfully.'),
+            backgroundColor: Color(0xFF5C8D69),
+          ),
+        );
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomePage()),
+              (Route<dynamic> route) => false,
+        );
+      } else {
+        // New user, show additional info dialog
+        final googleUser = result['googleUser'] as GoogleSignInAccount;
+        _showAdditionalInfoDialog(userCredential, googleUser);
+      }
+
+    } catch (e) {
+      print('Google sign-up error: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Google sign-up failed: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() => _isGoogleLoading = false);
+    }
+  }
+
+  void _showAdditionalInfoDialog(UserCredential userCredential, GoogleSignInAccount googleUser) {
+    final dobController = TextEditingController();
+    final nicController = TextEditingController();
+    final contactController = TextEditingController();
+    final addressController = TextEditingController();
+    final provinceController = TextEditingController();
+    final districtController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    bool isDialogLoading = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text('Complete Your Profile'),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Welcome ${googleUser.displayName}!\nPlease provide additional information:'),
+                      SizedBox(height: 16),
+                      TextFormField(
+                        controller: dobController,
+                        decoration: InputDecoration(
+                          labelText: 'Date of Birth',
+                          border: OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            icon: Icon(Icons.calendar_today),
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+                                firstDate: DateTime(1950),
+                                lastDate: DateTime.now(),
+                              );
+                              if (picked != null) {
+                                dobController.text = DateFormat('yyyy-MM-dd').format(picked);
+                              }
+                            },
+                          ),
+                        ),
+                        readOnly: true,
+                        validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      SizedBox(height: 12),
+                      TextFormField(
+                        controller: nicController,
+                        decoration: InputDecoration(labelText: 'NIC', border: OutlineInputBorder()),
+                        validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      SizedBox(height: 12),
+                      TextFormField(
+                        controller: contactController,
+                        decoration: InputDecoration(labelText: 'Contact Number', border: OutlineInputBorder()),
+                        keyboardType: TextInputType.phone,
+                        validator: (value) {
+                          if (value?.isEmpty ?? true) return 'Required';
+                          if (!RegExp(r'^\d{10}$').hasMatch(value!)) return 'Invalid number';
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 12),
+                      TextFormField(
+                        controller: addressController,
+                        decoration: InputDecoration(labelText: 'Address', border: OutlineInputBorder()),
+                        validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      SizedBox(height: 12),
+                      TextFormField(
+                        controller: provinceController,
+                        decoration: InputDecoration(labelText: 'Province', border: OutlineInputBorder()),
+                        validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                      SizedBox(height: 12),
+                      TextFormField(
+                        controller: districtController,
+                        decoration: InputDecoration(labelText: 'District', border: OutlineInputBorder()),
+                        validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isDialogLoading ? null : () async {
+                    // Delete the created user and close dialog
+                    await userCredential.user?.delete();
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: isDialogLoading ? null : () async {
+                    if (!formKey.currentState!.validate()) return;
+
+                    setDialogState(() => isDialogLoading = true);
+
+                    try {
+                      // Check NIC uniqueness
+                      bool nicExists = await _checkNicExists(nicController.text);
+                      if (nicExists) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('NIC already registered')),
+                        );
+                        return;
+                      }
+
+                      // Save user data
+                      bool success = await AuthService().saveGoogleUserData(
+                        userCredential: userCredential,
+                        googleUser: googleUser,
+                        dob: dobController.text.trim(),
+                        nic: nicController.text.trim(),
+                        contactNumber: contactController.text.trim(),
+                        address: addressController.text.trim(),
+                        province: provinceController.text.trim(),
+                        district: districtController.text.trim(),
+                        location: _currentPosition != null
+                            ? {
+                          "latitude": _currentPosition!.latitude,
+                          "longitude": _currentPosition!.longitude,
+                        }
+                            : null,
+                      );
+
+                      if (success) {
+                        await saveUserId(userCredential.user!.uid);
+                        Navigator.of(context).pop(); // Close dialog
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Registration successful!'),
+                            backgroundColor: Color(0xFF5C8D69),
+                          ),
+                        );
+
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => const HomePage()),
+                              (Route<dynamic> route) => false,
+                        );
+                      } else {
+                        throw Exception('Failed to save user data');
+                      }
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                      );
+                    } finally {
+                      setDialogState(() => isDialogLoading = false);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: Color(0xFF5C8D69)),
+                  child: isDialogLoading
+                      ? SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                  )
+                      : Text('Complete Registration', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   void _clearForm() {
@@ -380,7 +613,128 @@ class _SignupScreenState extends State<SignupScreen> {
                           style: TextStyle(color: Colors.white)),
                     ),
                   ),
-                  // ... Rest of your UI elements (Social login, login link)
+                  const SizedBox(height: 24),
+                  const Center(
+                    child: Text(
+                      '-- Or --',
+                      style: TextStyle(
+                        color: Colors.black54,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton(
+                        onPressed: _isGoogleLoading ? null : _signUpWithGoogle,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        child: _isGoogleLoading
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF5C8D69),
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/images/google_logo.png',
+                              height: 24,
+                            ),
+                            const SizedBox(width: 10),
+                            const Text(
+                              "SignUp with Google",
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        "Have an account? ",
+                        style: TextStyle(
+                          color: Colors.black54,
+                          fontSize: 14,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const LoginScreen()),
+                          );
+                        },
+                        child: const Text(
+                          "Login Now",
+                          style: TextStyle(
+                            color: Color(0xFF5C8D69),
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (context) => const PrivacyPolicyScreen()),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.grey.withOpacity(0.8),
+                          ),
+                          child: const Text(
+                            'Privacy Policy',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (context) => const TermsAndConditionsScreen()),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.grey.withOpacity(0.8),
+                          ),
+                          child: const Text(
+                            'Terms & Conditions',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),

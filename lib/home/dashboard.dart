@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../firebase/firestore_service.dart';
 import '../message/nitifyharvest.dart';
 import '../models/user.dart';
@@ -22,12 +23,26 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   String? userId;
   UserModel? currentUser;
 
-  void initializeControllers(){
+  Map<String, int> requestStatusData = {
+    'Total Requests': 245,
+    'Pending Requests': 18,
+    'Pending for Pickup': 5,
+    'Picked Up': 222,
+  };
+
+  Map<String, double> earningsData = {
+    'This Month': 15420.50,
+    'Last Month': 12850.75,
+    'Total Earnings': 128450.25,
+    'Average per Sale': 580.25,
+  };
+
+  void initializeControllers() {
     _usernameController = TextEditingController();
   }
 
-  void loadUserData() async{
-    try{
+  void loadUserData() async {
+    try {
       String? userId = await getUserId();
       if (userId != null) {
         UserModel? user = await _firestoreService.getUser(userId);
@@ -47,7 +62,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           isLoading = false;
         });
       }
-    }catch(e){
+    } catch (e) {
       setState(() {
         isLoading = false;
       });
@@ -71,7 +86,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     );
     _animationController.forward();
     initializeControllers();
-    loadUserData(); // Call the correct method
+    loadUserData();
   }
 
   @override
@@ -83,6 +98,9 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -97,15 +115,17 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20.0),
+          padding: EdgeInsets.all(screenWidth * 0.04), // Responsive padding
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
-              const SizedBox(height: 24),
-              _buildStatsGrid(),
-              const SizedBox(height: 24),
-              _buildQuickActions(),
+              _buildHeader(screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.02),
+              _buildEarningsChart(screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.02),
+              _buildQuickShortcuts(screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.02),
+              _buildRequestStatusChart(screenWidth, screenHeight),
             ],
           ),
         ),
@@ -113,21 +133,21 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(double screenWidth, double screenHeight) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(screenWidth * 0.05),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Colors.green[400]!, Colors.green[600]!],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.green[200]!.withOpacity(0.5),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: Colors.green[200]!.withOpacity(0.6),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -140,50 +160,50 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                 Text(
                   'Welcome Back!',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: screenWidth * 0.04,
                     color: Colors.white.withOpacity(0.9),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 4),
-                // Dynamic name display
+                SizedBox(height: screenHeight * 0.01),
                 isLoading
                     ? Container(
-                  width: 120,
-                  height: 24,
+                  width: screenWidth * 0.3,
+                  height: screenHeight * 0.04,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 )
                     : Text(
                   currentUser?.name ?? 'Farmer',
-                  style: const TextStyle(
-                    fontSize: 24,
+                  style: TextStyle(
+                    fontSize: screenWidth * 0.06,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: screenHeight * 0.01),
                 Text(
-                  'Track your farming success',
+                  'Track your farming success journey',
                   style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    fontSize: screenWidth * 0.035,
+                    color: Colors.white.withOpacity(0.85),
                   ),
                 ),
               ],
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(screenWidth * 0.03),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.agriculture,
-              size: 32,
+              size: screenWidth * 0.08,
               color: Colors.white,
             ),
           ),
@@ -192,229 +212,375 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      crossAxisCount: 2,
-      crossAxisSpacing: 16.0,
-      mainAxisSpacing: 16.0,
-      childAspectRatio: 0.9,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+  Widget _buildRequestStatusChart(double screenWidth, double screenHeight) {
+    List<PieChartSectionData> sections = [];
+    List<Color> sectionColors = [
+      Colors.orange[500]!,
+      Colors.red[500]!,
+      Colors.green[500]!,
+    ];
+
+    List<String> keys = ['Pending Requests', 'Pending for Pickup', 'Picked Up'];
+
+    for (int i = 0; i < keys.length; i++) {
+      String key = keys[i];
+      int value = requestStatusData[key]!;
+      double percentage = (value / requestStatusData['Total Requests']!) * 100;
+
+      sections.add(
+        PieChartSectionData(
+          color: sectionColors[i],
+          value: value.toDouble(),
+          title: '${percentage.toInt()}%',
+          radius: screenWidth * 0.15,
+          titleStyle: TextStyle(
+            fontSize: screenWidth * 0.03,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.05),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Request Status Overview',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.05,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    'Current distribution of your requests',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.035,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.04,
+                  vertical: screenHeight * 0.01,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.blue[50]!, Colors.blue[100]!],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  'Total: ${requestStatusData['Total Requests']}',
+                  style: TextStyle(
+                    fontSize: screenWidth * 0.03,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.blue[700],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.03),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: SizedBox(
+                  height: screenHeight * 0.25, // Constrained height
+                  child: PieChart(
+                    PieChartData(
+                      sections: sections,
+                      centerSpaceRadius: screenWidth * 0.1,
+                      sectionsSpace: 2,
+                      startDegreeOffset: -90,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.03),
+          Container(
+            padding: EdgeInsets.all(screenWidth * 0.04),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.grey[50]!, Colors.grey[100]!],
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildStatItem('Success Rate', '${((requestStatusData['Picked Up']! / requestStatusData['Total Requests']!) * 100).toInt()}%', Colors.green[600]!, screenWidth),
+                _buildStatItem('Pending Rate', '${((requestStatusData['Pending Requests']! / requestStatusData['Total Requests']!) * 100).toInt()}%', Colors.orange[600]!, screenWidth),
+                _buildStatItem('Ready for Pickup', '${requestStatusData['Pending for Pickup']}', Colors.red[600]!, screenWidth),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEarningsChart(double screenWidth, double screenHeight) {
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.05),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Earnings Overview',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.05,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    'Your financial performance',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.035,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.03),
+          Row(
+            children: [
+              Expanded(
+                child: _buildEarningsCard(
+                  'This Month',
+                  earningsData['This Month']!,
+                  Colors.green,
+                  Icons.trending_up,
+                  true,
+                  screenWidth,
+                  screenHeight,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.02),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEarningsCard(
+      String title,
+      double amount,
+      Color color,
+      IconData icon,
+      bool isHighlighted,
+      double screenWidth,
+      double screenHeight,
+      ) {
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.04),
+      decoration: BoxDecoration(
+        gradient: isHighlighted
+            ? LinearGradient(colors: [color.withOpacity(0.1), color.withOpacity(0.05)])
+            : LinearGradient(colors: [Colors.grey[50]!, Colors.grey[100]!]),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: screenWidth * 0.05),
+              SizedBox(width: screenWidth * 0.02),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: screenWidth * 0.035,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.01),
+          Text(
+            'LKR ${_formatCurrency(amount)}',
+            style: TextStyle(
+              fontSize: screenWidth * 0.04,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[800],
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(String label, int value, Color color, double screenWidth) {
+    return Row(
       children: [
-        _buildEnhancedStatCard(
-          icon: Icons.eco,
-          value: "247",
-          label: "Total Harvests",
-          trend: "+12%",
-          isPositive: true,
-          primaryColor: Colors.green[500]!,
-          backgroundColor: Colors.green[50]!,
-          delay: 0,
+        Container(
+          width: screenWidth * 0.03,
+          height: screenWidth * 0.03,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.3),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
         ),
-        _buildEnhancedStatCard(
-          icon: Icons.payments,
-          value: "2,543,000",
-          label: "Earnings (LKR)",
-          trend: "+8.5%",
-          isPositive: true,
-          primaryColor: Colors.blue[500]!,
-          backgroundColor: Colors.blue[50]!,
-          delay: 100,
-        ),
-        _buildEnhancedStatCard(
-          icon: Icons.local_shipping,
-          value: "5",
-          label: "Pending Pickups",
-          trend: "-2",
-          isPositive: false,
-          primaryColor: Colors.orange[500]!,
-          backgroundColor: Colors.orange[50]!,
-          delay: 200,
-        ),
-        _buildEnhancedStatCard(
-          icon: Icons.check_circle,
-          value: "18",
-          label: "Completed Today",
-          trend: "+6",
-          isPositive: true,
-          primaryColor: Colors.purple[500]!,
-          backgroundColor: Colors.purple[50]!,
-          delay: 300,
+        SizedBox(width: screenWidth * 0.03),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: screenWidth * 0.035,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[700],
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                value.toString(),
+                style: TextStyle(
+                  fontSize: screenWidth * 0.04,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey[800],
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildEnhancedStatCard({
-    required IconData icon,
-    required String value,
-    required String label,
-    required String trend,
-    required bool isPositive,
-    required Color primaryColor,
-    required Color backgroundColor,
-    required int delay,
-  }) {
-    return TweenAnimationBuilder<double>(
-      duration: Duration(milliseconds: 600 + delay),
-      tween: Tween(begin: 0.0, end: 1.0),
-      curve: Curves.elasticOut,
-      builder: (context, animationValue, child) {
-        return Transform.scale(
-          scale: animationValue,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: primaryColor.withOpacity(0.1),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -20,
-                    top: -20,
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: backgroundColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: backgroundColor,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                icon,
-                                size: 28,
-                                color: primaryColor,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isPositive
-                                    ? Colors.green[50]
-                                    : Colors.red[50],
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isPositive
-                                        ? Icons.trending_up
-                                        : Icons.trending_down,
-                                    size: 12,
-                                    color: isPositive
-                                        ? Colors.green[600]
-                                        : Colors.red[600],
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    trend,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      color: isPositive
-                                          ? Colors.green[600]
-                                          : Colors.red[600],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Flexible(
-                          child: Text(
-                            value,
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey[800],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Flexible(
-                          child: Text(
-                            label,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  Widget _buildStatItem(String label, String value, Color color, double screenWidth) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: screenWidth * 0.045,
+            fontWeight: FontWeight.bold,
+            color: color,
           ),
-        );
-      },
+          overflow: TextOverflow.ellipsis,
+        ),
+       // SizedBox(height: screenHeight * 0.01),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: screenWidth * 0.03,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickShortcuts(double screenWidth, double screenHeight) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Notify Harvest',
+          'Quick Actions',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: screenWidth * 0.05,
             fontWeight: FontWeight.bold,
             color: Colors.grey[800],
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
+        SizedBox(height: screenHeight * 0.02),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          crossAxisSpacing: screenWidth * 0.03,
+          mainAxisSpacing: screenHeight * 0.02,
+          childAspectRatio: 3.0, // Adjusted for more compact buttons
           children: [
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.add_circle_outline,
-                label: "Notify New Harvest",
-                color: Colors.green,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const NotifyHarvestScreen(),
-                    ),
-                  );
-                },
-              ),
+            _buildActionButton(
+              icon: Icons.add_circle_outline,
+              label: "Notify New Harvest",
+              color: Colors.green,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const NotifyHarvestScreen(),
+                  ),
+                );
+              },
+              screenWidth: screenWidth,
+            ),
+            _buildActionButton(
+              icon: Icons.message,
+              label: "Contact Support",
+              color: Colors.blue,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Contact Support feature coming soon!')),
+                );
+              },
+              screenWidth: screenWidth,
             ),
           ],
         ),
@@ -427,37 +593,48 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     required String label,
     required Color color,
     required VoidCallback onTap,
+    required double screenWidth,
   }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(screenWidth * 0.03),
           decoration: BoxDecoration(
-            color: Colors.white70,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: color.withOpacity(0.2)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+              Container(
+                padding: EdgeInsets.all(screenWidth * 0.015),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(icon, color: color, size: screenWidth * 0.04),
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                    fontSize: screenWidth * 0.03,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -465,5 +642,15 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
         ),
       ),
     );
+  }
+
+  String _formatCurrency(double amount) {
+    if (amount >= 100000) {
+      return '${(amount / 1000).toStringAsFixed(0)}K';
+    } else if (amount >= 1000) {
+      return '${(amount / 1000).toStringAsFixed(1)}K';
+    } else {
+      return amount.toStringAsFixed(0);
+    }
   }
 }
