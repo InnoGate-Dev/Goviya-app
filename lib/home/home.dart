@@ -70,7 +70,7 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Dashboard(), // Grid of stats
-                const RecentActivitiesSection(), // Recent activities
+                //const RecentActivitiesSection(), // Recent activities
                 const SizedBox(height: 80), // Extra space to avoid overlap with floating nav
               ],
             ),
