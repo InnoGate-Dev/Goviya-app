@@ -64,11 +64,11 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
         title: const Text(
           'Explore Opportunities',
           style: TextStyle(
-            color: Colors.white,
+            color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: AppColors.primaryGreen,
+        backgroundColor: Colors.white,
         elevation: 0,
         actions: [
           IconButton(
@@ -83,8 +83,9 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
           Column(
             children: [
               // Search Bar
+              const SizedBox(height: 8),
               Container(
-                color: AppColors.primaryGreen,
+               // color: AppColors.primaryGreen,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: Container(
                   decoration: BoxDecoration(

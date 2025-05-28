@@ -387,26 +387,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   ),
                 ],
               ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.04,
-                  vertical: screenHeight * 0.01,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.green[50]!, Colors.green[100]!],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  'LKR ${_formatCurrency(earningsData['Total Earnings']!)}',
-                  style: TextStyle(
-                    fontSize: screenWidth * 0.03,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.green[700],
-                  ),
-                ),
-              ),
             ],
           ),
           SizedBox(height: screenHeight * 0.03),

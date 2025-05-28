@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/home/dashboard.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/home/notification.dart';
-import 'package:goviya_app/home/recentactivities.dart';
-import 'banner.dart';
+//
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
