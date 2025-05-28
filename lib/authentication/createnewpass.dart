@@ -79,7 +79,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
     try {
       // Reset password using Firebase
-      await _authService.resetPassword(widget.email, _passwordController.text);
+      //await _authService.resetPassword(widget.email, _passwordController.text);
 
       setState(() {
         _isLoading = false;

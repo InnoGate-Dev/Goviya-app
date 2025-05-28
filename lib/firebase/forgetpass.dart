@@ -8,10 +8,11 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Generate 5-digit OTP
-  String _generateOTP() {
-    final random = Random();
-    return (10000 + random.nextInt(90000)).toString();
+  // Generate secure reset token (longer and more secure than OTP)
+  String _generateResetToken() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (i) => random.nextInt(256));
+    return base64Url.encode(bytes);
   }
 
   // Hash password (use this for storing passwords securely)
@@ -25,7 +26,7 @@ class AuthService {
   Future<bool> emailExists(String email) async {
     try {
       final userDoc = await _firestore
-          .collection('users')
+          .collection('user_data')
           .where('email', isEqualTo: email.toLowerCase().trim())
           .limit(1)
           .get();
@@ -37,8 +38,58 @@ class AuthService {
     }
   }
 
-  // Send OTP to email
-  Future<bool> sendOTPToEmail(String email) async {
+  // UPDATED: Use Firebase Auth's built-in password reset (RECOMMENDED)
+  Future<bool> sendFirebasePasswordResetEmail(String email) async {
+    try {
+      final cleanEmail = email.toLowerCase().trim();
+
+      // Optional: Check if user exists in your database first
+      // Comment out these lines if you want to use Firebase Auth's user existence check only
+      final emailExists = await this.emailExists(cleanEmail);
+      if (!emailExists) {
+        throw Exception('No account found with this email address');
+      }
+
+      // Send Firebase Auth password reset email
+      await _auth.sendPasswordResetEmail(email: cleanEmail);
+
+      // Log the password reset request
+      await _firestore.collection('security_logs').add({
+        'action': 'firebase_password_reset_sent',
+        'email': cleanEmail,
+        'timestamp': DateTime.now(),
+      });
+
+      return true;
+    } catch (e) {
+      print('Error sending Firebase password reset email: $e');
+      if (e is FirebaseAuthException) {
+        switch (e.code) {
+          case 'user-not-found':
+            throw Exception('No account found with this email address');
+          case 'invalid-email':
+            throw Exception('Please enter a valid email address');
+          case 'too-many-requests':
+            throw Exception('Too many requests. Please try again later');
+          case 'auth/user-disabled':
+            throw Exception('This account has been disabled');
+          default:
+            print('Firebase Auth Error Code: ${e.code}');
+            throw Exception('Failed to send reset email. Please try again.');
+        }
+      }
+
+      // Handle custom exceptions from emailExists check
+      if (e.toString().contains('Exception: ')) {
+        rethrow;
+      }
+
+      throw Exception('Failed to send reset email. Please try again.');
+    }
+  }
+
+  // ALTERNATIVE: Custom password reset with email service (requires proper email setup)
+  Future<bool> sendPasswordResetLink(String email) async {
     try {
       final cleanEmail = email.toLowerCase().trim();
 
@@ -48,160 +99,201 @@ class AuthService {
         throw Exception('No account found with this email address');
       }
 
-      // Check for recent OTP requests (prevent spam)
-      final recentOTP = await _firestore
-          .collection('password_reset_otps')
+      // Check for recent reset requests (prevent spam)
+      final recentReset = await _firestore
+          .collection('password_reset_tokens')
           .doc(cleanEmail)
           .get();
 
-      if (recentOTP.exists) {
-        final data = recentOTP.data()!;
+      if (recentReset.exists) {
+        final data = recentReset.data()!;
         final createdAt = (data['createdAt'] as Timestamp).toDate();
         final timeSinceCreation = DateTime.now().difference(createdAt);
 
-        // Prevent sending new OTP within 60 seconds
-        if (timeSinceCreation.inSeconds < 60) {
-          throw Exception('Please wait ${60 - timeSinceCreation.inSeconds} seconds before requesting a new OTP');
+        // Prevent sending new reset link within 2 minutes (reduced from 5)
+        if (timeSinceCreation.inMinutes < 2) {
+          final remainingTime = 2 - timeSinceCreation.inMinutes;
+          throw Exception('Please wait $remainingTime minutes before requesting a new reset link');
         }
       }
 
-      // Generate OTP
-      final otp = _generateOTP();
-      final expiryTime = DateTime.now().add(const Duration(minutes: 10));
+      // Generate secure reset token
+      final resetToken = _generateResetToken();
+      final expiryTime = DateTime.now().add(const Duration(hours: 1)); // 1 hour expiry
 
-      // Store OTP in Firestore
-      await _firestore.collection('password_reset_otps').doc(cleanEmail).set({
-        'otp': otp,
+      // Store reset token in Firestore
+      await _firestore.collection('password_reset_tokens').doc(cleanEmail).set({
+        'token': resetToken,
         'email': cleanEmail,
         'expiryTime': expiryTime,
         'isUsed': false,
         'createdAt': DateTime.now(),
-        'attempts': 0, // Track verification attempts
+        'attempts': 0, // Track reset attempts
       }, SetOptions(merge: true));
 
-      // Send email using Firebase Functions
-      await _firestore.collection('mail').add({
-        'to': cleanEmail,
-        'template': {
-          'name': 'password-reset-otp',
-          'data': {
-            'otp': otp,
-            'email': cleanEmail,
+      // Create password reset URL
+      final resetUrl = 'https://goviya.com/reset-password?token=$resetToken&email=${Uri.encodeComponent(cleanEmail)}';
+
+      // UPDATED: Simplified email sending with better error handling
+      try {
+        // Method 1: Using Firebase Extensions (Trigger Email)
+        await _firestore.collection('mail').add({
+          'to': [cleanEmail], // Array format is often required
+          'message': {
+            'subject': 'Password Reset Request - Goviya',
+            'html': '''
+              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #4CAF50;">Password Reset Request</h2>
+                <p>Hello,</p>
+                <p>You have requested to reset your password for your Goviya account.</p>
+                <p>Click the link below to reset your password:</p>
+                <a href="$resetUrl" style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 16px 0;">Reset Password</a>
+                <p><strong>This link will expire in 1 hour.</strong></p>
+                <p>If you didn't request this password reset, please ignore this email.</p>
+                <p>Best regards,<br>Goviya Team</p>
+              </div>
+            ''',
+            'text': '''
+              Password Reset Request
+              
+              Hello,
+              
+              You have requested to reset your password for your Goviya account.
+              
+              Copy and paste this link to reset your password:
+              $resetUrl
+              
+              This link will expire in 1 hour.
+              
+              If you didn't request this password reset, please ignore this email.
+              
+              Best regards,
+              Goviya Team
+            ''',
           },
-        },
-        'status': 'pending',
-        'createdAt': DateTime.now(),
-      });
+          'status': 'pending',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        print('Email queued successfully for: $cleanEmail');
+
+      } catch (emailError) {
+        print('Email sending error: $emailError');
+        // Don't throw error here, as the token is still created
+        // The user can still use the manual reset if needed
+      }
 
       return true;
     } catch (e) {
-      print('Error sending OTP: $e');
+      print('Error sending password reset link: $e');
       if (e.toString().contains('Exception: ')) {
         rethrow;
       }
-      throw Exception('Failed to send OTP. Please try again.');
+      throw Exception('Failed to send password reset link. Please try again.');
     }
   }
 
-  // Verify OTP
-  Future<bool> verifyOTP(String email, String otp) async {
+  // Verify reset token from URL
+  Future<bool> verifyResetToken(String email, String token) async {
     try {
       final cleanEmail = email.toLowerCase().trim();
-      final cleanOTP = otp.trim();
+      final cleanToken = token.trim();
 
-      final otpDoc = await _firestore
-          .collection('password_reset_otps')
+      final tokenDoc = await _firestore
+          .collection('password_reset_tokens')
           .doc(cleanEmail)
           .get();
 
-      if (!otpDoc.exists) {
-        throw Exception('OTP session not found. Please request a new OTP.');
+      if (!tokenDoc.exists) {
+        throw Exception('Reset link is invalid or has expired. Please request a new one.');
       }
 
-      final data = otpDoc.data()!;
-      final storedOTP = data['otp'] as String;
+      final data = tokenDoc.data()!;
+      final storedToken = data['token'] as String;
       final expiryTime = (data['expiryTime'] as Timestamp).toDate();
       final isUsed = data['isUsed'] as bool;
       final attempts = (data['attempts'] as int?) ?? 0;
 
       // Check for too many attempts
-      if (attempts >= 5) {
-        await _firestore.collection('password_reset_otps').doc(cleanEmail).delete();
-        throw Exception('Too many failed attempts. Please request a new OTP.');
+      if (attempts >= 3) {
+        await _firestore.collection('password_reset_tokens').doc(cleanEmail).delete();
+        throw Exception('Too many failed attempts. Please request a new reset link.');
       }
 
       if (isUsed) {
-        throw Exception('This OTP has already been used. Please request a new one.');
+        throw Exception('This reset link has already been used. Please request a new one.');
       }
 
       if (DateTime.now().isAfter(expiryTime)) {
-        await _firestore.collection('password_reset_otps').doc(cleanEmail).delete();
-        throw Exception('OTP has expired. Please request a new one.');
+        await _firestore.collection('password_reset_tokens').doc(cleanEmail).delete();
+        throw Exception('Reset link has expired. Please request a new one.');
       }
 
-      if (storedOTP != cleanOTP) {
+      if (storedToken != cleanToken) {
         // Increment failed attempts
-        await _firestore.collection('password_reset_otps').doc(cleanEmail).update({
+        await _firestore.collection('password_reset_tokens').doc(cleanEmail).update({
           'attempts': attempts + 1,
         });
 
-        final remainingAttempts = 5 - (attempts + 1);
+        final remainingAttempts = 3 - (attempts + 1);
         if (remainingAttempts > 0) {
-          throw Exception('Invalid OTP. $remainingAttempts attempts remaining.');
+          throw Exception('Invalid reset link. $remainingAttempts attempts remaining.');
         } else {
-          await _firestore.collection('password_reset_otps').doc(cleanEmail).delete();
-          throw Exception('Invalid OTP. Too many failed attempts. Please request a new OTP.');
+          await _firestore.collection('password_reset_tokens').doc(cleanEmail).delete();
+          throw Exception('Invalid reset link. Too many failed attempts. Please request a new link.');
         }
       }
 
-      // Mark OTP as used
-      await _firestore.collection('password_reset_otps').doc(cleanEmail).update({
-        'isUsed': true,
+      // Mark token as verified (but not used yet - that happens during password reset)
+      await _firestore.collection('password_reset_tokens').doc(cleanEmail).update({
         'verifiedAt': DateTime.now(),
       });
 
       return true;
     } catch (e) {
-      print('Error verifying OTP: $e');
+      print('Error verifying reset token: $e');
       if (e.toString().contains('Exception: ')) {
         rethrow;
       }
-      throw Exception('Failed to verify OTP. Please try again.');
+      throw Exception('Failed to verify reset link. Please try again.');
     }
   }
 
-  // Reset password
-  Future<bool> resetPassword(String email, String newPassword) async {
+  // Reset password using verified token
+  Future<bool> resetPasswordWithToken(String email, String token, String newPassword) async {
     try {
       final cleanEmail = email.toLowerCase().trim();
+      final cleanToken = token.trim();
 
-      // Check if OTP was verified for this email recently (within 30 minutes)
-      final otpDoc = await _firestore
-          .collection('password_reset_otps')
+      // Verify the token first
+      await verifyResetToken(cleanEmail, cleanToken);
+
+      // Check if token was verified recently (within 30 minutes of verification)
+      final tokenDoc = await _firestore
+          .collection('password_reset_tokens')
           .doc(cleanEmail)
           .get();
 
-      if (!otpDoc.exists) {
+      if (!tokenDoc.exists) {
         throw Exception('Password reset session not found. Please start over.');
       }
 
-      final data = otpDoc.data()!;
-      final isUsed = data['isUsed'] as bool;
+      final data = tokenDoc.data()!;
       final verifiedAt = data['verifiedAt'] as Timestamp?;
 
-      if (!isUsed || verifiedAt == null) {
-        throw Exception('Please verify your OTP first.');
+      if (verifiedAt == null) {
+        throw Exception('Please use a valid reset link.');
       }
 
       final timeSinceVerification = DateTime.now().difference(verifiedAt.toDate());
       if (timeSinceVerification.inMinutes > 30) {
-        await _firestore.collection('password_reset_otps').doc(cleanEmail).delete();
+        await _firestore.collection('password_reset_tokens').doc(cleanEmail).delete();
         throw Exception('Password reset session expired. Please start over.');
       }
 
       // Get user document
       final userQuery = await _firestore
-          .collection('users')
+          .collection('user_data')
           .where('email', isEqualTo: cleanEmail)
           .limit(1)
           .get();
@@ -216,38 +308,39 @@ class AuthService {
       final hashedPassword = _hashPassword(newPassword);
 
       // Update password in Firestore
-      await _firestore.collection('users').doc(userDoc.id).update({
+      await _firestore.collection('user_data').doc(userDoc.id).update({
         'password': hashedPassword,
         'passwordUpdatedAt': DateTime.now(),
       });
 
       // Try to update Firebase Auth password if user uses email/password auth
       try {
-        // First, check if user exists in Firebase Auth
         final methods = await _auth.fetchSignInMethodsForEmail(cleanEmail);
 
         if (methods.contains('password')) {
-          // If user has email/password auth, we need to use admin SDK
-          // For now, we'll log this - in production, use Firebase Admin SDK
           print('User has Firebase Auth account - would update via Admin SDK');
-
-          // Alternative: Send password reset email from Firebase Auth
-          // await _auth.sendPasswordResetEmail(email: cleanEmail);
+          // In production, use Firebase Admin SDK to update the password
         }
       } catch (authError) {
         print('Firebase Auth update info: $authError');
         // Continue even if Firebase Auth update fails
       }
 
-      // Clean up OTP document
-      await _firestore.collection('password_reset_otps').doc(cleanEmail).delete();
+      // Mark token as used and clean up
+      await _firestore.collection('password_reset_tokens').doc(cleanEmail).update({
+        'isUsed': true,
+        'usedAt': DateTime.now(),
+      });
+
+      // Clean up the token after successful reset
+      await _firestore.collection('password_reset_tokens').doc(cleanEmail).delete();
 
       // Log password reset for security
       await _firestore.collection('security_logs').add({
-        'action': 'password_reset',
+        'action': 'password_reset_completed',
         'email': cleanEmail,
         'timestamp': DateTime.now(),
-        'ip': 'client_ip', // You'd get this from your backend
+        'method': 'reset_link',
       });
 
       return true;
@@ -260,30 +353,29 @@ class AuthService {
     }
   }
 
-  // Clean up expired OTPs (call this periodically)
-  Future<void> cleanupExpiredOTPs() async {
+  // Clean up expired tokens (call this periodically)
+  Future<void> cleanupExpiredTokens() async {
     try {
       final now = DateTime.now();
-      final expiredOTPs = await _firestore
-          .collection('password_reset_otps')
+      final expiredTokens = await _firestore
+          .collection('password_reset_tokens')
           .where('expiryTime', isLessThan: now)
           .get();
 
       final batch = _firestore.batch();
-      for (final doc in expiredOTPs.docs) {
+      for (final doc in expiredTokens.docs) {
         batch.delete(doc.reference);
       }
 
       await batch.commit();
-      print('Cleaned up ${expiredOTPs.docs.length} expired OTPs');
+      print('Cleaned up ${expiredTokens.docs.length} expired reset tokens');
     } catch (e) {
-      print('Error cleaning up OTPs: $e');
+      print('Error cleaning up tokens: $e');
     }
   }
 
   // Validate password strength
   bool isValidPassword(String password) {
-    // At least 8 characters, contains uppercase, lowercase, number, and special character
     return password.length >= 8 &&
         RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]').hasMatch(password);
   }

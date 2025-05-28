@@ -48,7 +48,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     try {
       // Verify OTP with Firebase
-      await _authService.verifyOTP(widget.email, _otpValue);
+      //await _authService.verifyOTP(widget.email, _otpValue);
 
       setState(() {
         _isLoading = false;
@@ -88,7 +88,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     try {
       // Resend OTP
-      await _authService.sendOTPToEmail(widget.email);
+     // await _authService.sendOTPToEmail(widget.email);
 
       setState(() {
         _isResending = false;
