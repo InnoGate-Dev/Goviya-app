@@ -8,6 +8,7 @@ import 'package:goviya_app/util/util.dart';
 import '../privacy_policy/policy.dart';
 import '../term_condition/condition.dart';
 import 'forgetpassword.dart';
+import 'package:flutter/gestures.dart'; // Added for TapGestureRecognizer
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -19,7 +20,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
-  bool _isGoogleLoading = false; // Add loading state for Google Sign-In
+  bool _isGoogleLoading = false;
+  bool _agreedToTerms = false; // Added to track checkbox state
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -114,7 +116,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // Add this new method for Google Sign-In
   Future<void> _signInWithGoogle() async {
     setState(() {
       _isGoogleLoading = true;
@@ -289,11 +290,67 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Checkbox(
+                      value: _agreedToTerms,
+                      onChanged: (bool? value) {
+                        setState(() {
+                          _agreedToTerms = value ?? false;
+                        });
+                      },
+                    ),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          text: 'I have read, understand and agreed to the ',
+                          style: const TextStyle(color: Colors.black, fontSize: 12),
+                          children: [
+                            TextSpan(
+                              text: 'terms and conditions',
+                              style: const TextStyle(
+                                color: Colors.blue,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context) => const TermsAndConditionsScreen()),
+                                  );
+                                },
+                            ),
+                            const TextSpan(
+                              text: '. I have read, understand and agree to the ',
+                            ),
+                            TextSpan(
+                              text: 'privacy policy',
+                              style: const TextStyle(
+                                color: Colors.blue,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context) => const PrivacyPolicyScreen()),
+                                  );
+                                },
+                            ),
+                            const TextSpan(
+                              text: '.',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : _signIn,
+                    onPressed: _isLoading || !_agreedToTerms ? null : _signIn, // Updated to check _agreedToTerms
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF5C8D69),
                       shape: RoundedRectangleBorder(
@@ -329,12 +386,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ElevatedButton(
-                      onPressed: _isGoogleLoading ? null : _signInWithGoogle, // Use the new method
+                      onPressed: _isGoogleLoading || !_agreedToTerms ? null : _signInWithGoogle, // Updated to check _agreedToTerms
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         elevation: 0,
@@ -370,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 15),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

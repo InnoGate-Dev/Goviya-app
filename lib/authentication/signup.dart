@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/gestures.dart'; // Added for TapGestureRecognizer
 import '../component/getlocation.dart';
 import '../firebase/google.dart';
 import '../home/home.dart';
@@ -41,6 +42,7 @@ class _SignupScreenState extends State<SignupScreen> {
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = false;
   bool _isGoogleLoading = false;
+  bool _agreedToTerms = false; // Added to track checkbox state
 
   @override
   void dispose() {
@@ -113,7 +115,6 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Check NIC uniqueness
       bool nicExists = await _checkNicExists(_nicController.text);
       if (nicExists) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -121,14 +122,12 @@ class _SignupScreenState extends State<SignupScreen> {
         return;
       }
 
-      // Create user in Firebase Authentication
       UserCredential userCredential =
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text,
         password: _passwordController.text,
       );
 
-      // Save additional user data to Firestore
       await firestore.collection("user_data").doc(userCredential.user!.uid).set({
         "uid": userCredential.user!.uid,
         "name": _nameController.text.trim(),
@@ -163,7 +162,6 @@ class _SignupScreenState extends State<SignupScreen> {
       );
 
       _clearForm();
-
     } on FirebaseAuthException catch (e) {
       String errorMessage = 'Registration failed. Please try again.';
       if (e.code == 'weak-password') {
@@ -203,7 +201,6 @@ class _SignupScreenState extends State<SignupScreen> {
       final isNewUser = result['isNewUser'] as bool;
 
       if (!isNewUser) {
-        // Existing user, navigate to home
         await saveUserId(userCredential.user!.uid);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -216,11 +213,9 @@ class _SignupScreenState extends State<SignupScreen> {
               (Route<dynamic> route) => false,
         );
       } else {
-        // New user, show additional info dialog
         final googleUser = result['googleUser'] as GoogleSignInAccount;
         _showAdditionalInfoDialog(userCredential, googleUser);
       }
-
     } catch (e) {
       print('Google sign-up error: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -251,7 +246,7 @@ class _SignupScreenState extends State<SignupScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text('Complete Your Profile'),
+              title: const Text('Complete Your Profile'),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
@@ -259,18 +254,55 @@ class _SignupScreenState extends State<SignupScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text('Welcome ${googleUser.displayName}!\nPlease provide additional information:'),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 8),
+                      RichText(
+                        text: TextSpan(
+                          text: 'By completing registration, you agree to our ',
+                          style: const TextStyle(color: Colors.black, fontSize: 12),
+                          children: [
+                            TextSpan(
+                              text: 'terms and conditions',
+                              style: const TextStyle(
+                                color: Colors.blue,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context) => const TermsAndConditionsScreen()),
+                                  );
+                                },
+                            ),
+                            const TextSpan(text: ' and '),
+                            TextSpan(
+                              text: 'privacy policy',
+                              style: const TextStyle(
+                                color: Colors.blue,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (context) => const PrivacyPolicyScreen()),
+                                  );
+                                },
+                            ),
+                            const TextSpan(text: '.'),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       TextFormField(
                         controller: dobController,
                         decoration: InputDecoration(
                           labelText: 'Date of Birth',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
-                            icon: Icon(Icons.calendar_today),
+                            icon: const Icon(Icons.calendar_today),
                             onPressed: () async {
                               final picked = await showDatePicker(
                                 context: context,
-                                initialDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+                                initialDate: DateTime.now().subtract(const Duration(days: 365 * 18)),
                                 firstDate: DateTime(1950),
                                 lastDate: DateTime.now(),
                               );
@@ -283,16 +315,16 @@ class _SignupScreenState extends State<SignupScreen> {
                         readOnly: true,
                         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: nicController,
-                        decoration: InputDecoration(labelText: 'NIC', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(labelText: 'NIC', border: OutlineInputBorder()),
                         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: contactController,
-                        decoration: InputDecoration(labelText: 'Contact Number', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(labelText: 'Contact Number', border: OutlineInputBorder()),
                         keyboardType: TextInputType.phone,
                         validator: (value) {
                           if (value?.isEmpty ?? true) return 'Required';
@@ -300,22 +332,22 @@ class _SignupScreenState extends State<SignupScreen> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: addressController,
-                        decoration: InputDecoration(labelText: 'Address', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(labelText: 'Address', border: OutlineInputBorder()),
                         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: provinceController,
-                        decoration: InputDecoration(labelText: 'Province', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(labelText: 'Province', border: OutlineInputBorder()),
                         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: districtController,
-                        decoration: InputDecoration(labelText: 'District', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(labelText: 'District', border: OutlineInputBorder()),
                         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
                       ),
                     ],
@@ -324,21 +356,23 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: isDialogLoading ? null : () async {
-                    // Delete the created user and close dialog
+                  onPressed: isDialogLoading
+                      ? null
+                      : () async {
                     await userCredential.user?.delete();
                     Navigator.of(context).pop();
                   },
-                  child: Text('Cancel'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
-                  onPressed: isDialogLoading ? null : () async {
+                  onPressed: isDialogLoading
+                      ? null
+                      : () async {
                     if (!formKey.currentState!.validate()) return;
 
                     setDialogState(() => isDialogLoading = true);
 
                     try {
-                      // Check NIC uniqueness
                       bool nicExists = await _checkNicExists(nicController.text);
                       if (nicExists) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -347,7 +381,6 @@ class _SignupScreenState extends State<SignupScreen> {
                         return;
                       }
 
-                      // Save user data
                       bool success = await AuthService().saveGoogleUserData(
                         userCredential: userCredential,
                         googleUser: googleUser,
@@ -367,7 +400,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                       if (success) {
                         await saveUserId(userCredential.user!.uid);
-                        Navigator.of(context).pop(); // Close dialog
+                        Navigator.of(context).pop();
 
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -391,14 +424,14 @@ class _SignupScreenState extends State<SignupScreen> {
                       setDialogState(() => isDialogLoading = false);
                     }
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Color(0xFF5C8D69)),
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF5C8D69)),
                   child: isDialogLoading
-                      ? SizedBox(
+                      ? const SizedBox(
                     height: 16,
                     width: 16,
                     child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                   )
-                      : Text('Complete Registration', style: TextStyle(color: Colors.white)),
+                      : const Text('Complete Registration', style: TextStyle(color: Colors.white)),
                 ),
               ],
             );
@@ -412,6 +445,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _formKey.currentState?.reset();
     _currentPosition = null;
     _selectedDate = DateTime.now();
+    _agreedToTerms = false; // Reset checkbox state
   }
 
   @override
@@ -452,8 +486,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: 32),
-
-                  // Name Field
                   TextFormField(
                     controller: _nameController,
                     decoration: _inputDecoration('Name'),
@@ -464,8 +496,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-
-                  // Email Field
                   TextFormField(
                     controller: _emailController,
                     decoration: _inputDecoration('Email'),
@@ -479,8 +509,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-
-                  // Date of Birth Field
                   GestureDetector(
                     onTap: () => _selectDate(context),
                     child: AbsorbPointer(
@@ -494,17 +522,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // NIC Field
                   TextFormField(
                     controller: _nicController,
                     decoration: _inputDecoration('NIC'),
-                    validator: (value) =>
-                    value?.isEmpty ?? true ? 'Enter NIC' : null,
+                    validator: (value) => value?.isEmpty ?? true ? 'Enter NIC' : null,
                   ),
                   const SizedBox(height: 16),
-
-                  // Contact Number Field
                   TextFormField(
                     controller: _contactnumberController,
                     decoration: _inputDecoration('Contact Number'),
@@ -516,47 +539,34 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-
-                  // Address Field
                   TextFormField(
                     controller: _addressController,
                     decoration: _inputDecoration('Address'),
-                    validator: (value) =>
-                    value?.isEmpty ?? true ? 'Enter address' : null,
+                    validator: (value) => value?.isEmpty ?? true ? 'Enter address' : null,
                   ),
                   const SizedBox(height: 16),
-
-                  // Province Field
                   TextFormField(
                     controller: _provinceController,
                     decoration: _inputDecoration('Province'),
-                    validator: (value) =>
-                    value?.isEmpty ?? true ? 'Enter province' : null,
+                    validator: (value) => value?.isEmpty ?? true ? 'Enter province' : null,
                   ),
                   const SizedBox(height: 16),
-
-                  // District Field
                   TextFormField(
                     controller: _districtController,
                     decoration: _inputDecoration('District'),
-                    validator: (value) =>
-                    value?.isEmpty ?? true ? 'Enter district' : null,
+                    validator: (value) => value?.isEmpty ?? true ? 'Enter district' : null,
                   ),
                   const SizedBox(height: 24),
-
-                  // Password Field
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: _inputDecoration('Password',
-                      suffixIcon: IconButton(
-                        icon: Icon(_obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility),
-                        onPressed: () => setState(() =>
-                        _obscurePassword = !_obscurePassword),
-                      ),
-                    ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                              _obscurePassword ? Icons.visibility_off : Icons.visibility),
+                          onPressed: () =>
+                              setState(() => _obscurePassword = !_obscurePassword),
+                        )),
                     validator: (value) {
                       if (value == null || value.isEmpty) return 'Enter password';
                       if (value.length < 8) return 'At least 8 characters';
@@ -567,20 +577,17 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-
-                  // Confirm Password Field
                   TextFormField(
                     controller: _conpasswordController,
                     obscureText: _obscureConfirmPassword,
                     decoration: _inputDecoration('Confirm Password',
-                      suffixIcon: IconButton(
-                        icon: Icon(_obscureConfirmPassword
-                            ? Icons.visibility_off
-                            : Icons.visibility),
-                        onPressed: () => setState(() =>
-                        _obscureConfirmPassword = !_obscureConfirmPassword),
-                      ),
-                    ),
+                        suffixIcon: IconButton(
+                          icon: Icon(_obscureConfirmPassword
+                              ? Icons.visibility_off
+                              : Icons.visibility),
+                          onPressed: () => setState(
+                                  () => _obscureConfirmPassword = !_obscureConfirmPassword),
+                        )),
                     validator: (value) {
                       if (value == null || value.isEmpty) return 'Confirm password';
                       if (value != _passwordController.text) return 'Passwords mismatch';
@@ -588,29 +595,79 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-
-                  // Location Section
                   const Text('Set Default location (Optional)',
                       style: TextStyle(color: Colors.black45)),
                   const SizedBox(height: 5),
                   LocationButton(onLocationObtained: _handleLocationObtained),
                   const SizedBox(height: 24),
-
-                  // Register Button
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Checkbox(
+                        value: _agreedToTerms,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _agreedToTerms = value ?? false;
+                          });
+                        },
+                      ),
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            text: 'I have read, Understand and agreed to the ',
+                            style: const TextStyle(color: Colors.black, fontSize: 12),
+                            children: [
+                              TextSpan(
+                                text: 'terms and conditions',
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                  decoration: TextDecoration.underline,
+                                ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (context) => const TermsAndConditionsScreen()),
+                                    );
+                                  },
+                              ),
+                              const TextSpan(
+                                text: '. I have read, understand and agree to the ',
+                              ),
+                              TextSpan(
+                                text: 'privacy policy',
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                  decoration: TextDecoration.underline,
+                                ),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (context) => const PrivacyPolicyScreen()),
+                                    );
+                                  },
+                              ),
+                              const TextSpan(text: '.'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _registerUser,
+                      onPressed: _isLoading || !_agreedToTerms ? null : _registerUser,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF5C8D69),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: _isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text('Register',
-                          style: TextStyle(color: Colors.white)),
+                          : const Text('Register', style: TextStyle(color: Colors.white)),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -628,7 +685,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ElevatedButton(
-                        onPressed: _isGoogleLoading ? null : _signUpWithGoogle,
+                        onPressed: _isGoogleLoading || !_agreedToTerms ? null : _signUpWithGoogle,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           elevation: 0,
