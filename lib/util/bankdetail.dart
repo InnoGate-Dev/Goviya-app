@@ -10,8 +10,7 @@ class ManageBankDetails {
   // Firestore collection name
   static const String _collectionPath = 'bank_details';
 
-  /// Loads bank data for a given user ID (uid).
-  /// Returns BankDataModel if found, otherwise null.
+
   Future<BankDataModel?> loadUserBankData(String uid, BuildContext context) async {
     try {
       DocumentSnapshot<Map<String, dynamic>> docSnapshot =

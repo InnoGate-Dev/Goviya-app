@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:goviya_app/models/harvestNotification.dart';
-//import '../models/exploredata.dart';
 import '../models/user.dart';
 
 class FirestoreService {
@@ -53,5 +52,145 @@ class FirestoreService {
     return [];
   }
 
-}
+  // New method to deactivate user account
+  Future<void> deactivateUserAccount(String uid) async {
+    try {
+      await _db.collection('user_data').doc(uid).update({
+        'is_active': false,
+        'deactivated_at': FieldValue.serverTimestamp(),
+        'deletion_scheduled_for': DateTime.now().add(const Duration(days: 30)),
+      });
+    } catch (e) {
+      print('Error deactivating user account: $e');
+      throw Exception('Failed to deactivate account');
+    }
+  }
 
+  // New method to reactivate user account (for when user logs back in within 30 days)
+  Future<void> reactivateUserAccount(String uid) async {
+    try {
+      await _db.collection('user_data').doc(uid).update({
+        'is_active': true,
+        'deactivated_at': FieldValue.delete(),
+        'deletion_scheduled_for': FieldValue.delete(),
+      });
+    } catch (e) {
+      print('Error reactivating user account: $e');
+      throw Exception('Failed to reactivate account');
+    }
+  }
+
+  // New method to check if user account is active
+  Future<bool> isUserAccountActive(String uid) async {
+    try {
+      DocumentSnapshot doc = await _db.collection('user_data').doc(uid).get();
+      if (doc.exists) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        return data['is_active'] == true;
+      }
+    } catch (e) {
+      print('Error checking user account status: $e');
+    }
+    return false;
+  }
+
+  // New method to deactivate all harvest notifications for a user
+  Future<void> deactivateUserHarvestNotifications(String uid) async {
+    try {
+      QuerySnapshot notifications = await _db
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: uid)
+          .get();
+
+      WriteBatch batch = _db.batch();
+      for (QueryDocumentSnapshot doc in notifications.docs) {
+        batch.update(doc.reference, {'isActive': 'false'});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error deactivating harvest notifications: $e');
+      throw Exception('Failed to deactivate harvest notifications');
+    }
+  }
+
+  // New method to reactivate all harvest notifications for a user
+  Future<void> reactivateUserHarvestNotifications(String uid) async {
+    try {
+      QuerySnapshot notifications = await _db
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: uid)
+          .get();
+
+      WriteBatch batch = _db.batch();
+      for (QueryDocumentSnapshot doc in notifications.docs) {
+        batch.update(doc.reference, {'isActive': 'true'});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error reactivating harvest notifications: $e');
+      throw Exception('Failed to reactivate harvest notifications');
+    }
+  }
+
+  // New method to log deletion reason
+  Future<void> logDeletionReason(String uid, String reason) async {
+    try {
+      await _db.collection('deletion_logs').add({
+        'user_id': uid,
+        'reason': reason,
+        'deleted_at': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      print('Error logging deletion reason: $e');
+      // Don't throw error as this is not critical
+    }
+  }
+
+  // New method to get users scheduled for deletion (for admin use)
+  Future<List<Map<String, dynamic>>> getUsersScheduledForDeletion() async {
+    try {
+      QuerySnapshot querySnapshot = await _db
+          .collection('user_data')
+          .where('is_active', isEqualTo: false)
+          .where('deletion_scheduled_for', isLessThan: DateTime.now())
+          .get();
+
+      return querySnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        data['uid'] = doc.id;
+        return data;
+      }).toList();
+    } catch (e) {
+      print('Error getting users scheduled for deletion: $e');
+      return [];
+    }
+  }
+
+  // New method to permanently delete user and all associated data
+  Future<void> permanentlyDeleteUser(String uid) async {
+    try {
+      WriteBatch batch = _db.batch();
+
+      // Delete user document
+      batch.delete(_db.collection('user_data').doc(uid));
+
+      // Delete all harvest notifications
+      QuerySnapshot harvestNotifications = await _db
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: uid)
+          .get();
+
+      for (QueryDocumentSnapshot doc in harvestNotifications.docs) {
+        batch.delete(doc.reference);
+      }
+
+      // Add other collections to delete as needed
+      // For example, if you have posts, comments, etc.
+
+      await batch.commit();
+    } catch (e) {
+      print('Error permanently deleting user: $e');
+      throw Exception('Failed to permanently delete user');
+    }
+  }
+}

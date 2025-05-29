@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../firebase/firestore_service.dart';
+//import '../services/firestore_service.dart'; // Import your FirestoreService
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({Key? key}) : super(key: key);
@@ -21,6 +25,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
 
   late AnimationController _warningAnimationController;
   late Animation<double> _warningAnimation;
+
+  // Firebase services
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirestoreService _firestoreService = FirestoreService();
 
   final List<String> _deletionReasons = [
     'I no longer need this service',
@@ -221,7 +229,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
               color: color,
               borderRadius: BorderRadius.circular(12),
             ),
-
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -502,46 +509,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     );
   }
 
-
-  Widget _buildAlternativeOption(String title, String subtitle, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.blue[600], size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.blue[800],
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.blue[600],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.arrow_forward_ios,
-            color: Colors.blue[400],
-            size: 16,
-          ),
-        ],
-      ),
-    );
-  }
-
   void _handleDeleteAccount() async {
     // Show final confirmation dialog
     final confirmed = await _showFinalConfirmationDialog();
@@ -552,18 +519,109 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     });
 
     try {
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 2));
+      // Get current user
+      User? currentUser = _auth.currentUser;
+      if (currentUser == null) {
+        _showErrorDialog('No user logged in');
+        return;
+      }
+
+      // Verify password by re-authenticating
+      AuthCredential credential = EmailAuthProvider.credential(
+        email: currentUser.email!,
+        password: _passwordController.text.trim(),
+      );
+
+      await currentUser.reauthenticateWithCredential(credential);
+
+      // Deactivate account by setting is_active to false
+      await _deactivateUserAccount(currentUser.uid);
+
+      // Log deletion reason if provided
+      await _logDeletionReason(currentUser.uid);
 
       // Show success dialog
       _showSuccessDialog();
 
+    } on FirebaseAuthException catch (e) {
+      String errorMessage = 'Authentication failed';
+      if (e.code == 'wrong-password') {
+        errorMessage = 'Incorrect password. Please try again.';
+      } else if (e.code == 'too-many-requests') {
+        errorMessage = 'Too many failed attempts. Please try again later.';
+      }
+      _showErrorDialog(errorMessage);
     } catch (e) {
-      _showErrorDialog();
+      _showErrorDialog('Failed to delete account. Please try again.');
     } finally {
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _deactivateUserAccount(String uid) async {
+    try {
+      // Update user document to set is_active to false
+      await FirebaseFirestore.instance
+          .collection('user_data')
+          .doc(uid)
+          .update({
+        'is_active': false,
+        'deactivated_at': FieldValue.serverTimestamp(),
+        'deletion_scheduled_for': DateTime.now().add(const Duration(days: 30)),
+      });
+
+      // You can also update other related data here
+      // For example, deactivate harvest notifications
+      await _deactivateHarvestNotifications(uid);
+
+    } catch (e) {
+      print('Error deactivating user account: $e');
+      throw Exception('Failed to deactivate account');
+    }
+  }
+
+  Future<void> _deactivateHarvestNotifications(String uid) async {
+    try {
+      // Get all harvest notifications for this user
+      QuerySnapshot notifications = await FirebaseFirestore.instance
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: uid)
+          .get();
+
+      // Update each notification to set isActive to 'false'
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      for (QueryDocumentSnapshot doc in notifications.docs) {
+        batch.update(doc.reference, {'isActive': 'false'});
+      }
+      await batch.commit();
+
+    } catch (e) {
+      print('Error deactivating harvest notifications: $e');
+      // Don't throw error here as it's not critical
+    }
+  }
+
+  Future<void> _logDeletionReason(String uid) async {
+    if (_selectedReason.isEmpty) return;
+
+    try {
+      String reason = _selectedReason;
+      if (_selectedReason == 'Other' && _reasonController.text.isNotEmpty) {
+        reason = _reasonController.text.trim();
+      }
+
+      await FirebaseFirestore.instance
+          .collection('deletion_logs')
+          .add({
+        'user_id': uid,
+        'reason': reason,
+        'deleted_at': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      print('Error logging deletion reason: $e');
+      // Don't throw error as this is not critical
     }
   }
 
@@ -583,7 +641,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
           ],
         ),
         content: const Text(
-          'Are you absolutely sure you want to delete your account? This will schedule your account for permanent deletion in 30 days.',
+          'Are you absolutely sure you want to delete your account?',
         ),
         actions: [
           TextButton(
@@ -656,6 +714,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
               onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).pop(); // Go back to previous screen
+                // Optionally sign out the user
+                _auth.signOut();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orange[600],
@@ -671,7 +731,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     );
   }
 
-  void _showErrorDialog() {
+  void _showErrorDialog([String? message]) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -685,8 +745,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
             const Text('Error'),
           ],
         ),
-        content: const Text(
-          'Failed to delete account. Please check your password and try again.',
+        content: Text(
+          message ?? 'Failed to delete account. Please check your password and try again.',
         ),
         actions: [
           TextButton(
