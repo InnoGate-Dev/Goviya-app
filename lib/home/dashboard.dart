@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:goviya_app/contactUs/contactus.dart';
+import '../contactUs/contactUsMsg.dart';
 import '../firebase/firestore_service.dart';
 import '../message/nitifyharvest.dart';
 import '../models/user.dart';
@@ -577,9 +577,9 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               label: "Contact Support",
               color: Colors.blue,
               onTap: () {
-                // Navigator.of(context).push(
-                //   MaterialPageRoute(builder: (context) => const ContactUsScreen()),
-                // );
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ContactMessageScreen()),
+                );
               },
               screenWidth: screenWidth,
             ),

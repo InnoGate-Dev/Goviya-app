@@ -1,23 +1,32 @@
-// lib/screens/message_screen.dart
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../constants/colors.dart';
-import '../models/exploredata.dart';
+import '../firebase/firestore_service.dart';
+import '../models/user.dart';
+import '../util/util.dart';
 
-class ContactUsScreen extends StatefulWidget {
-  final ExploreAdModel ad;
-
-  const ContactUsScreen({super.key, required this.ad});
+class ContactMessageScreen extends StatefulWidget {
+  const ContactMessageScreen({super.key});
 
   @override
-  State<ContactUsScreen> createState() => _MessageScreenState();
+  State<ContactMessageScreen> createState() => _MessageScreenState();
 }
 
-class _MessageScreenState extends State<ContactUsScreen> {
+class _MessageScreenState extends State<ContactMessageScreen> {
   final TextEditingController _messageController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final FocusNode _messageFocusNode = FocusNode();
   bool _isLoading = false;
+  bool _isSending = false;
+  final FirestoreService _firestoreService = FirestoreService();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
 
   @override
   void dispose() {
@@ -26,6 +35,35 @@ class _MessageScreenState extends State<ContactUsScreen> {
     _phoneController.dispose();
     _messageFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadUserData() async {
+    if (mounted) {
+      setState(() => _isLoading = true);
+    }
+
+    try {
+      String? uid = await getUserId();
+      if (uid == null) throw Exception('User not logged in');
+
+      UserModel? user = await _firestoreService.getUser(uid);
+      if (user != null && mounted) {
+        setState(() {
+          _nameController.text = user.name ?? '';
+          _phoneController.text = user.contactNumber ?? '';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading user data: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Future<void> _sendMessage() async {
@@ -41,20 +79,31 @@ class _MessageScreenState extends State<ContactUsScreen> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    if (mounted) {
+      setState(() => _isSending = true);
+    }
 
     try {
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 2));
+      String? senderId = await getUserId();
+      if (senderId == null) throw Exception('User not logged in');
+
+      final messageData = {
+        'senderId': senderId,
+        'senderName': _nameController.text.trim(),
+        'senderPhone': _phoneController.text.trim(),
+        'message': _messageController.text.trim(),
+        'timestamp': FieldValue.serverTimestamp(),
+        'isRead': false,
+      };
+
+      // Save to Firebase
+      await _firestore.collection('contact_messages').add(messageData);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Message sent successfully!'),
-            backgroundColor: AppColors.primaryGreen,
-            behavior: SnackBarBehavior.floating,
+          const SnackBar(
+            content: Text('Message sent successfully!'),
+            backgroundColor: Colors.green,
           ),
         );
         Navigator.of(context).pop();
@@ -62,17 +111,15 @@ class _MessageScreenState extends State<ContactUsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to send message. Please try again.'),
+          SnackBar(
+            content: Text('Failed to send message: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );
       }
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isSending = false);
       }
     }
   }
@@ -93,51 +140,10 @@ class _MessageScreenState extends State<ContactUsScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: Column(
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
         children: [
-          // Ad Info Card
-          Container(
-            color: AppColors.primaryGreen,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.ad.title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Budget: ${widget.ad.requiredAmount}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryGreen,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Message Form
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -194,7 +200,7 @@ class _MessageScreenState extends State<ContactUsScreen> {
                           color: Colors.black.withOpacity(0.05),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
-                        ),
+                        )
                       ],
                     ),
                     child: TextField(
@@ -203,7 +209,7 @@ class _MessageScreenState extends State<ContactUsScreen> {
                       maxLines: 6,
                       decoration: InputDecoration(
                         labelText: 'Message',
-                        hintText: 'Introduce yourself and explain why you\'re interested in this opportunity...',
+                        hintText: 'Type your message here...',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(bottom: 80),
                           child: Icon(Icons.message, color: Colors.grey),
@@ -236,7 +242,7 @@ class _MessageScreenState extends State<ContactUsScreen> {
                             Icon(Icons.lightbulb, color: Colors.blue[700], size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              'Tips for a better response:',
+                              'Tips for your message:',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: Colors.blue[700],
@@ -246,10 +252,9 @@ class _MessageScreenState extends State<ContactUsScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '• Mention your relevant experience\n'
-                              '• Explain why you\'re interested\n'
-                              '• Ask specific questions about the project\n'
-                              '• Be professional and friendly',
+                          '• Be clear and concise\n'
+                              '• Provide necessary details\n'
+                              '• Be professional and polite',
                           style: TextStyle(
                             color: Colors.blue[700],
                             height: 1.4,
@@ -269,8 +274,8 @@ class _MessageScreenState extends State<ContactUsScreen> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _isLoading ? null : _sendMessage,
-                icon: _isLoading
+                onPressed: _isSending ? null : _sendMessage,
+                icon: _isSending
                     ? const SizedBox(
                   width: 20,
                   height: 20,
@@ -280,7 +285,7 @@ class _MessageScreenState extends State<ContactUsScreen> {
                   ),
                 )
                     : const Icon(Icons.send),
-                label: Text(_isLoading ? 'Sending...' : 'Send Message'),
+                label: Text(_isSending ? 'Sending...' : 'Send Message'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryGreen,
                   foregroundColor: Colors.white,
@@ -315,7 +320,7 @@ class _MessageScreenState extends State<ContactUsScreen> {
             color: Colors.black.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
-          ),
+          )
         ],
       ),
       child: TextField(

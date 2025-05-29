@@ -104,7 +104,7 @@ flutter:
 
 flutter_native_splash:
   color: "#ffffff"  # Background color of the splash screen
-  image: assets/images/splash_logo.png  # Your custom logo
+  image: assets/images/logo.png  # Your custom logo
   android: true
   ios: true
   web: false

@@ -193,4 +193,12 @@ class FirestoreService {
       throw Exception('Failed to permanently delete user');
     }
   }
+
+  Future<void> updateHarvestNotificationStatus(String docId, Map<String, dynamic> updates) async {
+    await FirebaseFirestore.instance
+        .collection('harvest_notification')
+        .doc(docId)
+        .update(updates);
+  }
+
 }

@@ -270,11 +270,11 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
 
         if (_useAddressAsPickup) {
           pickupLocationData['type'] = 'address';
-          pickupLocationData['address'] = _defaultAddress ?? '';
+          pickupLocationData['default_pickup_address'] = _defaultAddress ?? '';
           pickupLocationData['isDefault'] = true;
         } else if (_addressController.text.trim().isNotEmpty && _currentPosition == null) {
           pickupLocationData['type'] = 'address';
-          pickupLocationData['address'] = _addressController.text.trim();
+          pickupLocationData['default_pickup_address'] = _addressController.text.trim();
           pickupLocationData['isDefault'] = _hasDefaultAddress &&
               _addressController.text.trim() == _defaultAddress;
         } else if (_currentPosition != null) {

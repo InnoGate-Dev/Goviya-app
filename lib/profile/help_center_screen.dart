@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../component/errorreport.dart';
 import '../component/qaScreen.dart';
 import '../component/userguide.dart';
+import '../contactUs/contactUsMsg.dart';
 
 class HelpCenterScreen extends StatelessWidget {
   const HelpCenterScreen({Key? key}) : super(key: key);
@@ -263,11 +264,8 @@ class HelpCenterScreen extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    // Handle contact support
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Opening support chat...'),
-                      ),
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => ContactMessageScreen()),
                     );
                   },
                   icon: const Icon(Icons.chat_outlined),
