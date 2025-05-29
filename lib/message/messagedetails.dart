@@ -427,9 +427,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              LocationButton(
-                onLocationObtained: _handleLocationObtained,
-              ),
+              // LocationButton(
+              //   onLocationObtained: _handleLocationObtained, isDisabled: False,
+              // ),
               const SizedBox(height: 15),
               const Text(
                 'Notes (Optional)',

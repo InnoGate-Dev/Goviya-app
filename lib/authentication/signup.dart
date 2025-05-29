@@ -147,7 +147,7 @@ class _SignupScreenState extends State<SignupScreen> {
         "address": _addressController.text.trim(),
         "province": _provinceController.text.trim(),
         "district": _districtController.text.trim(),
-        "location": _currentPosition != null
+        "pickup_location": _currentPosition != null
             ? {
           "latitude": _currentPosition!.latitude,
           "longitude": _currentPosition!.longitude,

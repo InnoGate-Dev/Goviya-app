@@ -9,6 +9,7 @@ class LocationButton extends StatefulWidget {
   final Color initialColor;
   final Color obtainedColor;
   final bool enabled;
+  final bool isButtonDisabled; // New parameter
 
   const LocationButton({
     Key? key,
@@ -18,6 +19,7 @@ class LocationButton extends StatefulWidget {
     this.initialColor = const Color(0xFF5C8D69),
     this.obtainedColor = Colors.lightGreen,
     this.enabled = true,
+    this.isButtonDisabled = false, // Default to false
   }) : super(key: key);
 
   @override
@@ -134,7 +136,8 @@ class _LocationButtonState extends State<LocationButton> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDisabled = !widget.enabled || _isGettingLocation;
+    // Updated isDisabled to include isButtonDisabled
+    final bool isDisabled = widget.isButtonDisabled || !widget.enabled || _isGettingLocation;
     final bool showObtainedState = _locationObtained && widget.enabled;
 
     return SizedBox(
