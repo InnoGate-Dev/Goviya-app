@@ -1,18 +1,36 @@
 // lib/main.dart
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:goviya_app/startup.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-// CHANGE THIS LINE: from package:flutter_gen/gen_l10n/app_localizations.dart
-// TO THIS:
-import 'package:goviya_app/l10n/app_localizations.dart'; // Corrected import path
+import 'package:goviya_app/l10n/app_localizations.dart';
+// ADD THIS IMPORT - Create this file as shown in the guide
+import 'notification_service.dart';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  print('Handling a background message: ${message.messageId}');
+  print('Background message: ${message.notification?.title}');
+  // TODO: save or process the message as needed
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // SET UP BACKGROUND MESSAGE HANDLER (you already had this, just moved it here)
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // INITIALIZE NOTIFICATION SERVICE
+  await NotificationService.initialize();
+
   runApp(const GoviyaApp());
 }
 
@@ -45,7 +63,7 @@ class _GoviyaAppState extends State<GoviyaApp> {
         fontFamily: 'Poppins',
       ),
       localizationsDelegates: const [
-        AppLocalizations.delegate, // Your app's generated localization delegate
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

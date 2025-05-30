@@ -39,7 +39,7 @@ dependencies:
   carousel_slider: ^5.0.0 # Latest is 5.0.0 (as of August 2024, no newer stable version found)
   flutter_native_splash: ^2.4.6 # Latest is 2.4.6 (as of April 2025)
   image_picker: ^1.1.2 # Latest is 1.1.2 (as of May 2024)
-  firebase_core: ^3.13.0 # Latest is 3.13.0 (as of March 2025)
+  firebase_core: ^3.13.1 # Latest is 3.13.0 (as of March 2025)
   cloud_firestore: ^5.6.8 # Latest is 5.6.8 (as of May 2025)
   firebase_auth: ^5.5.4 # Latest is 5.5.4 (as of May 2025)
   cupertino_icons: ^1.0.8 # Latest is 1.0.8 (as of February 2025)
@@ -49,6 +49,7 @@ dependencies:
   flutter_local_notifications: ^19.2.1
   flutter_localizations:
     sdk: flutter
+  firebase_messaging: ^15.2.6
 
 dev_dependencies:
   flutter_test:
