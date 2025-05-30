@@ -416,7 +416,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Notify New Harvest',
+                'New harvest notification',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,

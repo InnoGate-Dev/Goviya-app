@@ -14,8 +14,9 @@ android {
     ndkVersion = "27.0.12077973"
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17 // Keep your desired Java version
+        targetCompatibility = JavaVersion.VERSION_17 // Keep your desired Java version
+        isCoreLibraryDesugaringEnabled = true // Correct Kotlin DSL syntax for desugaring
     }
 
     kotlinOptions {
@@ -27,7 +28,7 @@ android {
         applicationId = "com.example.goviya_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23
+        minSdk = 23 // This is good, it's >= 21
         targetSdk = 33
         versionCode = 1
         versionName = "1.0"
@@ -44,4 +45,15 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Make sure to add this dependencies block if it's not already there
+// and add the coreLibraryDesugaring dependency inside it.
+dependencies {
+    // Other dependencies might be here from your existing project,
+    // e.g., implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
+    // implementation("com.google.firebase:firebase-analytics")
+    // ...
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") // Add this line
 }

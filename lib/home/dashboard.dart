@@ -6,6 +6,33 @@ import '../message/nitifyharvest.dart';
 import '../models/user.dart';
 import '../util/util.dart';
 
+// Add DashboardData model
+class DashboardData {
+  final String totalEarning;
+  final String readytopickup;
+  final String pendingRequest;
+  final String handOverd;
+  final String farmer_id;
+
+  DashboardData({
+    required this.totalEarning,
+    required this.readytopickup,
+    required this.pendingRequest,
+    required this.handOverd,
+    required this.farmer_id,
+  });
+
+  factory DashboardData.fromMap(Map<String, dynamic> map) {
+    return DashboardData(
+      totalEarning: map['totalEarning'] ?? '0',
+      readytopickup: map['readytopickup'] ?? '0',
+      pendingRequest: map['pendingRequest'] ?? '0',
+      handOverd: map['handOverd'] ?? '0',
+      farmer_id: map['farmer_id'] ?? '',
+    );
+  }
+}
+
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
 
@@ -21,56 +48,94 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   late final TextEditingController _usernameController;
 
   bool isLoading = true;
+  bool isLoadingDashboard = true;
   String? userId;
   UserModel? currentUser;
+  DashboardData? dashboardData;
 
   Map<String, int> requestStatusData = {
-    'Total Requests': 245,
-    'Pending Requests': 18,
-    'Pending for Pickup': 5,
-    'Picked Up': 222,
+    'Total Requests': 0,
+    'Pending Requests': 0,
+    'Pending for Pickup': 0,
+    'Picked Up': 0,
   };
 
   Map<String, double> earningsData = {
-    'This Month': 15420.50,
-    'Last Month': 12850.75,
-    'Total Earnings': 128450.25,
-    'Average per Sale': 580.25,
+    'Total Earnings': 0.0,
   };
 
   void initializeControllers() {
     _usernameController = TextEditingController();
   }
 
-  void loadUserData() async {
+  Future<void> _loadDashboardData() async {
+    if (userId == null) return;
+
+    setState(() => isLoadingDashboard = true);
+
     try {
-      String? userId = await getUserId();
-      if (userId != null) {
-        UserModel? user = await _firestoreService.getUser(userId);
-        if (user != null && mounted) {
-          setState(() {
-            currentUser = user;
-            _usernameController.text = user.name ?? '';
-            isLoading = false;
-          });
-        } else {
-          setState(() {
-            isLoading = false;
-          });
-        }
-      } else {
+      final dashboardSnapshot = await _firestoreService.getDashboardByFarmerId(userId!);
+      if (dashboardSnapshot != null) {
         setState(() {
-          isLoading = false;
+          dashboardData = dashboardSnapshot;
+
+          // Parse dashboard data into requestStatusData
+          int pending = int.tryParse(dashboardData!.pendingRequest) ?? 0;
+          int ready = int.tryParse(dashboardData!.readytopickup) ?? 0;
+          int handed = int.tryParse(dashboardData!.handOverd) ?? 0;
+          int total = pending + ready + handed;
+
+          requestStatusData = {
+            'Total Requests': total,
+            'Pending Requests': pending,
+            'Pending for Pickup': ready,
+            'Picked Up': handed,
+          };
+
+          // Parse earnings data
+          double earnings = double.tryParse(dashboardData!.totalEarning) ?? 0.0;
+          earningsData = {
+            'Total Earnings': earnings,
+          };
         });
       }
     } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading dashboard: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => isLoadingDashboard = false);
+      }
+    }
+  }
+
+  void loadUserData() async {
+    try {
+      String? id = await getUserId();
+      if (id != null && mounted) {
+        setState(() => userId = id);
+        UserModel? user = await _firestoreService.getUser(id);
+        if (user != null) {
+          setState(() {
+            currentUser = user;
+            _usernameController.text = user.name ?? '';
+          });
+          // Load dashboard data after user is loaded
+          await _loadDashboardData();
+        }
+      }
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading user data: $e')),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => isLoading = false);
       }
     }
   }
@@ -116,7 +181,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(screenWidth * 0.04), // Responsive padding
+          padding: EdgeInsets.all(screenWidth * 0.04),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -193,6 +258,16 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                     color: Colors.white.withOpacity(0.85),
                   ),
                 ),
+                SizedBox(height: screenHeight * 0.01),
+                if (dashboardData != null)
+                  Text(
+                    'Earnings: LKR ${_formatCurrency(double.parse(dashboardData!.totalEarning))}',
+                    style: TextStyle(
+                      fontSize: screenWidth * 0.035,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -214,6 +289,25 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   Widget _buildRequestStatusChart(double screenWidth, double screenHeight) {
+    if (isLoading || isLoadingDashboard) {
+      return Center(child: CircularProgressIndicator());
+    }
+
+    if (requestStatusData['Total Requests'] == 0) {
+      return SizedBox(
+        height: 200, // Adjust height as needed
+        child: Center(
+          child: Text(
+            'No request data available',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+            ),
+          ),
+        ),
+      );
+    }
+
     List<PieChartSectionData> sections = [];
     List<Color> sectionColors = [
       Colors.orange[500]!,
@@ -311,7 +405,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               Expanded(
                 flex: 2,
                 child: SizedBox(
-                  height: screenHeight * 0.25, // Constrained height
+                  height: screenHeight * 0.25,
                   child: PieChart(
                     PieChartData(
                       sections: sections,
@@ -336,9 +430,24 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatItem('Success Rate', '${((requestStatusData['Picked Up']! / requestStatusData['Total Requests']!) * 100).toInt()}%', Colors.green[600]!, screenWidth),
-                _buildStatItem('Pending Rate', '${((requestStatusData['Pending Requests']! / requestStatusData['Total Requests']!) * 100).toInt()}%', Colors.orange[600]!, screenWidth),
-                _buildStatItem('Ready for Pickup', '${requestStatusData['Pending for Pickup']}', Colors.red[600]!, screenWidth),
+                _buildStatItem(
+                    'Success Rate',
+                    '${((requestStatusData['Picked Up']! / requestStatusData['Total Requests']!) * 100).toInt()}%',
+                    Colors.green[600]!,
+                    screenWidth
+                ),
+                _buildStatItem(
+                    'Pending Rate',
+                    '${((requestStatusData['Pending Requests']! / requestStatusData['Total Requests']!) * 100).toInt()}%',
+                    Colors.orange[600]!,
+                    screenWidth
+                ),
+                _buildStatItem(
+                    'Ready for Pickup',
+                    '${requestStatusData['Pending for Pickup']}',
+                    Colors.red[600]!,
+                    screenWidth
+                ),
               ],
             ),
           ),
@@ -348,6 +457,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   Widget _buildEarningsChart(double screenWidth, double screenHeight) {
+    if (isLoading || isLoadingDashboard) {
+      return Center(child: CircularProgressIndicator());
+    }
+
     return Container(
       padding: EdgeInsets.all(screenWidth * 0.05),
       decoration: BoxDecoration(
@@ -395,10 +508,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             children: [
               Expanded(
                 child: _buildEarningsCard(
-                  'This Month',
-                  earningsData['This Month']!,
+                  'Total Earnings',
+                  earningsData['Total Earnings']!,
                   Colors.green,
-                  Icons.trending_up,
+                  Icons.attach_money,
                   true,
                   screenWidth,
                   screenHeight,
@@ -463,53 +576,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildLegendItem(String label, int value, Color color, double screenWidth) {
-    return Row(
-      children: [
-        Container(
-          width: screenWidth * 0.03,
-          height: screenWidth * 0.03,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.3),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(width: screenWidth * 0.03),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: screenWidth * 0.035,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                value.toString(),
-                style: TextStyle(
-                  fontSize: screenWidth * 0.04,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[800],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildStatItem(String label, String value, Color color, double screenWidth) {
     return Column(
       children: [
@@ -522,7 +588,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           ),
           overflow: TextOverflow.ellipsis,
         ),
-       // SizedBox(height: screenHeight * 0.01),
         Text(
           label,
           style: TextStyle(
@@ -556,7 +621,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           crossAxisCount: 2,
           crossAxisSpacing: screenWidth * 0.03,
           mainAxisSpacing: screenHeight * 0.02,
-          childAspectRatio: 3.0, // Adjusted for more compact buttons
+          childAspectRatio: 3.0,
           children: [
             _buildActionButton(
               icon: Icons.add_circle_outline,
@@ -573,7 +638,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               screenWidth: screenWidth,
             ),
             _buildActionButton(
-              icon: Icons.message,
+              icon: Icons.support_agent,
               label: "Contact Support",
               color: Colors.blue,
               onTap: () {

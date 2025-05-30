@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:goviya_app/models/harvestNotification.dart';
+import '../home/dashboard.dart';
 import '../models/user.dart';
 
 class FirestoreService {
@@ -112,7 +113,23 @@ class FirestoreService {
       throw Exception('Failed to deactivate harvest notifications');
     }
   }
+  Future<DashboardData?> getDashboardByFarmerId(String farmerId) async {
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('dashboards') // Your collection name
+          .where('farmer_id', isEqualTo: farmerId)
+          .limit(1)
+          .get();
 
+      if (querySnapshot.docs.isNotEmpty) {
+        return DashboardData.fromMap(querySnapshot.docs.first.data());
+      }
+      return null;
+    } catch (e) {
+      print('Error fetching dashboard: $e');
+      return null;
+    }
+  }
   // New method to reactivate all harvest notifications for a user
   Future<void> reactivateUserHarvestNotifications(String uid) async {
     try {

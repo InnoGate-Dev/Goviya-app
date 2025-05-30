@@ -300,15 +300,6 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: isDialogLoading
-                  ? null
-                  : () async {
-                await userCredential.user?.delete();
-                Navigator.of(context).pop();
-              },
-              child: const Text('Cancel'),
-            ),
             ElevatedButton(
               onPressed: isDialogLoading
                   ? null
