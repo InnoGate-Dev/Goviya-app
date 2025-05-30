@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:goviya_app/authentication/signup.dart';
 import 'package:goviya_app/component/accountdeletion_popup.dart';
-//import 'package:goviya_app/component/welcome_popup.dart';
 import 'package:goviya_app/firebase/google.dart';
 import 'package:goviya_app/home/home.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -25,7 +24,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   bool _agreedToTerms = false; // Added to track checkbox state
-  bool _showWelcomePopup = false;
   bool _showAccountDeletedPopup = false;
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
@@ -85,10 +83,8 @@ class _LoginScreenState extends State<LoginScreen> {
         default:
           errorMessage = 'Login failed: ${e.message ?? 'An unknown error occurred.'}';
       }
-    //  print('FirebaseAuthException: $errorMessage');
       _showErrorSnackBar(errorMessage);
     } catch (e) {
-     // print('Unexpected error during login: $e');
       _showErrorSnackBar('An unexpected error occurred: ${e.toString()}');
     } finally {
       if (mounted) {
@@ -118,7 +114,6 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (e) {
-      //print('Google sign-in error: $e');
       _showErrorSnackBar('Google sign-in failed: ${e.toString()}');
     } finally {
       if (mounted) {
@@ -134,13 +129,9 @@ class _LoginScreenState extends State<LoginScreen> {
       final userStatusResult = await _firebaseinstance.CheckIsUserActive(user.uid);
 
       if (userStatusResult == true) {
-        // User is active - save user ID and show welcome popup
+        // User is active - save user ID and navigate to HomePage
         await saveUserId(user.uid);
-        //print('Login successful for user: ${user.email}');
         _navigateToHomePage();
-        // setState(() {
-        //   _showWelcomePopup = true;
-        // });
       } else {
         // User account is deactivated - show account deleted popup
         setState(() {
@@ -151,7 +142,6 @@ class _LoginScreenState extends State<LoginScreen> {
         await FirebaseAuth.instance.signOut();
       }
     } catch (e) {
-      //print('Error checking user status: $e');
       _showErrorSnackBar('Error checking account status. Please try again.');
 
       // Sign out the user in case of error
@@ -520,24 +510,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-
-          // Welcome Popup Overlay
-          if (_showWelcomePopup)
-            // WelcomePopupScreen(
-            //   onGetStarted: () {
-            //     _navigateToHomePage();
-            //     setState(() {
-            //       _showWelcomePopup = false;
-            //     });
-            //
-            //   },
-            //   onSkip: () {
-            //     _navigateToHomePage();
-            //     setState(() {
-            //       _showWelcomePopup = false;
-            //     });
-            //   },
-            // ),
 
           // Account Deleted Popup Overlay
           if (_showAccountDeletedPopup)

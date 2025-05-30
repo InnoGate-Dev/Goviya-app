@@ -68,18 +68,18 @@ class FirestoreService {
   }
 
   // New method to reactivate user account (for when user logs back in within 30 days)
-  Future<void> reactivateUserAccount(String uid) async {
-    try {
-      await _db.collection('user_data').doc(uid).update({
-        'is_active': true,
-        'deactivated_at': FieldValue.delete(),
-        'deletion_scheduled_for': FieldValue.delete(),
-      });
-    } catch (e) {
-      print('Error reactivating user account: $e');
-      throw Exception('Failed to reactivate account');
-    }
-  }
+  // Future<void> reactivateUserAccount(String uid) async {
+  //   try {
+  //     await _db.collection('user_data').doc(uid).update({
+  //       'is_active': true,
+  //       'deactivated_at': FieldValue.delete(),
+  //       'deletion_scheduled_for': FieldValue.delete(),
+  //     });
+  //   } catch (e) {
+  //     print('Error reactivating user account: $e');
+  //     throw Exception('Failed to reactivate account');
+  //   }
+  // }
 
   // New method to check if user account is active
   Future<bool> isUserAccountActive(String uid) async {

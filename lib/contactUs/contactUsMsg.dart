@@ -165,7 +165,7 @@ class _MessageScreenState extends State<ContactMessageScreen> {
                     controller: _nameController,
                     label: 'Your Name',
                     icon: Icons.person,
-                    hint: 'Enter your full name',
+                    hint: 'Enter your name',
                   ),
                   const SizedBox(height: 16),
 

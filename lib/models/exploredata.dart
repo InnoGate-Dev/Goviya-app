@@ -9,6 +9,7 @@ class ExploreAdModel {
   final String description;
   final String expectQual;
   final String isAvailable;
+  final String budget; // Added budget field
 
   ExploreAdModel({
     required this.id,
@@ -18,6 +19,7 @@ class ExploreAdModel {
     required this.description,
     required this.expectQual,
     required this.isAvailable,
+    required this.budget, // Added to constructor
   });
 
   // Factory constructor to create an ExploreAdModel from a Firestore document
@@ -34,6 +36,7 @@ class ExploreAdModel {
       description: data['description'] ?? 'No description available',
       expectQual: data['expectQual'] ?? 'No requirements specified',
       isAvailable: data['isAvailable'] ?? 'Unknown',
+      budget: data['budget'] ?? 'Not specified', // Added to fromFirestore
     );
   }
 
@@ -46,6 +49,7 @@ class ExploreAdModel {
       'description': description,
       'expectQual': expectQual,
       'isAvailable': isAvailable,
+      'budget': budget, // Added to toMap
     };
   }
 
@@ -58,6 +62,7 @@ class ExploreAdModel {
     String? description,
     String? expectQual,
     String? isAvailable,
+    String? budget, // Added budget parameter
   }) {
     return ExploreAdModel(
       id: id ?? this.id,
@@ -67,12 +72,13 @@ class ExploreAdModel {
       description: description ?? this.description,
       expectQual: expectQual ?? this.expectQual,
       isAvailable: isAvailable ?? this.isAvailable,
+      budget: budget ?? this.budget, // Added to copyWith
     );
   }
 
   @override
   String toString() {
-    return 'ExploreAdModel(id: $id, title: $title, requiredAmount: $requiredAmount, dateTime: $dateTime, description: $description, expectQual: $expectQual, isAvailable: $isAvailable)';
+    return 'ExploreAdModel(id: $id, title: $title, requiredAmount: $requiredAmount, dateTime: $dateTime, description: $description, expectQual: $expectQual, isAvailable: $isAvailable, budget: $budget)'; // Added budget to toString
   }
 
   @override
@@ -85,7 +91,8 @@ class ExploreAdModel {
         other.dateTime == dateTime &&
         other.description == description &&
         other.expectQual == expectQual &&
-        other.isAvailable == isAvailable;
+        other.isAvailable == isAvailable &&
+        other.budget == budget; // Added budget to equality check
   }
 
   @override
@@ -96,6 +103,7 @@ class ExploreAdModel {
     dateTime.hashCode ^
     description.hashCode ^
     expectQual.hashCode ^
-    isAvailable.hashCode;
+    isAvailable.hashCode ^
+    budget.hashCode; // Added budget to hashCode
   }
 }
