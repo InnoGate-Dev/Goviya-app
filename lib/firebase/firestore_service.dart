@@ -113,6 +113,36 @@ class FirestoreService {
       throw Exception('Failed to deactivate harvest notifications');
     }
   }
+
+  Future<dynamic> CheckIsUserActive(String user_id) async {
+    try {
+      // Get reference to the user document
+      final userDoc = await FirebaseFirestore.instance
+          .collection('user_data')
+          .doc(user_id)
+          .get();
+
+      if (!userDoc.exists) {
+        throw Exception('User not found');
+      }
+
+      final userData = userDoc.data();
+
+      if (userData?['is_active'] == true) {
+        return true;
+      } else {
+        return {
+          'deactivated_at': userData?['deactivated_at'],
+          'deletion_scheduled_for': userData?['deletion_scheduled_for'],
+        };
+      }
+    } catch (e) {
+      // You might want to handle different types of errors differently
+      print('Error checking user activity: $e');
+      rethrow; // Or return a specific error value if preferred
+    }
+  }
+
   Future<DashboardData?> getDashboardByFarmerId(String farmerId) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance

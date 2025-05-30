@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../firebase/firestore_service.dart';
+import '../startup.dart';
 //import '../services/firestore_service.dart'; // Import your FirestoreService
 
 class DeleteAccountScreen extends StatefulWidget {
@@ -451,7 +452,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
                   ),
                   children: [
                     const TextSpan(
-                      text: 'I understand that my account will be permanently deleted after 30 days and this action cannot be undone. I have read and agree to the ',
+                      text: 'I understand that my account will be permanently deleted this action cannot be undone. I have read and agree to the ',
                     ),
                     TextSpan(
                       text: 'deletion policy',
@@ -712,9 +713,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop(); // Go back to previous screen
-                // Optionally sign out the user
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => Startup()),
+                );
                 _auth.signOut();
               },
               style: ElevatedButton.styleFrom(
