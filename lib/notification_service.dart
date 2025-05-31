@@ -7,8 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
 class NotificationService {
-  static final FirebaseMessaging _firebaseMessaging = FirebaseMessaging
-      .instance;
+  static final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
   FlutterLocalNotificationsPlugin();
 
@@ -61,10 +60,9 @@ class NotificationService {
 
   // Initialize local notifications
   static Future<void> _initializeLocalNotifications() async {
-    // Android settings - using your custom app icon
+    // Android settings
     const AndroidInitializationSettings androidSettings =
-    AndroidInitializationSettings(
-        '@drawable/app_icon'); // Change this to your icon name
+    AndroidInitializationSettings('@mipmap/ic_launcher');
 
     // iOS settings
     const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
@@ -97,13 +95,10 @@ class NotificationService {
       description: 'This channel is used for important notifications.',
       importance: Importance.high,
       playSound: true,
-      enableVibration: true,
-      showBadge: true,
     );
 
     await _localNotifications
-        .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(channel);
   }
 
@@ -138,11 +133,9 @@ class NotificationService {
 
   // Handle initial message when app was terminated
   static Future<void> _handleInitialMessage() async {
-    RemoteMessage? initialMessage = await _firebaseMessaging
-        .getInitialMessage();
+    RemoteMessage? initialMessage = await _firebaseMessaging.getInitialMessage();
     if (initialMessage != null) {
-      print('App opened from terminated state: ${initialMessage.notification
-          ?.title}');
+      print('App opened from terminated state: ${initialMessage.notification?.title}');
       _handleNotificationTap(initialMessage);
     }
   }
@@ -163,47 +156,32 @@ class NotificationService {
     _onMessageCallback = callback;
   }
 
-  // Show local notification with custom icon
+  // Show local notification
   static Future<void> showLocalNotification({
     required String title,
     required String body,
     String? payload,
     int? id,
   }) async {
-    final notificationId = id ?? DateTime
-        .now()
-        .millisecondsSinceEpoch ~/ 1000;
+    final notificationId = id ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
-    AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       'high_importance_channel',
       'High Importance Notifications',
       channelDescription: 'This channel is used for important notifications.',
       importance: Importance.high,
       priority: Priority.high,
       showWhen: true,
-      icon: '@drawable/app_icon',
-      // Your custom app icon
-      largeIcon: const DrawableResourceAndroidBitmap('@drawable/app_icon'),
-      // Large version of your icon
-      enableVibration: true,
-      playSound: true,
-      autoCancel: true,
-      ongoing: false,
-      styleInformation: BigTextStyleInformation(
-        body,
-        contentTitle: title,
-        summaryText: 'Tap to view details',
-      ),
+      icon: '@mipmap/ic_launcher',
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
-      interruptionLevel: InterruptionLevel.active,
     );
 
-    NotificationDetails platformDetails = NotificationDetails(
+    const NotificationDetails platformDetails = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -217,7 +195,7 @@ class NotificationService {
     );
   }
 
-  // Show scheduled notification with custom icon
+  // Show scheduled notification (FIXED)
   static Future<void> showScheduledNotification({
     required String title,
     required String body,
@@ -225,36 +203,23 @@ class NotificationService {
     String? payload,
     int? id,
   }) async {
-    final notificationId = id ?? DateTime
-        .now()
-        .millisecondsSinceEpoch ~/ 1000;
+    final notificationId = id ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
-    AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       'high_importance_channel',
       'High Importance Notifications',
       channelDescription: 'This channel is used for important notifications.',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@drawable/app_icon',
-      // Your custom app icon
-      largeIcon: const DrawableResourceAndroidBitmap('@drawable/app_icon'),
-      enableVibration: true,
-      playSound: true,
-      styleInformation: BigTextStyleInformation(
-        body,
-        contentTitle: title,
-        summaryText: 'Scheduled notification',
-      ),
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
-      interruptionLevel: InterruptionLevel.active,
     );
 
-    NotificationDetails platformDetails = NotificationDetails(
+    const NotificationDetails platformDetails = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -267,7 +232,87 @@ class NotificationService {
       platformDetails,
       payload: payload,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      //uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
+  // Show notification with custom sound
+  static Future<void> showNotificationWithSound({
+    required String title,
+    required String body,
+    String? payload,
+    String? soundFileName,
+  }) async {
+    final notificationId = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'high_importance_channel',
+      'High Importance Notifications',
+      channelDescription: 'This channel is used for important notifications.',
+      importance: Importance.high,
+      priority: Priority.high,
+      sound: soundFileName != null
+          ? RawResourceAndroidNotificationSound(soundFileName)
+          : null,
+    );
+
+    final DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      sound: soundFileName,
+    );
+
+    final NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _localNotifications.show(
+      notificationId,
+      title,
+      body,
+      platformDetails,
+      payload: payload,
+    );
+  }
+
+  // Cancel specific notification
+  static Future<void> cancelNotification(int id) async {
+    await _localNotifications.cancel(id);
+  }
+
+  // Cancel all notifications
+  static Future<void> cancelAllNotifications() async {
+    await _localNotifications.cancelAll();
+  }
+
+  // Subscribe to topic
+  static Future<void> subscribeToTopic(String topic) async {
+    await _firebaseMessaging.subscribeToTopic(topic);
+    print('Subscribed to topic: $topic');
+  }
+
+  // Unsubscribe from topic
+  static Future<void> unsubscribeFromTopic(String topic) async {
+    await _firebaseMessaging.unsubscribeFromTopic(topic);
+    print('Unsubscribed from topic: $topic');
+  }
+
+  // Create notification payload
+  static Map<String, dynamic> createNotificationPayload({
+    required String token,
+    required String title,
+    required String body,
+    Map<String, dynamic>? data,
+  }) {
+    return {
+      "to": token,
+      "notification": {
+        "title": title,
+        "body": body,
+      },
+      "data": data ?? {},
+    };
+  }
 }

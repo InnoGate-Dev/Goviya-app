@@ -109,7 +109,7 @@ class PickupLocation {
       latitude: data['latitude']?.toDouble(),
       longitude: data['longitude']?.toDouble(),
       type: data['type'] ?? 'address',
-      address: data['address'],
+      address: data['default_pickup_address'],
     );
   }
 

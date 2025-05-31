@@ -3,35 +3,9 @@ import 'package:fl_chart/fl_chart.dart';
 import '../contactUs/contactUsMsg.dart';
 import '../firebase/firestore_service.dart';
 import '../message/nitifyharvest.dart';
+import '../models/dashboard_data.dart';
 import '../models/user.dart';
 import '../util/util.dart';
-
-// Add DashboardData model
-class DashboardData {
-  final String totalEarning;
-  final String readytopickup;
-  final String pendingRequest;
-  final String handOverd;
-  final String farmer_id;
-
-  DashboardData({
-    required this.totalEarning,
-    required this.readytopickup,
-    required this.pendingRequest,
-    required this.handOverd,
-    required this.farmer_id,
-  });
-
-  factory DashboardData.fromMap(Map<String, dynamic> map) {
-    return DashboardData(
-      totalEarning: map['totalEarning'] ?? '0',
-      readytopickup: map['readytopickup'] ?? '0',
-      pendingRequest: map['pendingRequest'] ?? '0',
-      handOverd: map['handOverd'] ?? '0',
-      farmer_id: map['farmer_id'] ?? '',
-    );
-  }
-}
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -56,8 +30,11 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   Map<String, int> requestStatusData = {
     'Total Requests': 0,
     'Pending Requests': 0,
+    'Reviewed Requests': 0,
     'Pending for Pickup': 0,
-    'Picked Up': 0,
+    'Completed': 0,
+    'Active Requests': 0,
+    'Canceled Requests': 0,
   };
 
   Map<String, double> earningsData = {
@@ -80,16 +57,22 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           dashboardData = dashboardSnapshot;
 
           // Parse dashboard data into requestStatusData
-          int pending = int.tryParse(dashboardData!.pendingRequest) ?? 0;
-          int ready = int.tryParse(dashboardData!.readytopickup) ?? 0;
-          int handed = int.tryParse(dashboardData!.handOverd) ?? 0;
-          int total = pending + ready + handed;
+          int pending = int.tryParse(dashboardData!.pending) ?? 0;
+          int reviewed = int.tryParse(dashboardData!.reviewed) ?? 0;
+          int pendingPickup = int.tryParse(dashboardData!.pendingPickup) ?? 0;
+          int completed = int.tryParse(dashboardData!.completed) ?? 0;
+          int active = int.tryParse(dashboardData!.active) ?? 0;
+          int canceled = int.tryParse(dashboardData!.canceled) ?? 0;
+          int total = pending + reviewed + pendingPickup + completed;
 
           requestStatusData = {
             'Total Requests': total,
             'Pending Requests': pending,
-            'Pending for Pickup': ready,
-            'Picked Up': handed,
+            'Reviewed Requests': reviewed,
+            'Pending for Pickup': pendingPickup,
+            'Completed': completed,
+            'Active Requests': active,
+            'Canceled Requests': canceled,
           };
 
           // Parse earnings data
@@ -295,7 +278,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
     if (requestStatusData['Total Requests'] == 0) {
       return SizedBox(
-        height: 200, // Adjust height as needed
+        height: 200,
         child: Center(
           child: Text(
             'No request data available',
@@ -311,11 +294,17 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     List<PieChartSectionData> sections = [];
     List<Color> sectionColors = [
       Colors.orange[500]!,
+      Colors.blue[500]!,
       Colors.red[500]!,
       Colors.green[500]!,
     ];
 
-    List<String> keys = ['Pending Requests', 'Pending for Pickup', 'Picked Up'];
+    List<String> keys = [
+      'Pending Requests',
+      'Reviewed Requests',
+      'Pending for Pickup',
+      'Completed',
+    ];
 
     for (int i = 0; i < keys.length; i++) {
       String key = keys[i];
@@ -427,26 +416,54 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+            child: Column(
               children: [
-                _buildStatItem(
-                    'Success Rate',
-                    '${((requestStatusData['Picked Up']! / requestStatusData['Total Requests']!) * 100).toInt()}%',
-                    Colors.green[600]!,
-                    screenWidth
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildStatItem(
+                      'Pending',
+                      '${requestStatusData['Pending Requests']}',
+                      Colors.orange[600]!,
+                      screenWidth,
+                    ),
+                    _buildStatItem(
+                      'Reviewed',
+                      '${requestStatusData['Reviewed Requests']}',
+                      Colors.blue[600]!,
+                      screenWidth,
+                    ),
+                    _buildStatItem(
+                      'Pending Pickup',
+                      '${requestStatusData['Pending for Pickup']}',
+                      Colors.red[600]!,
+                      screenWidth,
+                    ),
+                    _buildStatItem(
+                      'Completed',
+                      '${requestStatusData['Completed']}',
+                      Colors.green[600]!,
+                      screenWidth,
+                    ),
+                  ],
                 ),
-                _buildStatItem(
-                    'Pending Rate',
-                    '${((requestStatusData['Pending Requests']! / requestStatusData['Total Requests']!) * 100).toInt()}%',
-                    Colors.orange[600]!,
-                    screenWidth
-                ),
-                _buildStatItem(
-                    'Ready for Pickup',
-                    '${requestStatusData['Pending for Pickup']}',
-                    Colors.red[600]!,
-                    screenWidth
+                SizedBox(height: screenHeight * 0.02),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildStatItem(
+                      'Active',
+                      '${requestStatusData['Active Requests']}',
+                      Colors.green[800]!,
+                      screenWidth,
+                    ),
+                    _buildStatItem(
+                      'Canceled',
+                      '${requestStatusData['Canceled Requests']}',
+                      Colors.red[800]!,
+                      screenWidth,
+                    ),
+                  ],
                 ),
               ],
             ),

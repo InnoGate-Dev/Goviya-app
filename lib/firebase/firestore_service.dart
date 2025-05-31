@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:goviya_app/models/harvestNotification.dart';
 import '../home/dashboard.dart';
+import '../models/dashboard_data.dart';
 import '../models/user.dart';
 
 class FirestoreService {
@@ -190,26 +191,6 @@ class FirestoreService {
     } catch (e) {
       print('Error logging deletion reason: $e');
       // Don't throw error as this is not critical
-    }
-  }
-
-  // New method to get users scheduled for deletion (for admin use)
-  Future<List<Map<String, dynamic>>> getUsersScheduledForDeletion() async {
-    try {
-      QuerySnapshot querySnapshot = await _db
-          .collection('user_data')
-          .where('is_active', isEqualTo: false)
-          .where('deletion_scheduled_for', isLessThan: DateTime.now())
-          .get();
-
-      return querySnapshot.docs.map((doc) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        data['uid'] = doc.id;
-        return data;
-      }).toList();
-    } catch (e) {
-      print('Error getting users scheduled for deletion: $e');
-      return [];
     }
   }
 
