@@ -48,12 +48,15 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isGoogleLoading = false;
   bool _agreedToTerms = false;
   bool _setAddressAsDefault = false;
+  bool _isLocationButtonUsed = false; // New state to track if location button was used
 
   @override
   void initState() {
     super.initState();
     // Add listener to update default pickup address when main address changes
     _addressController.addListener(_updateDefaultPickupAddress);
+    // Add listener to detect typing in default pickup address
+    _defaultPickupAddressController.addListener(_handleDefaultPickupTyping);
   }
 
   @override
@@ -69,6 +72,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _provinceController.dispose();
     _districtController.dispose();
     _contactnumberController.dispose();
+    _defaultPickupAddressController.removeListener(_handleDefaultPickupTyping);
     _defaultPickupAddressController.dispose();
     super.dispose();
   }
@@ -77,6 +81,13 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_setAddressAsDefault) {
       _defaultPickupAddressController.text = _addressController.text;
     }
+  }
+
+  void _handleDefaultPickupTyping() {
+    // Update state when user types in default pickup address
+    setState(() {
+      // No need to change _isLocationButtonUsed here
+    });
   }
 
   Future<bool> _checkNicExists(String nic) async {
@@ -118,7 +129,13 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _handleLocationObtained(Position? position) {
-    setState(() => _currentPosition = position);
+    setState(() {
+      _currentPosition = position;
+      _isLocationButtonUsed = position != null; // Set flag when location is obtained
+      if (_isLocationButtonUsed) {
+        _defaultPickupAddressController.clear(); // Clear text field when location is used
+      }
+    });
   }
 
   Future<void> _registerUser() async {
@@ -398,6 +415,7 @@ class _SignupScreenState extends State<SignupScreen> {
       _selectedDate = DateTime.now();
       _agreedToTerms = false;
       _setAddressAsDefault = false;
+      _isLocationButtonUsed = false;
     });
   }
 
@@ -465,6 +483,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Determine if default pickup address is being manually edited
+    final isDefaultPickupManuallyEdited = _defaultPickupAddressController.text.isNotEmpty && !_setAddressAsDefault;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -592,7 +613,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 _buildTextFormField(
                   controller: _defaultPickupAddressController,
                   label: 'Default Pickup Address (Optional)',
-                  readOnly: _setAddressAsDefault,
+                  readOnly: _setAddressAsDefault || _isLocationButtonUsed,
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -604,6 +625,8 @@ class _SignupScreenState extends State<SignupScreen> {
                           _setAddressAsDefault = value ?? false;
                           if (_setAddressAsDefault) {
                             _defaultPickupAddressController.text = _addressController.text;
+                            _isLocationButtonUsed = false; // Reset location button usage
+                            _currentPosition = null; // Clear current position
                           } else {
                             _defaultPickupAddressController.clear();
                           }
@@ -619,7 +642,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 10),
                 LocationButton(
                   onLocationObtained: _handleLocationObtained,
-                  enabled: !_setAddressAsDefault,
+                  enabled: !_setAddressAsDefault && !isDefaultPickupManuallyEdited,
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -696,20 +719,22 @@ class _SignupScreenState extends State<SignupScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
-                      style: TextButton.styleFrom(foregroundColor: Colors.grey.withOpacity(0.8)),
-                      child: const Text('Privacy Policy', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsAndConditionsScreen())),
-                      style: TextButton.styleFrom(foregroundColor: Colors.grey.withOpacity(0.8)),
-                      child: const Text('Terms & Conditions', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
-                    ),
-                  ],
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
+                        style: TextButton.styleFrom(foregroundColor: Colors.grey.withOpacity(0.8)),
+                        child: const Text('Privacy Policy', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsAndConditionsScreen())),
+                        style: TextButton.styleFrom(foregroundColor: Colors.grey.withOpacity(0.8)),
+                        child: const Text('Terms & Conditions', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400)),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 20),
               ],
