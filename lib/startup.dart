@@ -104,7 +104,7 @@ class _StartupState extends State<Startup> {
                         width: 60,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF5C8D69),
+                          color: const Color(0xFF0F5505),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),

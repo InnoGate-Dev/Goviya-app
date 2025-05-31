@@ -130,12 +130,23 @@ class _ContactMessageScreenState extends State<ContactMessageScreen>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFB),
+      appBar: AppBar(  // Changed from Text to AppBar
+        title: Text(
+          'Contact Us',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 20,
+          ),
+        ),
+        elevation: 0,
+        backgroundColor: const Color(0xFFF8FAFB),
+      ),
       body: CustomScrollView(
         slivers: [
-          _buildAppBar(),
           SliverToBoxAdapter(
             child: _isLoading
                 ? const SizedBox(
@@ -148,38 +159,6 @@ class _ContactMessageScreenState extends State<ContactMessageScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAppBar() {
-    return SliverAppBar(
-      expandedHeight: 120,
-      floating: false,
-      pinned: true,
-      backgroundColor: AppColors.primaryGreen,
-      foregroundColor: Colors.white,
-      flexibleSpace: FlexibleSpaceBar(
-        title: const Text(
-          'Contact Us',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-          ),
-        ),
-        titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.primaryGreen,
-                AppColors.primaryGreen.withOpacity(0.8),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

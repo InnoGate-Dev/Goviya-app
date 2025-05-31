@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import '../component/getlocation.dart';
 import '../firebase/google.dart';
 import '../home/home.dart';
+import '../notification_service.dart';
 import '../privacy_policy/policy.dart';
 import '../term_condition/condition.dart';
 import '../util/util.dart';
@@ -202,6 +203,10 @@ class _SignupScreenState extends State<SignupScreen> {
           context,
           MaterialPageRoute(builder: (_) => const HomePage()),
               (Route<dynamic> route) => false,
+        );
+        NotificationService.showLocalNotification(
+          title: 'Hello, Welcome!',
+          body: 'Goviya Modern solution to help farmers!',
         );
       } else {
         final googleUser = result['googleUser'] as GoogleSignInAccount;

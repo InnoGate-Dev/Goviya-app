@@ -7,6 +7,7 @@ import 'package:goviya_app/home/home.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:goviya_app/util/util.dart';
 import '../firebase/firestore_service.dart';
+import '../notification_service.dart';
 import '../privacy_policy/policy.dart';
 import '../term_condition/condition.dart';
 import 'forgetpassword.dart';
@@ -165,6 +166,10 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => const HomePage()),
           (Route<dynamic> route) => false,
+    );
+    NotificationService.showLocalNotification(
+      title: 'Hello, Welcome back!',
+      body: 'Goviya Modern solution to help farmers!',
     );
   }
 
