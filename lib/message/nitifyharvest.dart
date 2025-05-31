@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../component/getlocation.dart';
 import '../firebase/firestore_service.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 import '../util/util.dart';
 
 class NotifyHarvestScreen extends StatefulWidget {
@@ -301,11 +302,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
           });
 
           // Show success message
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Harvest notification submitted successfully!'),
-              backgroundColor: Colors.green,
-            ),
+          NotificationService.showLocalNotification(
+            title: 'New harvest notification',
+            body: 'Your new harvest notification has been sent',
           );
 
           // Clear the form

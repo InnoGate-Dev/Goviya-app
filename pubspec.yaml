@@ -56,6 +56,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  flutter_launcher_icons: ^0.13.1
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
@@ -105,9 +106,15 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-flutter_native_splash:
-  color: "#ffffff"  # Background color of the splash screen
-  image: assets/images/logo.png  # Your custom logo
+#flutter_native_splash:
+#  color: "#ffffff"  # Background color of the splash screen
+#  image: assets/images/logo.png  # Your custom logo
+#  android: true
+#  ios: true
+#  web: false
+
+
+flutter_icons:
   android: true
   ios: true
-  web: false
+  image_path: "assets/images/logo.png"

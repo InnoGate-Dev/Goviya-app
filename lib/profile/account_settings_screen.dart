@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../firebase/firestore_service.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   final String uid;
@@ -116,8 +117,9 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
 
         await _firestoreService.updateUser(widget.uid, updatedUser);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User data updated successfully')),
+        NotificationService.showLocalNotification(
+          title: 'Profile details Update',
+          body: 'Your Profile details has been Updated successfully',
         );
         Navigator.pop(context);
       } catch (e) {

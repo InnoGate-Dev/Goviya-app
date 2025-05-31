@@ -79,7 +79,7 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.notifications, color: Colors.black),
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => ExampleNotificationScreen()),
+                MaterialPageRoute(builder: (context) => NotifScreen()),
               );
             },
           ),

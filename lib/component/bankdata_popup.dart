@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../notification_service.dart';
+
 class BankDetailsPopupScreen extends StatefulWidget {
   const BankDetailsPopupScreen({Key? key}) : super(key: key);
 
@@ -54,6 +56,10 @@ class _BankDetailsPopupScreenState extends State<BankDetailsPopupScreen>
     if (_formKey.currentState!.validate()) {
       // Process bank details here
       Navigator.of(context).pop();
+      NotificationService.showLocalNotification(
+        title: 'Bank details Update',
+        body: 'Your new Bank details has been Updated',
+      );
     }
   }
 

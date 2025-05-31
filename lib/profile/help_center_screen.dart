@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../component/errorreport.dart';
 import '../component/qaScreen.dart';
 import '../component/userguide.dart';
 import '../contactUs/contactUsMsg.dart';
@@ -81,19 +80,6 @@ class HelpCenterScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // _buildQuickActionCard(
-                  //   context,
-                  //   'Report a Problem',
-                  //   'Tell us about any issues you\'re experiencing',
-                  //   Icons.report_problem_outlined,
-                  //   const Color(0xFFFF9800),
-                  //       () => Navigator.push(
-                  //     context,
-                  //     MaterialPageRoute(builder: (context) => const ReportProblemScreen()),
-                  //   ),
-                  // ),
-                  //const SizedBox(height: 16),
 
                   _buildQuickActionCard(
                     context,

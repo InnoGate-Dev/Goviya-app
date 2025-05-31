@@ -4,6 +4,7 @@ import '../constants/colors.dart';
 import '../firebase/firestore_service.dart';
 import '../models/exploredata.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 import '../util/util.dart';
 
 class MessageScreen extends StatefulWidget {
@@ -132,6 +133,11 @@ class _MessageScreenState extends State<MessageScreen>
       };
 
       await _firestore.collection('explore_ad_messages').add(messageData);
+
+      NotificationService.showLocalNotification(
+        title: 'Message received',
+        body: 'We will contact you soon',
+      );
 
       if (mounted) {
         _showSuccessDialog();
@@ -268,9 +274,9 @@ class _MessageScreenState extends State<MessageScreen>
 
   Widget _buildSliverAppBar() {
     return SliverAppBar(
-      expandedHeight: 80,
+      // expandedHeight: 80,
       pinned: true,
-      backgroundColor: AppColors.primaryGreen,
+      //backgroundColor: AppColors.primaryGreen,
       foregroundColor: Colors.white,
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
@@ -278,7 +284,7 @@ class _MessageScreenState extends State<MessageScreen>
           'Send Message',
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: 14,
           ),
         ),
         centerTitle: true,

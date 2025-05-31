@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../firebase/firestore_service.dart';
 import '../models/harvestNotification.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 
 class HarvestNotifyPopUp extends StatefulWidget {
   final HarvestNotificationModel notification;
@@ -99,8 +100,9 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
       widget.onRemove?.call();
 
       // Optional: Show a success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Notification removed successfully')),
+      NotificationService.showLocalNotification(
+        title: 'Harvest Notification Removed',
+        body: 'Your harvest notification has been removed successfully',
       );
     } catch (e) {
       // Show error message if something goes wrong

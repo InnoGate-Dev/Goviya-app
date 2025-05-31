@@ -133,6 +133,10 @@ class _LoginScreenState extends State<LoginScreen> {
         // User is active - save user ID and navigate to HomePage
         await saveUserId(user.uid);
         _navigateToHomePage();
+        NotificationService.showLocalNotification(
+          title: 'Hello, Welcome back!',
+          body: 'Goviya Modern solution to help farmers!',
+        );
       } else {
         // User account is deactivated - show account deleted popup
         setState(() {

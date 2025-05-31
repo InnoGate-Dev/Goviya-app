@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/bankdataModel.dart'; // Assuming BankDataModel is in 'models'
+import '../notification_service.dart';
 import '../util/bankdetail.dart';   // Assuming ManageBankDetails is in 'util'
 
 class BankDataScreen extends StatefulWidget {
@@ -124,8 +125,9 @@ class _BankDataScreenState extends State<BankDataScreen> {
         await _bankDetailService.updateUserBankDetails(widget.uid, bankDetailsMap, context);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Bank details saved successfully')),
+          NotificationService.showLocalNotification(
+            title: 'Bank details Update',
+            body: 'Your Bank details has been Updated successfully',
           );
           if (Navigator.canPop(context)) {
             Navigator.pop(context);

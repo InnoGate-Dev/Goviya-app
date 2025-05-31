@@ -346,6 +346,10 @@ class _SignupScreenState extends State<SignupScreen> {
                       MaterialPageRoute(builder: (_) => const HomePage()),
                           (Route<dynamic> route) => false,
                     );
+                    NotificationService.showLocalNotification(
+                      title: 'Hello, Welcome !',
+                      body: 'Goviya Modern solution to help farmers!',
+                    );
                   } else {
                     throw Exception('Failed to save user data');
                   }

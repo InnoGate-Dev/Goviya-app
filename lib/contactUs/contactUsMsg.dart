@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../constants/colors.dart';
 import '../firebase/firestore_service.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 import '../util/util.dart';
 
 class ContactMessageScreen extends StatefulWidget {
@@ -98,6 +99,10 @@ class _ContactMessageScreenState extends State<ContactMessageScreen>
         await Future.delayed(const Duration(milliseconds: 1500));
         if (mounted) Navigator.of(context).pop();
       }
+      NotificationService.showLocalNotification(
+        title: 'Message Received',
+        body: 'We will contact you soon.',
+      );
     } catch (e) {
       if (mounted) {
         _showSnackBar('Failed to send message: ${e.toString()}', isError: true);

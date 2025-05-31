@@ -4,6 +4,7 @@ import '../constants/custom_button.dart';
 import '../constants/custom_input_field.dart';
 import '../constants/text_styles.dart';
 import '../firebase/forgetpass.dart';
+import '../notification_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({Key? key}) : super(key: key);
@@ -70,6 +71,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             backgroundColor: AppColors.primaryGreen,
             duration: Duration(seconds: 4),
           ),
+        );
+        NotificationService.showLocalNotification(
+          title: 'Password Reset Link',
+          body: 'We sent the Password reset link to your email.',
         );
       }
     } catch (e) {
