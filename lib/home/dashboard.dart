@@ -65,13 +65,15 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
         setState(() {
           dashboardData = dashboardSnapshot;
 
-          // Parse dashboard data into requestStatusData
-          int pending = int.tryParse(dashboardData!.pending) ?? 0;
-          int reviewed = int.tryParse(dashboardData!.reviewed) ?? 0;
-          int pendingPickup = int.tryParse(dashboardData!.pendingPickup) ?? 0;
-          int completed = int.tryParse(dashboardData!.completed) ?? 0;
-          int active = int.tryParse(dashboardData!.active) ?? 0;
-          int canceled = int.tryParse(dashboardData!.canceled) ?? 0;
+          // Directly use the integer values from dashboardData
+          // No need for int.tryParse() anymore as the fields are already ints
+          int pending = dashboardData!.pending;
+          int reviewed = dashboardData!.reviewed;
+          int pendingPickup = dashboardData!.pendingPickup;
+          int completed = dashboardData!.completed;
+          int active = dashboardData!.active;
+          int canceled = dashboardData!.canceled;
+          // Assuming 'total' is a sum of 'canceled' and 'active' based on your previous logic
           int total = canceled + active;
 
           requestStatusData = {

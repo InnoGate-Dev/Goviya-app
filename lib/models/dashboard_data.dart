@@ -1,13 +1,13 @@
 class DashboardData {
-  final String totalEarning;
-  final String pending;
-  final String reviewed;
-  final String pendingPickup;
-  final String completed;
-  final String active;
-  final String canceled;
+  final double totalEarning;
+  final int pending;
+  final int reviewed;
+  final int pendingPickup;
+  final int completed;
+  final int active;
+  final int canceled;
   final String farmer_id;
-  final String? price;
+  final double? price; // price can be nullable and should be a double
 
   DashboardData({
     required this.totalEarning,
@@ -21,40 +21,36 @@ class DashboardData {
     this.price,
   });
 
-  // Numeric getters for chart compatibility
-  double get totalEarningAsDouble => _parseDouble(totalEarning);
-  double get priceAsDouble => _parseDouble(price ?? '0');
-  int get pendingAsInt => _parseInt(pending);
-  int get reviewedAsInt => _parseInt(reviewed);
-  int get pendingPickupAsInt => _parseInt(pendingPickup);
-  int get completedAsInt => _parseInt(completed);
-  int get activeAsInt => _parseInt(active);
-  int get canceledAsInt => _parseInt(canceled);
-
-  // Helper methods for safe parsing
-  static double _parseDouble(String value) {
-    return double.tryParse(value) ?? 0.0;
+  // Helper methods for safe parsing from dynamic (used in fromMap)
+  static double _parseDouble(dynamic value) {
+    if (value is num) {
+      return value.toDouble();
+    }
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 
-  static int _parseInt(String value) {
-    return int.tryParse(value) ?? 0;
+  static int _parseInt(dynamic value) {
+    if (value is num) {
+      return value.toInt();
+    }
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 
   factory DashboardData.fromMap(Map<String, dynamic> map) {
     return DashboardData(
-      totalEarning: map['totalEarning']?.toString() ?? '0',
-      pending: map['pending']?.toString() ?? '0',
-      reviewed: map['reviewed']?.toString() ?? '0',
-      pendingPickup: map['pendingPickup']?.toString() ?? '0',
-      completed: map['completed']?.toString() ?? '0',
-      active: map['active']?.toString() ?? '0',
-      canceled: map['canceled']?.toString() ?? '0',
+      totalEarning: _parseDouble(map['totalEarning']),
+      pending: _parseInt(map['pending']),
+      reviewed: _parseInt(map['reviewed']),
+      pendingPickup: _parseInt(map['pendingPickup']),
+      completed: _parseInt(map['completed']),
+      active: _parseInt(map['active']),
+      canceled: _parseInt(map['canceled']),
       farmer_id: map['farmer_id']?.toString() ?? '',
-      price: map['price']?.toString(),
+      price: map['price'] != null ? _parseDouble(map['price']) : null,
     );
   }
 
-  // Optionally add a toMap method if needed
+  // toMap method is still useful for serialization
   Map<String, dynamic> toMap() {
     return {
       'totalEarning': totalEarning,

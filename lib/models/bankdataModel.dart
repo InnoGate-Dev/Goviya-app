@@ -1,86 +1,89 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class BankDataModel {
-  final String bankname;
+  final String bankName;
   final String bankBranch;
   final String accountHolder;
-  final String farmer_Id;
-  final String bankAccountNumber; // Added bank account number
+  final String farmerId; 
+  final String bankAccountNumber;
+  static const String notSpecified = 'Not Specified'; 
 
-  BankDataModel({
-    required this.accountHolder,
-    required this.bankname,
+  const BankDataModel({
+    required this.bankName,
     required this.bankBranch,
-    required this.farmer_Id,
-    required this.bankAccountNumber, // Added to constructor
+    required this.accountHolder,
+    required this.farmerId,
+    required this.bankAccountNumber,
   });
 
-  /// Creates a BankDataModel instance from a Firestore document snapshot.
-  factory BankDataModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final Map<String, dynamic>? data = doc.data();
+  factory BankDataModel.fromFirestore(
+    DocumentSnapshot<Map<String, dynamic>> doc, {
+    String fallback = 'Not Specified',
+  }) {
+    final data = doc.data();
     return BankDataModel(
-      bankname: data?['bankName'] as String? ?? 'not-mentioned',
-      accountHolder: data?['accountHolder'] as String? ?? 'not-mentioned',
-      bankBranch: data?['bankBranch'] as String? ?? 'not-mentioned',
-      farmer_Id: data?['farmer_id'] as String? ?? 'unavailable',
-      bankAccountNumber: data?['bankAccountNumber'] as String? ?? 'not-provided', // Added field from Firestore
+      bankName: data?['bankName'] as String? ?? fallback,
+      bankBranch: data?['bankBranch'] as String? ?? fallback,
+      accountHolder: data?['accountHolder'] as String? ?? fallback,
+      farmerId: data?['farmer_id'] as String? ?? fallback,
+      bankAccountNumber: data?['bankAccountNumber'] as String? ?? fallback,
     );
   }
 
-  /// Converts the BankDataModel instance to a Map, suitable for Firestore.
   Map<String, dynamic> toMap() {
     return {
+      'bankName': bankName,
+      'bankBranch': bankBranch,
       'accountHolder': accountHolder,
-      'bankName': bankname, // Consistent key name
-      'bankBranch': bankBranch, // Consistent key name
-      'farmer_id': farmer_Id,
-      'bankAccountNumber': bankAccountNumber, // Added field to map
+      'farmer_id': farmerId, // Keep snake_case for Firestore field name
+      'bankAccountNumber': bankAccountNumber,
     };
   }
 
-  /// Creates a copy of this BankDataModel instance with optional new values.
   BankDataModel copyWith({
-    String? bankname,
-    String? accountHolder,
+    String? bankName,
     String? bankBranch,
-    String? farmer_Id,
-    String? bankAccountNumber, // Added to copyWith
+    String? accountHolder,
+    String? farmerId,
+    String? bankAccountNumber,
   }) {
     return BankDataModel(
-      accountHolder: accountHolder ?? this.accountHolder,
-      bankname: bankname ?? this.bankname,
+      bankName: bankName ?? this.bankName,
       bankBranch: bankBranch ?? this.bankBranch,
-      farmer_Id: farmer_Id ?? this.farmer_Id,
-      bankAccountNumber: bankAccountNumber ?? this.bankAccountNumber, // Added to copyWith logic
+      accountHolder: accountHolder ?? this.accountHolder,
+      farmerId: farmerId ?? this.farmerId,
+      bankAccountNumber: bankAccountNumber ?? this.bankAccountNumber,
     );
   }
 
   @override
   String toString() {
-    return 'BankDataModel(bankname: $bankname, bankBranch: $bankBranch, accountHolder: $accountHolder, farmer_Id: $farmer_Id, bankAccountNumber: $bankAccountNumber)'; // Added to toString
+    return 'BankDataModel('
+        'bankName: $bankName, '
+        'bankBranch: $bankBranch, '
+        'accountHolder: $accountHolder, '
+        'farmerId: $farmerId, '
+        'bankAccountNumber: $bankAccountNumber)';
   }
 
-  // When overriding ==, you must also override hashCode.
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) return true; // If they are the same instance, they are equal.
-
-    // Check if the other object is of the same type and not null.
+    if (identical(this, other)) return true;
+    
     return other is BankDataModel &&
-        other.bankname == bankname &&
+        other.runtimeType == runtimeType &&
+        other.bankName == bankName &&
         other.bankBranch == bankBranch &&
         other.accountHolder == accountHolder &&
-        other.farmer_Id == farmer_Id &&
-        other.bankAccountNumber == bankAccountNumber; // Added to equality check
+        other.farmerId == farmerId &&
+        other.bankAccountNumber == bankAccountNumber;
   }
 
   @override
-  int get hashCode {
-    // A common way to combine hash codes of multiple fields.
-    return bankname.hashCode ^
-    bankBranch.hashCode ^
-    accountHolder.hashCode ^
-    farmer_Id.hashCode ^
-    bankAccountNumber.hashCode; // Added to hashCode calculation
-  }
+  int get hashCode =>
+      bankName.hashCode ^
+      bankBranch.hashCode ^
+      accountHolder.hashCode ^
+      farmerId.hashCode ^
+      bankAccountNumber.hashCode;
 }

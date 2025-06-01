@@ -32,8 +32,11 @@ class FirestoreDashService {
         final data = doc.data();
         if (data.containsKey('price') && data['price'] != null) {
           try {
-            // Parse the string price to double
-            final price = double.tryParse(data['price'].toString()) ?? 0.0;
+            // Ensure proper parsing. If 'price' in Firestore is already a number,
+            // you might not need toString() first. dynamic handles both.
+            final price = (data['price'] is num)
+                ? (data['price'] as num).toDouble()
+                : double.tryParse(data['price'].toString()) ?? 0.0;
             totalEarning += price;
           } catch (e) {
             print('Error parsing price in document ${doc.id}: $e');
@@ -42,7 +45,7 @@ class FirestoreDashService {
           print('Warning: Document ${doc.id} does not have a valid "price" field.');
         }
       }
-      return totalEarning; // Returns string with 2 decimal places
+      return totalEarning;
     } catch (e) {
       throw Exception('Error calculating total earning: $e');
     }
@@ -51,12 +54,16 @@ class FirestoreDashService {
   // Fetch dashboard data by farmer ID
   Future<DashboardData?> getDashboardByFarmerId(String farmerId) async {
     try {
+      // Fetch total earning first
+      final totalEarning = await calTotalEarning(farmerId);
+
       // Query counts for each status
+      // Note: Firestore count() returns an int, so we can use it directly
       final pendingCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'Pending')
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true) // Assuming 'isActive' is boolean now based on other code
           .count()
           .get();
 
@@ -64,7 +71,7 @@ class FirestoreDashService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'reviewed')
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .count()
           .get();
 
@@ -72,7 +79,7 @@ class FirestoreDashService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'pending_pickup')
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .count()
           .get();
 
@@ -80,14 +87,14 @@ class FirestoreDashService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'completed')
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .count()
           .get();
 
       final activeCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .count()
           .get();
 
@@ -98,18 +105,17 @@ class FirestoreDashService {
           .count()
           .get();
 
-      // Calculate total count
-      final totalCount = activeCount.count! + canceledCount.count!;
-
+      // The count property directly gives an int
       return DashboardData(
-        totalEarning: totalCount.toString(),
-        pending: pendingCount.count.toString(),
-        reviewed: reviewedCount.count.toString(),
-        pendingPickup: pendingPickupCount.count.toString(),
-        completed: completedCount.count.toString(),
-        active: activeCount.count.toString(),
-        canceled: canceledCount.count.toString(),
+        totalEarning: totalEarning, // Directly use the double result
+        pending: pendingCount.count!,
+        reviewed: reviewedCount.count!,
+        pendingPickup: pendingPickupCount.count!,
+        completed: completedCount.count!,
+        active: activeCount.count!,
+        canceled: canceledCount.count!,
         farmer_id: farmerId,
+        price: null, // Or fetch a relevant price if it corresponds to the dashboard context
       );
     } catch (e) {
       throw Exception('Error fetching dashboard data: $e');
