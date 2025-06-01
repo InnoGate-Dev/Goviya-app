@@ -277,7 +277,7 @@ class _MessageScreenState extends State<MessageScreen>
       // expandedHeight: 80,
       pinned: true,
       //backgroundColor: AppColors.primaryGreen,
-      foregroundColor: Colors.white,
+      foregroundColor: Colors.black,
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
         title: const Text(
