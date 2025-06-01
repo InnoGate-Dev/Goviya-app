@@ -18,6 +18,36 @@ class FirestoreDashService {
     }
   }
 
+  Future<double> calTotalEarning(String farmerId) async {
+    try {
+      final querySnapshot = await _db
+          .collection('harvest_notification')
+          .where('farmer_id', isEqualTo: farmerId)
+          .where('status', isEqualTo: 'completed')
+          .where('isActive', isEqualTo: true)
+          .get();
+
+      double totalEarning = 0.0;
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        if (data.containsKey('price') && data['price'] != null) {
+          try {
+            // Parse the string price to double
+            final price = double.tryParse(data['price'].toString()) ?? 0.0;
+            totalEarning += price;
+          } catch (e) {
+            print('Error parsing price in document ${doc.id}: $e');
+          }
+        } else {
+          print('Warning: Document ${doc.id} does not have a valid "price" field.');
+        }
+      }
+      return totalEarning; // Returns string with 2 decimal places
+    } catch (e) {
+      throw Exception('Error calculating total earning: $e');
+    }
+  }
+
   // Fetch dashboard data by farmer ID
   Future<DashboardData?> getDashboardByFarmerId(String farmerId) async {
     try {

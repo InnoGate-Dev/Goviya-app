@@ -296,10 +296,10 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'farmer_id': userId,
             'created_at': FieldValue.serverTimestamp(),
             'status': 'Pending',
-            'isComplete': 'false',
-            'isActive': 'true',
+            'isComplete': false,
+            'isActive': true,
             'referenceNumber': '',
-            'price' : '',
+            'price' : 0.00,
           });
 
           // Show success message

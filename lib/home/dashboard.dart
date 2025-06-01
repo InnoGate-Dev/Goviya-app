@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:goviya_app/firebase/bankdetailService.dart';
 import 'package:goviya_app/firebase/dashboardData.dart';
+import 'package:intl/intl.dart';
 import '../component/bankDataFillPopup.dart';
 import '../contactUs/contactUsMsg.dart';
 import '../firebase/firestore_service.dart';
@@ -25,12 +26,15 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   late final TextEditingController _usernameController;
   final _bankdetilService = BankDetailService();
   final _dashboardDataService = FirestoreDashService();
+  final _dashTotalEar = FirestoreDashService();
 
   bool isLoading = true;
   bool isLoadingDashboard = true;
   String? userId;
   UserModel? currentUser;
   DashboardData? dashboardData;
+  double? totalEarnings;
+  bool isLoadingEarnings = true;
 
   Map<String, int> requestStatusData = {
     'Total Requests': 0,
@@ -68,7 +72,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           int completed = int.tryParse(dashboardData!.completed) ?? 0;
           int active = int.tryParse(dashboardData!.active) ?? 0;
           int canceled = int.tryParse(dashboardData!.canceled) ?? 0;
-          int total = pending + reviewed + pendingPickup + completed;
+          int total = canceled + active;
 
           requestStatusData = {
             'Total Requests': total,
@@ -78,12 +82,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             'Completed': completed,
             'Active Requests': active,
             'Canceled Requests': canceled,
-          };
-
-          // Parse earnings data
-          double earnings = double.tryParse(dashboardData!.totalEarning) ?? 0.0;
-          earningsData = {
-            'Total Earnings': earnings,
           };
         });
       }
@@ -100,6 +98,32 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     }
   }
 
+  Future<void> _loadTotalEarnings() async {
+    try {
+      setState(() => isLoadingEarnings = true);
+      String? id = await getUserId();
+      if (id != null) {
+        final earnings = await _dashTotalEar.calTotalEarning(id);
+        if (mounted) {
+          setState(() {
+            totalEarnings = earnings; // Can be null
+            isLoadingEarnings = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          totalEarnings = null; // Explicitly set to null on error
+          isLoadingEarnings = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading earnings: $e')),
+        );
+      }
+    }
+  }
+
   void loadUserData() async {
     try {
       String? id = await getUserId();
@@ -111,8 +135,13 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             currentUser = user;
             _usernameController.text = user.name ?? '';
           });
-          // Load dashboard data after user is loaded
-          await _loadDashboardData();
+
+          // Load both dashboard data and earnings after user is loaded
+          await Future.wait([
+            _loadDashboardData(),
+            _loadTotalEarnings(),
+          ]);
+
           // Check if bank details are set
           bool isBankDataSet = await _isBankDataSet();
           if (!isBankDataSet && mounted) {
@@ -267,15 +296,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.01),
-                if (dashboardData != null)
-                  Text(
-                    'Earnings: LKR ${_formatCurrency(double.tryParse(dashboardData!.totalEarning) ?? 0.0)}',
-                    style: TextStyle(
-                      fontSize: screenWidth * 0.035,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -539,12 +559,15 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   Widget _buildEarningsChart(double screenWidth, double screenHeight) {
-    if (isLoading || isLoadingDashboard) {
+    if (isLoading || isLoadingDashboard || isLoadingEarnings) {
       return Container(
         height: 150,
         child: Center(child: CircularProgressIndicator()),
       );
     }
+
+    // Handle null case for totalEarnings
+    final displayValue = totalEarnings ?? 0.0;
 
     return Container(
       padding: EdgeInsets.all(screenWidth * 0.05),
@@ -594,7 +617,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
               Expanded(
                 child: _buildEarningsCard(
                   'Total Earnings',
-                  earningsData['Total Earnings']!,
+                  displayValue, // Use the safe display value
                   Colors.green,
                   Icons.attach_money,
                   true,
@@ -648,11 +671,11 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           ),
           SizedBox(height: screenHeight * 0.01),
           Text(
-            'LKR ${_formatCurrency(amount)}',
+            amount == 0.0 ? 'Not available' : 'LKR ${_formatCurrency(amount)}',
             style: TextStyle(
               fontSize: screenWidth * 0.04,
               fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
+              color: amount == 0.0 ? Colors.grey[500] : Colors.grey[800],
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -796,12 +819,19 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   }
 
   String _formatCurrency(double amount) {
-    if (amount >= 100000) {
-      return '${(amount / 1000).toStringAsFixed(0)}K';
+    if (amount == 0.0) return '0.00';
+
+    final formatter = NumberFormat.currency(
+      symbol: '',
+      decimalDigits: amount.truncateToDouble() == amount ? 0 : 2,
+    );
+
+    if (amount >= 1000000) {
+      return '${(amount / 1000000).toStringAsFixed(1)}M';
     } else if (amount >= 1000) {
       return '${(amount / 1000).toStringAsFixed(1)}K';
     } else {
-      return amount.toStringAsFixed(0);
+      return formatter.format(amount);
     }
   }
 }

@@ -7,8 +7,8 @@ class HarvestNotificationModel {
   final String farmerId;
   final DateTime? createdAt;
   final String status;
-  final String isComplete;
-  final String isActive;
+  final bool isComplete;
+  final bool isActive;
   final String price;
 
   HarvestNotificationModel({
@@ -26,24 +26,23 @@ class HarvestNotificationModel {
   });
 
   factory HarvestNotificationModel.fromMap(
-    Map<String, dynamic> data,
-    String documentId,
-  ) {
+      Map<String, dynamic> data,
+      String documentId,
+      ) {
     return HarvestNotificationModel(
       id: documentId,
       pickupLocation: PickupLocation.fromMap(data['pickup_location']),
-      products:
-          (data['products'] as List)
-              .map((product) => Product.fromMap(product))
-              .toList(),
+      products: (data['products'] as List)
+          .map((product) => Product.fromMap(product))
+          .toList(),
       notes: data['notes'],
       farmerId: data['farmer_id'],
       referenceNumber: data['reference_number'] ?? '',
       createdAt: data['created_at']?.toDate(),
       status: data['status'] ?? 'Pending',
-      isComplete: data['isComplete'] ?? 'false',
-      isActive:  data['isActive']?? 'false',
-      price: '',
+      isComplete: data['isComplete'] ?? false,
+      isActive: data['isActive'] ?? false,
+      price: data['price'] ?? '',
     );
   }
 
@@ -56,7 +55,9 @@ class HarvestNotificationModel {
       'created_at': createdAt,
       'status': status,
       'isComplete': isComplete,
-      'referenceNumber':referenceNumber
+      'isActive': isActive,
+      'reference_number': referenceNumber,
+      'price': price,
     };
   }
 
@@ -76,7 +77,9 @@ class HarvestNotificationModel {
     String? farmerId,
     DateTime? createdAt,
     String? status,
-    String? isComplete,
+    bool? isComplete,
+    bool? isActive,
+    String? referenceNumber,
     String? price,
   }) {
     return HarvestNotificationModel(
@@ -88,7 +91,9 @@ class HarvestNotificationModel {
       farmerId: farmerId ?? this.farmerId,
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
-      isComplete: isComplete ?? this.isComplete, referenceNumber: '', isActive: '',
+      isComplete: isComplete ?? this.isComplete,
+      isActive: isActive ?? this.isActive,
+      referenceNumber: referenceNumber ?? this.referenceNumber,
     );
   }
 }
@@ -193,7 +198,7 @@ enum HarvestStatus {
 
   static HarvestStatus fromString(String status) {
     return HarvestStatus.values.firstWhere(
-      (e) => e.value == status,
+          (e) => e.value == status,
       orElse: () => HarvestStatus.pending,
     );
   }
@@ -204,8 +209,7 @@ extension HarvestNotificationModelExtension on HarvestNotificationModel {
   HarvestStatus get harvestStatus => HarvestStatus.fromString(status);
 
   bool get isPending => status == 'Pending';
-  bool get isCompleted => isComplete == 'true';
-  bool get isActive => !isCompleted && !isCancelled;
+  bool get isCompleted => isComplete;
   bool get isCancelled => status == 'Cancelled';
 
   String get formattedCreatedAt {
