@@ -9,6 +9,7 @@ class LocationButton extends StatefulWidget {
   final Color initialColor;
   final Color obtainedColor;
   final bool enabled;
+  final bool isButtonDisabled; // New parameter
 
   const LocationButton({
     Key? key,
@@ -18,6 +19,7 @@ class LocationButton extends StatefulWidget {
     this.initialColor = const Color(0xFF5C8D69),
     this.obtainedColor = Colors.lightGreen,
     this.enabled = true,
+    this.isButtonDisabled = false, // Default to false
   }) : super(key: key);
 
   @override
@@ -86,7 +88,19 @@ class _LocationButtonState extends State<LocationButton> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Location Permission Required'),
+          title: Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.location_on,
+                  color: Colors.red,
+                  size: 40.0,
+                ),
+                const SizedBox(height: 8.0), // Added some spacing
+                const Text('Location Permission Required'),
+              ],
+            ),
+          ),
           content: const Text(
               'Please enable location permissions to continue. This app needs access to your location.'),
           actions: <Widget>[
@@ -134,7 +148,8 @@ class _LocationButtonState extends State<LocationButton> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDisabled = !widget.enabled || _isGettingLocation;
+    // Updated isDisabled to include isButtonDisabled
+    final bool isDisabled = widget.isButtonDisabled || !widget.enabled || _isGettingLocation;
     final bool showObtainedState = _locationObtained && widget.enabled;
 
     return SizedBox(

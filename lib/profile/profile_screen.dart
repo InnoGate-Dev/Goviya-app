@@ -151,7 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         backgroundColor: Colors.grey[200],
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/images/profile_placeholder.png', // Replaced hardcoded path
+                            'assets/images/ChatGPT_Image_May_21__2025__11_20_22_AM-removebg-preview.png', // Replaced hardcoded path
                             width: 100,
                             height: 80,
                             fit: BoxFit.cover,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+import '../notification_service.dart'; // Import your notification service
 
 class NotifScreen extends StatefulWidget {
   const NotifScreen({Key? key}) : super(key: key);
@@ -10,59 +11,136 @@ class NotifScreen extends StatefulWidget {
 }
 
 class _NotifyHarvestScreenState extends State<NotifScreen> {
-  List<NotificationItem> notifications = [
-    NotificationItem(
-      id: '1',
-      title: 'Harvest Alert',
-      message: 'Your tomatoes are ready for harvest! Check garden zone A.',
-      time: '2 min ago',
-      type: NotificationType.harvest,
+  List<NotificationItem> notifications = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotifications();
+    _setupNotificationListener();
+  }
+
+  // Load notifications from SharedPreferences
+  Future<void> _loadNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final notificationsJson = prefs.getStringList('notifications') ?? [];
+
+    setState(() {
+      notifications = notificationsJson
+          .map((json) => NotificationItem.fromJson(jsonDecode(json)))
+          .toList();
+      isLoading = false;
+    });
+  }
+
+  // Save notifications to SharedPreferences
+  Future<void> _saveNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final notificationsJson = notifications
+        .map((notification) => jsonEncode(notification.toJson()))
+        .toList();
+    await prefs.setStringList('notifications', notificationsJson);
+  }
+
+  // Setup notification listener
+  void _setupNotificationListener() {
+    NotificationService.setOnMessageCallback((messageData) {
+      _addNotification(
+        title: messageData['notification']['title'],
+        body: messageData['notification']['body'],
+        data: messageData['data'],
+      );
+    });
+  }
+
+  // Add new notification to the list
+  void _addNotification({
+    required String title,
+    required String body,
+    Map<String, dynamic>? data,
+  }) {
+    final newNotification = NotificationItem(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      title: title,
+      message: body,
+      time: _formatTime(DateTime.now()),
+      type: _determineNotificationType(title, body),
       isRead: false,
-    ),
-    NotificationItem(
-      id: '2',
-      title: 'Weather Warning',
-      message: 'Heavy rain expected tomorrow. Consider covering sensitive plants.',
-      time: '1 hour ago',
-      type: NotificationType.weather,
-      isRead: false,
-    ),
-    NotificationItem(
-      id: '3',
-      title: 'Watering Reminder',
-      message: 'Time to water your herbs garden. Last watered 3 days ago.',
-      time: '3 hours ago',
-      type: NotificationType.watering,
-      isRead: true,
-    ),
-    NotificationItem(
-      id: '4',
-      title: 'Achievement Unlocked',
-      message: 'Congratulations! You\'ve successfully grown 50 plants.',
-      time: '1 day ago',
-      type: NotificationType.achievement,
-      isRead: true,
-    ),
-    NotificationItem(
-      id: '5',
-      title: 'Disease Alert',
-      message: 'Possible fungal infection detected in garden zone B.',
-      time: '2 days ago',
-      type: NotificationType.disease,
-      isRead: false,
-    ),
-    NotificationItem(
-      id: '6',
-      title: 'Community Update',
-      message: 'John shared a new tip about organic fertilizers.',
-      time: '3 days ago',
-      type: NotificationType.community,
-      isRead: true,
-    ),
-  ];
+      timestamp: DateTime.now(),
+    );
+
+    setState(() {
+      notifications.insert(0, newNotification);
+    });
+
+    _saveNotifications();
+  }
+
+  // Determine notification type based on title/body content
+  NotificationType _determineNotificationType(String title, String body) {
+    final content = (title + ' ' + body).toLowerCase();
+
+    if (content.contains('harvest') || content.contains('ready')) {
+      return NotificationType.harvest;
+    } else if (content.contains('weather') || content.contains('rain') || content.contains('storm')) {
+      return NotificationType.weather;
+    } else if (content.contains('water') || content.contains('irrigation')) {
+      return NotificationType.watering;
+    } else if (content.contains('disease') || content.contains('pest') || content.contains('infection')) {
+      return NotificationType.disease;
+    } else if (content.contains('achievement') || content.contains('congratulations')) {
+      return NotificationType.achievement;
+    } else if (content.contains('community') || content.contains('shared')) {
+      return NotificationType.community;
+    }
+
+    return NotificationType.harvest; // Default type
+  }
+
+  // Format timestamp to readable time
+  String _formatTime(DateTime dateTime) {
+    final now = DateTime.now();
+    final difference = now.difference(dateTime);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes} min ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours} hour${difference.inHours == 1 ? '' : 's'} ago';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays} day${difference.inDays == 1 ? '' : 's'} ago';
+    } else {
+      return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Scaffold(
+        backgroundColor: Colors.grey[50],
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Notifications',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
@@ -91,6 +169,7 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
                     notification.isRead = true;
                   }
                 });
+                _saveNotifications();
               },
               child: Text(
                 'Mark all read',
@@ -100,6 +179,26 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
                 ),
               ),
             ),
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+            onSelected: (value) {
+              if (value == 'clear_all') {
+                _clearAllNotifications();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'clear_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.clear_all, size: 18),
+                    SizedBox(width: 12),
+                    Text('Clear all'),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: Column(
@@ -149,12 +248,15 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
           Expanded(
             child: notifications.isEmpty
                 ? _buildEmptyState()
-                : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: notifications.length,
-              itemBuilder: (context, index) {
-                return _buildNotificationCard(notifications[index]);
-              },
+                : RefreshIndicator(
+              onRefresh: _loadNotifications,
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: notifications.length,
+                itemBuilder: (context, index) {
+                  return _buildNotificationCard(notifications[index]);
+                },
+              ),
             ),
           ),
         ],
@@ -187,6 +289,7 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
             setState(() {
               notification.isRead = true;
             });
+            _saveNotifications();
             _showNotificationDetails(notification);
           },
           child: Padding(
@@ -277,6 +380,7 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
                       setState(() {
                         notification.isRead = !notification.isRead;
                       });
+                      _saveNotifications();
                     }
                   },
                   itemBuilder: (context) => [
@@ -344,12 +448,38 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'When you have notifications, they\'ll appear here',
+            'When you receive notifications, they\'ll appear here',
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey[500],
             ),
             textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _clearAllNotifications() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear All Notifications'),
+        content: const Text('Are you sure you want to delete all notifications? This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                notifications.clear();
+              });
+              _saveNotifications();
+              Navigator.pop(context);
+            },
+            child: const Text('Clear All', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -394,6 +524,7 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
     setState(() {
       notifications.removeWhere((n) => n.id == notification.id);
     });
+    _saveNotifications();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -409,8 +540,9 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
           onPressed: () {
             setState(() {
               notifications.add(notification);
-              notifications.sort((a, b) => a.id.compareTo(b.id));
+              notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
             });
+            _saveNotifications();
           },
         ),
       ),
@@ -542,13 +674,14 @@ class _NotifyHarvestScreenState extends State<NotifScreen> {
   }
 }
 
-// Data models
+// Updated data models
 class NotificationItem {
   final String id;
   final String title;
   final String message;
   final String time;
   final NotificationType type;
+  final DateTime timestamp;
   bool isRead;
 
   NotificationItem({
@@ -557,8 +690,33 @@ class NotificationItem {
     required this.message,
     required this.time,
     required this.type,
+    required this.timestamp,
     this.isRead = false,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'message': message,
+      'time': time,
+      'type': type.index,
+      'timestamp': timestamp.millisecondsSinceEpoch,
+      'isRead': isRead,
+    };
+  }
+
+  factory NotificationItem.fromJson(Map<String, dynamic> json) {
+    return NotificationItem(
+      id: json['id'],
+      title: json['title'],
+      message: json['message'],
+      time: json['time'],
+      type: NotificationType.values[json['type']],
+      timestamp: DateTime.fromMillisecondsSinceEpoch(json['timestamp']),
+      isRead: json['isRead'] ?? false,
+    );
+  }
 }
 
 enum NotificationType {

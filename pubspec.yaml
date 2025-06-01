@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  intl: ^0.19.0 # Latest is 0.19.0 (as of May 2025)
+  intl: ^0.20.2 # Latest is 0.19.0 (as of May 2025)
   geolocator: ^14.0.0 # Latest is 14.0.0 (as of April 2025)
   geocoding: ^3.0.0 # Latest is 3.0.0 (as of March 2024)
   permission_handler: ^12.0.0+1 # Latest is 12.0.0+1 (as of April 2025)
@@ -39,18 +39,24 @@ dependencies:
   carousel_slider: ^5.0.0 # Latest is 5.0.0 (as of August 2024, no newer stable version found)
   flutter_native_splash: ^2.4.6 # Latest is 2.4.6 (as of April 2025)
   image_picker: ^1.1.2 # Latest is 1.1.2 (as of May 2024)
-  firebase_core: ^3.13.0 # Latest is 3.13.0 (as of March 2025)
+  firebase_core: ^3.13.1 # Latest is 3.13.0 (as of March 2025)
   cloud_firestore: ^5.6.8 # Latest is 5.6.8 (as of May 2025)
   firebase_auth: ^5.5.4 # Latest is 5.5.4 (as of May 2025)
   cupertino_icons: ^1.0.8 # Latest is 1.0.8 (as of February 2025)
   shared_preferences: ^2.5.3
   google_sign_in: ^6.3.0
   fl_chart: ^0.65.0
+  flutter_local_notifications: ^19.2.1
+  flutter_localizations:
+    sdk: flutter
+  firebase_messaging: ^15.2.6
+  #timezone: ^0.9.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  flutter_launcher_icons: ^0.13.1
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
@@ -68,6 +74,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true
 
   # To add assets to your application, add an assets section, like this:
   assets:
@@ -99,9 +106,15 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-flutter_native_splash:
-  color: "#ffffff"  # Background color of the splash screen
-  image: assets/images/splash_logo.png  # Your custom logo
+#flutter_native_splash:
+#  color: "#ffffff"  # Background color of the splash screen
+#  image: assets/images/logo.png  # Your custom logo
+#  android: true
+#  ios: true
+#  web: false
+
+
+flutter_icons:
   android: true
   ios: true
-  web: false
+  image_path: "assets/images/splash_logo.png"

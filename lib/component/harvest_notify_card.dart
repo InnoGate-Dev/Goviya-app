@@ -168,14 +168,12 @@ class HarvestNotificationCard extends StatelessWidget {
     switch (notification.status.toLowerCase()) {
       case 'pending':
         return Colors.orange;
-      case 'accepted':
+      case 'reviewed':
         return Colors.blue;
-      case 'in progress':
+      case 'pending_pickup':
         return Colors.purple;
       case 'completed':
         return Colors.green;
-      case 'cancelled':
-        return Colors.red;
       default:
         return Colors.grey;
     }

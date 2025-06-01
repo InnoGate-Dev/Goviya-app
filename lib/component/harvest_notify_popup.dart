@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../firebase/firestore_service.dart';
 import '../models/harvestNotification.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 
 class HarvestNotifyPopUp extends StatefulWidget {
   final HarvestNotificationModel notification;
@@ -82,6 +83,32 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           _isLoading = false;
         });
       }
+    }
+  }
+
+  Future<void> _removeNotification() async {
+    try {
+      // Update the isActive field to false in Firestore
+      await _firestoreService.updateHarvestNotificationStatus(
+        widget.notification.id,
+        {'isActive': false},
+      );
+
+      // Close the dialogs and trigger the onRemove callback if it exists
+      Navigator.of(context).pop(); // Close warning dialog
+      Navigator.of(context).pop(); // Close main popup
+      widget.onRemove?.call();
+
+      // Optional: Show a success message
+      NotificationService.showLocalNotification(
+        title: 'Harvest Notification Removed',
+        body: 'Your harvest notification has been removed successfully',
+      );
+    } catch (e) {
+      // Show error message if something goes wrong
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error removing notification: ${e.toString()}')),
+      );
     }
   }
 
@@ -236,11 +263,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
                         const SizedBox(width: 12),
                         Expanded(
                           child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).pop(); // Close warning dialog
-                              Navigator.of(context).pop(); // Close main popup
-                              widget.onRemove?.call();
-                            },
+                            onPressed: _removeNotification,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.red[600],
                               foregroundColor: Colors.white,
@@ -250,12 +273,13 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
                               ),
                               elevation: 0,
                             ),
-                            child: Row(
+                            child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.delete_outline, size: 16),
-                                const SizedBox(width: 6),
-                                const Text(
+                                Icon(Icons.delete_outline, size: 16),
+                                SizedBox(width: 6),
+                                Text(
                                   'Remove',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -288,8 +312,6 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           child: Opacity(
             opacity: _fadeAnimation.value,
             child: Container(
-              // backgroundColor: Colors.transparent,
-              // insetPadding: const EdgeInsets.all(20),
               child: Container(
                 width: double.infinity,
                 constraints: BoxConstraints(
@@ -371,7 +393,6 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
             ),
             child: Icon(
               Icons.agriculture,
-              //color: Colors.green[700],
               size: 20,
             ),
           ),
@@ -445,6 +466,22 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
         ),
         Text(
           widget.notification.referenceNumber == null ? "Not Allocated yet" : widget.notification.referenceNumber,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          'Price : ',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        Text(
+          widget.notification.price == null ? "Not Allocated yet" : widget.notification.price,
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],
@@ -644,7 +681,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
       ),
     );
   }
-// onPressed: _showRemoveWarning,
+
   Widget _buildActionButtons() {
     return Container(
       padding: const EdgeInsets.all(24),

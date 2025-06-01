@@ -9,12 +9,14 @@ class HarvestNotificationModel {
   final String status;
   final String isComplete;
   final String isActive;
+  final String price;
 
   HarvestNotificationModel({
     required this.id,
     required this.pickupLocation,
     required this.products,
     required this.referenceNumber,
+    required this.price,
     this.notes,
     required this.farmerId,
     this.createdAt,
@@ -41,6 +43,7 @@ class HarvestNotificationModel {
       status: data['status'] ?? 'Pending',
       isComplete: data['isComplete'] ?? 'false',
       isActive:  data['isActive']?? 'false',
+      price: '',
     );
   }
 
@@ -74,11 +77,13 @@ class HarvestNotificationModel {
     DateTime? createdAt,
     String? status,
     String? isComplete,
+    String? price,
   }) {
     return HarvestNotificationModel(
       id: id ?? this.id,
       pickupLocation: pickupLocation ?? this.pickupLocation,
       products: products ?? this.products,
+      price: price ?? this.price,
       notes: notes ?? this.notes,
       farmerId: farmerId ?? this.farmerId,
       createdAt: createdAt ?? this.createdAt,
@@ -109,7 +114,7 @@ class PickupLocation {
       latitude: data['latitude']?.toDouble(),
       longitude: data['longitude']?.toDouble(),
       type: data['type'] ?? 'address',
-      address: data['address'],
+      address: data['default_pickup_address'],
     );
   }
 

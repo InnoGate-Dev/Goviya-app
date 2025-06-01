@@ -1,11 +1,14 @@
-import 'dart:ui';
+// lib/startup.dart
+import 'dart:ui'; // Keep existing imports
+import 'package:flutter/material.dart'; // Keep existing imports
+import 'package:flutter/services.dart'; // Keep existing imports
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+// Import your main.dart to access the GoviyaApp's state
+import 'package:goviya_app/main.dart';
 
 import 'authentication/login.dart';
 import 'authentication/signup.dart';
+import 'l10n/app_localizations.dart';
 
 class Startup extends StatefulWidget {
   const Startup({Key? key}) : super(key: key);
@@ -15,10 +18,31 @@ class Startup extends StatefulWidget {
 }
 
 class _StartupState extends State<Startup> {
-  String? selectedLanguage;
+  // selectedLanguage is no longer needed here as the language is managed by GoviyaApp
+  // String? selectedLanguage; // Remove this line
+
+  // Helper method to get the localized name of the current language
+  String _getCurrentLocalizedLanguageName(BuildContext context) {
+    final appLocalizations = AppLocalizations.of(context)!;
+    final currentLocaleCode = Localizations.localeOf(context).languageCode;
+
+    switch (currentLocaleCode) {
+      case 'en':
+        return appLocalizations.english;
+      case 'ta':
+        return appLocalizations.tamil;
+      case 'si':
+        return appLocalizations.sinhala;
+      default:
+        return appLocalizations.english; // Fallback to English name
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Access the localized strings via AppLocalizations.of(context)
+    final appLocalizations = AppLocalizations.of(context)!;
+
     // Set status bar to transparent
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
@@ -30,7 +54,7 @@ class _StartupState extends State<Startup> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background with gradient overlay
+          // Background with gradient overlay (no change needed here)
           SizedBox(
             width: double.infinity,
             height: double.infinity,
@@ -66,9 +90,9 @@ class _StartupState extends State<Startup> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'GOVIYA',
-                        style: TextStyle(
+                      Text( // Use localized app title
+                        appLocalizations.appTitle, // 'GOVIYA'
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 40,
                           fontWeight: FontWeight.bold,
@@ -80,24 +104,23 @@ class _StartupState extends State<Startup> {
                         width: 60,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF5C8D69),
+                          color: const Color(0xFF0F5505),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Empowering farmers with modern solutions',
-                        style: TextStyle(
+                      Text( // Use localized tagline
+                        appLocalizations.tagline, // 'Empowering farmers with modern solutions'
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
                         ),
                       ),
                     ],
                   ),
-
                   const Spacer(flex: 5),
 
-                  // Buttons
+                  // Buttons section
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: BackdropFilter(
@@ -115,18 +138,18 @@ class _StartupState extends State<Startup> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Welcome',
-                              style: TextStyle(
+                            Text( // Use localized welcome message
+                              appLocalizations.welcome, // 'Welcome'
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Connect with local farmers and vendors',
-                              style: TextStyle(
+                            Text( // Use localized welcome subtitle
+                              appLocalizations.welcomeSubtitle, // 'Connect with local farmers and vendors'
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
                               ),
@@ -150,9 +173,9 @@ class _StartupState extends State<Startup> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Login',
-                                  style: TextStyle(
+                                child: Text( // Use localized Login button text
+                                  appLocalizations.login, // 'Login'
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -179,9 +202,9 @@ class _StartupState extends State<Startup> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Register',
-                                  style: TextStyle(
+                                child: Text( // Use localized Register button text
+                                  appLocalizations.register, // 'Register'
+                                  style: const TextStyle(
                                     color: Color(0xFF5C8D69),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -200,30 +223,63 @@ class _StartupState extends State<Startup> {
                   // Language dropdown
                   Center(
                     child: DropdownButton<String>(
-                      value: selectedLanguage,
+                      // The 'value' should now be the localized name of the currently selected language
+                      value: _getCurrentLocalizedLanguageName(context),
                       hint: Text(
-                        'Language',
+                        appLocalizations.languageSelect, // Localized 'Language' hint
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.8),
                           fontSize: 14,
                         ),
                       ),
-                      items: ['English', 'Sinhala', 'Tamil'].map((String language) {
-                        return DropdownMenuItem<String>(
-                          value: language,
+                      // Define each DropdownMenuItem with its localized text and corresponding locale
+                      items: [
+                        DropdownMenuItem<String>(
+                          value: appLocalizations.english, // Value is the localized string
                           child: Text(
-                            language,
-                            style:  TextStyle(
+                            appLocalizations.english, // Display the localized string
+                            style: TextStyle(
                               color: Colors.white.withOpacity(0.8),
                               fontSize: 14,
                             ),
                           ),
-                        );
-                      }).toList(),
+                          onTap: () {
+                            // Call the setLocale method on GoviyaApp to change the language
+                            GoviyaApp.of(context)?.setLocale(const Locale('en', ''));
+                          },
+                        ),
+                        DropdownMenuItem<String>(
+                          value: appLocalizations.sinhala,
+                          child: Text(
+                            appLocalizations.sinhala,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () {
+                            GoviyaApp.of(context)?.setLocale(const Locale('si', ''));
+                          },
+                        ),
+                        DropdownMenuItem<String>(
+                          value: appLocalizations.tamil,
+                          child: Text(
+                            appLocalizations.tamil,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 14,
+                            ),
+                          ),
+                          onTap: () {
+                            GoviyaApp.of(context)?.setLocale(const Locale('ta', ''));
+                          },
+                        ),
+                      ],
+                      // onChanged is not strictly necessary when using onTap for immediate changes,
+                      // but if you have other logic tied to selection, you can keep it.
                       onChanged: (String? newValue) {
-                        setState(() {
-                          selectedLanguage = newValue;
-                        });
+                        // The actual language change is handled by onTap of DropdownMenuItem.
+                        // You can remove this onChanged if no other logic is needed here.
                       },
                       dropdownColor: Colors.black.withOpacity(0.8),
                       underline: const SizedBox(),
