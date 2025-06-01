@@ -156,27 +156,27 @@ class _SignupScreenState extends State<SignupScreen> {
       );
 
       final userData = {
-        "uid": userCredential.user!.uid,
-        "name": _nameController.text.trim(),
-        "email": _emailController.text.trim().toLowerCase(),
-        "dob": _dobController.text.trim(),
-        "nic": _nicController.text.trim(),
-        "contact_number": _contactnumberController.text.trim(),
-        "address": _addressController.text.trim(),
-        "province": _provinceController.text.trim(),
-        "district": _districtController.text.trim(),
+        "uid": userCredential.user!.uid, // String
+        "name": _nameController.text.trim(), // String
+        "email": _emailController.text.trim().toLowerCase(), // String
+        "dob": _dobController.text.trim(), // String
+        "nic": _nicController.text.trim(), // String
+        "contact_number": _contactnumberController.text.trim(), // String
+        "address": _addressController.text.trim(), // String
+        "province": _provinceController.text.trim(), // String
+        "district": _districtController.text.trim(), // String
         "pickup_location": _currentPosition != null
             ? {
-          "latitude": _currentPosition!.latitude,
-          "longitude": _currentPosition!.longitude,
+          "latitude": _currentPosition!.latitude, // double
+          "longitude": _currentPosition!.longitude, // double
         }
-            : null,
-        "auth_provider": "email",
-        "created_at": FieldValue.serverTimestamp(),
-        "updated_at": FieldValue.serverTimestamp(),
-        "is_active": true,
+            : null, // Map<String, double> or null
+        "auth_provider": "email", // String
+        "created_at": FieldValue.serverTimestamp(), // Timestamp
+        "updated_at": FieldValue.serverTimestamp(), // Timestamp
+        "is_active": true, // Boolean
         if (_setAddressAsDefault && _defaultPickupAddressController.text.isNotEmpty)
-          "default_pickup_address": _defaultPickupAddressController.text.trim(),
+          "default_pickup_address": _defaultPickupAddressController.text.trim(), // String
       };
 
       await _firestore.collection("user_data").doc(userCredential.user!.uid).set(userData);
@@ -340,18 +340,18 @@ class _SignupScreenState extends State<SignupScreen> {
                   final success = await AuthService().saveGoogleUserData(
                     userCredential: userCredential,
                     googleUser: googleUser,
-                    dob: dobController.text.trim(),
-                    nic: nicController.text.trim(),
-                    contactNumber: contactController.text.trim(),
-                    address: addressController.text.trim(),
-                    province: provinceController.text.trim(),
-                    district: districtController.text.trim(),
+                    dob: dobController.text.trim(), // String
+                    nic: nicController.text.trim(), // String
+                    contactNumber: contactController.text.trim(), // String
+                    address: addressController.text.trim(), // String
+                    province: provinceController.text.trim(), // String
+                    district: districtController.text.trim(), // String
                     location: _currentPosition != null
                         ? {
-                      "latitude": _currentPosition!.latitude,
-                      "longitude": _currentPosition!.longitude,
+                      "latitude": _currentPosition!.latitude, // double
+                      "longitude": _currentPosition!.longitude, // double
                     }
-                        : null,
+                        : null, // Map<String, double> or null
                   );
 
                   if (success) {

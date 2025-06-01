@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:goviya_app/models/harvestNotification.dart';
-import '../home/dashboard.dart';
-import '../models/dashboard_data.dart';
 import '../models/user.dart';
 
 class FirestoreService {

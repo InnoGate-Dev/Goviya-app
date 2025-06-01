@@ -9,7 +9,7 @@ class HarvestNotificationModel {
   final String status;
   final bool isComplete;
   final bool isActive;
-  final String price;
+  final double price;
 
   HarvestNotificationModel({
     required this.id,
@@ -29,6 +29,16 @@ class HarvestNotificationModel {
       Map<String, dynamic> data,
       String documentId,
       ) {
+    // Helper to safely parse price, handling both num and String
+    double _parsePrice(dynamic value) {
+      if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        return double.tryParse(value) ?? 0.00;
+      }
+      return 0.00;
+    }
+
     return HarvestNotificationModel(
       id: documentId,
       pickupLocation: PickupLocation.fromMap(data['pickup_location']),
@@ -42,7 +52,7 @@ class HarvestNotificationModel {
       status: data['status'] ?? 'Pending',
       isComplete: data['isComplete'] ?? false,
       isActive: data['isActive'] ?? false,
-      price: data['price'] ?? '',
+      price: _parsePrice(data['price']), // Use the helper function here
     );
   }
 
@@ -80,7 +90,7 @@ class HarvestNotificationModel {
     bool? isComplete,
     bool? isActive,
     String? referenceNumber,
-    String? price,
+    double? price,
   }) {
     return HarvestNotificationModel(
       id: id ?? this.id,
@@ -104,6 +114,7 @@ class PickupLocation {
   final double? longitude;
   final String type; // 'address', 'coordinates', or 'both'
   final String? address;
+  final bool? isDefault;
 
   PickupLocation({
     this.accuracy,
@@ -111,6 +122,7 @@ class PickupLocation {
     this.longitude,
     required this.type,
     this.address,
+    this.isDefault,
   });
 
   factory PickupLocation.fromMap(Map<String, dynamic> data) {
@@ -119,7 +131,8 @@ class PickupLocation {
       latitude: data['latitude']?.toDouble(),
       longitude: data['longitude']?.toDouble(),
       type: data['type'] ?? 'address',
-      address: data['default_pickup_address'],
+      address: data['address'],
+      isDefault: data['isDefault'] ?? false,
     );
   }
 
@@ -130,11 +143,11 @@ class PickupLocation {
     if (latitude != null) data['latitude'] = latitude;
     if (longitude != null) data['longitude'] = longitude;
     if (address != null) data['address'] = address;
+    if (isDefault != null) data['isDefault'] = isDefault;
 
     return data;
   }
 
-  // Helper methods
   bool get hasCoordinates => latitude != null && longitude != null;
   bool get hasAddress => address != null && address!.isNotEmpty;
 
@@ -151,14 +164,24 @@ class PickupLocation {
 }
 
 class Product {
-  final String amount;
+  final double amount;
   final String productName;
 
   Product({required this.amount, required this.productName});
 
   factory Product.fromMap(Map<String, dynamic> data) {
+    // Safely parse amount, handling both num and String
+    double _parseAmount(dynamic value) {
+      if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        return double.tryParse(value) ?? 0.0;
+      }
+      return 0.0;
+    }
+
     return Product(
-      amount: data['amount'] ?? '',
+      amount: _parseAmount(data['amount']),
       productName: data['productName'] ?? '',
     );
   }
@@ -167,16 +190,13 @@ class Product {
     return {'amount': amount, 'productName': productName};
   }
 
-  // Helper methods
-  double? get numericAmount {
-    return double.tryParse(amount);
+  double get numericAmount {
+    return amount;
   }
 
   bool get isValid {
     return productName.isNotEmpty &&
-        amount.isNotEmpty &&
-        numericAmount != null &&
-        numericAmount! > 0;
+        amount > 0;
   }
 
   @override
@@ -219,7 +239,7 @@ extension HarvestNotificationModelExtension on HarvestNotificationModel {
 
   double get totalAmount {
     return products.fold(0.0, (sum, product) {
-      return sum + (product.numericAmount ?? 0.0);
+      return sum + product.numericAmount;
     });
   }
 

@@ -10,6 +10,11 @@ import '../models/user.dart';
 import '../notification_service.dart';
 import '../util/util.dart';
 
+// Define types for our data structures
+typedef ProductData = Map<String, dynamic>;
+typedef PickupLocationData = Map<String, dynamic>;
+typedef Coordinates = Map<String, double>;
+
 class NotifyHarvestScreen extends StatefulWidget {
   const NotifyHarvestScreen({Key? key}) : super(key: key);
 
@@ -21,10 +26,10 @@ Position? _currentPosition;
 
 class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _notesController = TextEditingController();
-  final _addressController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final _firestoreService = FirestoreService();
+  final FirestoreService _firestoreService = FirestoreService();
 
   bool isLoading = true;
   String? userId;
@@ -61,9 +66,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   }
 
   Future<void> _setDefaultPickupAddress() async {
-    String? id = await getUserId();
+    final String? id = await getUserId();
     if (id != null) {
-      UserModel? user = await _firestoreService.getUser(id);
+      final UserModel? user = await _firestoreService.getUser(id);
       if (user != null && mounted) {
         setState(() {
           // Check for default pickup address first
@@ -81,7 +86,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
           if (user.pickupLocation != null &&
               user.pickupLocation!['latitude'] != null &&
               user.pickupLocation!['longitude'] != null) {
-            _defaultLocation =  Position(
+            _defaultLocation = Position(
               latitude: (user.pickupLocation!['latitude'] as num).toDouble(),
               longitude: (user.pickupLocation!['longitude'] as num).toDouble(),
               timestamp: DateTime.now(),
@@ -90,7 +95,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
               heading: 0.0,
               speed: 0.0,
               speedAccuracy: 0.0,
-              altitudeAccuracy: 0.0, headingAccuracy: 0.0,
+              altitudeAccuracy: 0.0,
+              headingAccuracy: 0.0,
             );
             _hasDefaultLocation = true;
             // If user has default location, set it as current
@@ -109,7 +115,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
 
   Future<void> _loadUserId() async {
     try {
-      String? id = await getUserId();
+      final String? id = await getUserId();
       setState(() {
         userId = id;
         isLoading = false;
@@ -228,8 +234,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   }
 
   bool _validatePickupLocation() {
-    bool hasAddress = _addressController.text.trim().isNotEmpty || _useAddressAsPickup;
-    bool hasLocation = _currentPosition != null;
+    final bool hasAddress = _addressController.text.trim().isNotEmpty || _useAddressAsPickup;
+    final bool hasLocation = _currentPosition != null;
 
     if (!hasAddress && !hasLocation) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -256,18 +262,18 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   }
 
   Future<void> _submitForm() async {
-    String? userId = await getUserId();
+    final String? userId = await getUserId();
     if (userId != null) {
       if (_formKey.currentState!.validate() && _validatePickupLocation()) {
 
-        // Collect all product data
-        final List<Map<String, dynamic>> productsData = _products.map((product) => {
+        // Collect all product data with proper types
+        final List<ProductData> productsData = _products.map((product) => {
           'productName': product.nameController.text.trim(),
-          'amount': product.amountController.text.trim(),
+          'amount': double.parse(product.amountController.text.trim()),
         }).toList();
 
-        // Prepare pickup location data
-        Map<String, dynamic> pickupLocationData = {};
+        // Prepare pickup location data with proper types
+        final PickupLocationData pickupLocationData = {};
 
         if (_useAddressAsPickup) {
           pickupLocationData['type'] = 'address';
@@ -288,7 +294,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
         }
 
         try {
-          // Store data in firebase
+          // Store data in firebase with proper types
           await firestore.collection("harvest_notification").doc().set({
             'products': productsData,
             'notes': _notesController.text.trim(),
@@ -299,7 +305,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'isComplete': false,
             'isActive': true,
             'referenceNumber': '',
-            'price' : 0.00,
+            'price': 0.00, // Explicit double
           });
 
           // Show success message
@@ -575,7 +581,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter amount';
                             }
-                            final number = double.tryParse(value.trim());
+                            final double? number = double.tryParse(value.trim());
                             if (number == null || number <= 0) {
                               return 'Please enter valid amount greater than 0';
                             }
