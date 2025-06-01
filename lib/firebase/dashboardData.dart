@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user.dart';
 import '../models/dashboard_data.dart';
 
-class FirestoreService {
+class FirestoreDashService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   // Fetch user data by ID
@@ -25,8 +25,8 @@ class FirestoreService {
       final pendingCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('status', isEqualTo: 'pending')
-          .where('isActive', isEqualTo: true)
+          .where('status', isEqualTo: 'Pending')
+          .where('isActive', isEqualTo: 'true')
           .count()
           .get();
 
@@ -34,7 +34,7 @@ class FirestoreService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'reviewed')
-          .where('isActive', isEqualTo: true)
+          .where('isActive', isEqualTo: 'true')
           .count()
           .get();
 
@@ -42,7 +42,7 @@ class FirestoreService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'pending_pickup')
-          .where('isActive', isEqualTo: true)
+          .where('isActive', isEqualTo: 'true')
           .count()
           .get();
 
@@ -50,14 +50,14 @@ class FirestoreService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'completed')
-          .where('isActive', isEqualTo: true)
+          .where('isActive', isEqualTo: 'true')
           .count()
           .get();
 
       final activeCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('isActive', isEqualTo: true)
+          .where('isActive', isEqualTo: 'true')
           .count()
           .get();
 
@@ -68,10 +68,11 @@ class FirestoreService {
           .count()
           .get();
 
-      // Assuming totalEarning is stored elsewhere or calculated
-      // For this example, we'll set it to '0' as placeholder
+      // Calculate total count
+      final totalCount = activeCount.count! + canceledCount.count!;
+
       return DashboardData(
-        totalEarning: '0',
+        totalEarning: totalCount.toString(),
         pending: pendingCount.count.toString(),
         reviewed: reviewedCount.count.toString(),
         pendingPickup: pendingPickupCount.count.toString(),

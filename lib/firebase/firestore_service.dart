@@ -144,23 +144,6 @@ class FirestoreService {
     }
   }
 
-  Future<DashboardData?> getDashboardByFarmerId(String farmerId) async {
-    try {
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('dashboards') // Your collection name
-          .where('farmer_id', isEqualTo: farmerId)
-          .limit(1)
-          .get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        return DashboardData.fromMap(querySnapshot.docs.first.data());
-      }
-      return null;
-    } catch (e) {
-      print('Error fetching dashboard: $e');
-      return null;
-    }
-  }
   // New method to reactivate all harvest notifications for a user
   Future<void> reactivateUserHarvestNotifications(String uid) async {
     try {

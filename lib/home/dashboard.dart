@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:goviya_app/firebase/bankdetailService.dart';
+import 'package:goviya_app/firebase/dashboardData.dart';
 import '../component/bankDataFillPopup.dart';
 import '../contactUs/contactUsMsg.dart';
 import '../firebase/firestore_service.dart';
@@ -23,6 +24,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
   final _firestoreService = FirestoreService();
   late final TextEditingController _usernameController;
   final _bankdetilService = BankDetailService();
+  final _dashboardDataService = FirestoreDashService();
 
   bool isLoading = true;
   bool isLoadingDashboard = true;
@@ -54,7 +56,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     setState(() => isLoadingDashboard = true);
 
     try {
-      final dashboardSnapshot = await _firestoreService.getDashboardByFarmerId(userId!);
+      final dashboardSnapshot = await _dashboardDataService.getDashboardByFarmerId(userId!);
       if (dashboardSnapshot != null) {
         setState(() {
           dashboardData = dashboardSnapshot;
@@ -110,8 +112,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             _usernameController.text = user.name ?? '';
           });
           // Load dashboard data after user is loaded
-          await _loadDashboardData();
-
           await _loadDashboardData();
           // Check if bank details are set
           bool isBankDataSet = await _isBankDataSet();
@@ -269,7 +269,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                 SizedBox(height: screenHeight * 0.01),
                 if (dashboardData != null)
                   Text(
-                    'Earnings: LKR ${_formatCurrency(double.parse(dashboardData!.totalEarning))}',
+                    'Earnings: LKR ${_formatCurrency(double.tryParse(dashboardData!.totalEarning) ?? 0.0)}',
                     style: TextStyle(
                       fontSize: screenWidth * 0.035,
                       fontWeight: FontWeight.bold,
@@ -298,18 +298,54 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
   Widget _buildRequestStatusChart(double screenWidth, double screenHeight) {
     if (isLoading || isLoadingDashboard) {
-      return Center(child: CircularProgressIndicator());
+      return Container(
+        height: 200,
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
 
     if (requestStatusData['Total Requests'] == 0) {
-      return SizedBox(
-        height: 200,
-        child: Center(
-          child: Text(
-            'No request data available',
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey,
+      return Container(
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 15,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: SizedBox(
+          height: 200,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.pie_chart_outline,
+                  size: 48,
+                  color: Colors.grey[400],
+                ),
+                SizedBox(height: 16),
+                Text(
+                  'No request data available',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  'Start by creating your first harvest notification',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[500],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -334,21 +370,24 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
     for (int i = 0; i < keys.length; i++) {
       String key = keys[i];
       int value = requestStatusData[key]!;
-      double percentage = (value / requestStatusData['Total Requests']!) * 100;
 
-      sections.add(
-        PieChartSectionData(
-          color: sectionColors[i],
-          value: value.toDouble(),
-          title: '${percentage.toInt()}%',
-          radius: screenWidth * 0.15,
-          titleStyle: TextStyle(
-            fontSize: screenWidth * 0.03,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+      if (value > 0) {  // Only add sections with data
+        double percentage = (value / requestStatusData['Total Requests']!) * 100;
+
+        sections.add(
+          PieChartSectionData(
+            color: sectionColors[i],
+            value: value.toDouble(),
+            title: '${percentage.toInt()}%',
+            radius: screenWidth * 0.15,
+            titleStyle: TextStyle(
+              fontSize: screenWidth * 0.03,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
-        ),
-      );
+        );
+      }
     }
 
     return Container(
@@ -414,24 +453,25 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
             ],
           ),
           SizedBox(height: screenHeight * 0.03),
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: SizedBox(
-                  height: screenHeight * 0.25,
-                  child: PieChart(
-                    PieChartData(
-                      sections: sections,
-                      centerSpaceRadius: screenWidth * 0.1,
-                      sectionsSpace: 2,
-                      startDegreeOffset: -90,
+          if (sections.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: SizedBox(
+                    height: screenHeight * 0.25,
+                    child: PieChart(
+                      PieChartData(
+                        sections: sections,
+                        centerSpaceRadius: screenWidth * 0.1,
+                        sectionsSpace: 2,
+                        startDegreeOffset: -90,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           SizedBox(height: screenHeight * 0.03),
           Container(
             padding: EdgeInsets.all(screenWidth * 0.04),
@@ -500,7 +540,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
   Widget _buildEarningsChart(double screenWidth, double screenHeight) {
     if (isLoading || isLoadingDashboard) {
-      return Center(child: CircularProgressIndicator());
+      return Container(
+        height: 150,
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
 
     return Container(
