@@ -297,7 +297,7 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        ad.isAvailable,
+                        ad.isAvailable.toLowerCase() == 'true' ? 'Available' : 'Unavailable', // Updated text
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -327,7 +327,7 @@ class _ExploreAdsScreenState extends State<ExploreAdsScreen> {
                         size: 16, color: AppColors.primaryGreen),
                     const SizedBox(width: 4),
                     Text(
-                      'Budget: ${ad.requiredAmount}',
+                      'Budget: ${ad.budget}',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

@@ -142,9 +142,9 @@ class _InformPageState extends State<InformPage> {
                     MaterialPageRoute(
                       builder: (context) => const NotifyHarvestScreen(),
                     ),
-                  ).then((_) => _loadNotifications()); // Refresh after adding new notification
+                  ).then((_) => _loadNotifications());
                 },
-                label: const Text('Notify New Harvest'),
+                label: const Text('New Notification'),
                 icon: const Icon(Icons.add),
               ),
             ),

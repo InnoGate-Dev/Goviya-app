@@ -19,10 +19,8 @@ class LanguageSelectionSheet extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           _buildLanguageOption(context, 'English', 'en', true),
-          _buildLanguageOption(context, 'Spanish', 'es', false),
-          _buildLanguageOption(context, 'French', 'fr', false),
-          _buildLanguageOption(context, 'German', 'de', false),
-          _buildLanguageOption(context, 'Chinese', 'zh', false),
+          _buildLanguageOption(context, 'Sinhala', 'es', false),
+          _buildLanguageOption(context, 'Tamil', 'fr', false),
         ],
       ),
     );

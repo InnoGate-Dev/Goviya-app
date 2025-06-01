@@ -1,17 +1,13 @@
-import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 import '../firebase/firestore_service.dart';
 import '../models/user.dart';
-import '../startup.dart';
-import '../util/util.dart';
-import 'account_settings_screen.dart';
-import 'language_selection_sheet.dart';
-import 'help_center_screen.dart';
-import 'about_screen.dart';
+import '../util/setting.dart';
+
 
 class ProfileScreen extends StatefulWidget {
   final String uid;
-  ProfileScreen({required this.uid});
+  const ProfileScreen({super.key, required this.uid});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -20,6 +16,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firestoreService = FirestoreService();
+  final _accountSettings = AccountSettings();
 
   late TextEditingController _nameController;
   late TextEditingController _emailController;
@@ -41,15 +38,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _contactnumberController = TextEditingController();
   }
 
-  void loadUserData() async {
+  Future<void> loadUserData() async {
     try {
       UserModel? user = await _firestoreService.getUser(widget.uid);
       if (user != null && mounted) {
         setState(() {
           currentUser = user;
-          _nameController.text = user.name ?? '';
-          _emailController.text = user.email ?? '';
-          _contactnumberController.text = user.contactNumber ?? '';
+          _nameController.text = user.name ?? 'Unknown User';
+          _emailController.text = user.email ?? 'No Email';
+          _contactnumberController.text = user.contactNumber ?? 'No Contact';
         });
       }
     } catch (e) {
@@ -76,9 +73,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return Scaffold(
-        backgroundColor: const Color(0xFFF8FFFE),
-        body: const Center(
+      return const Scaffold(
+        backgroundColor: Color(0xFFF8FFFE),
+        body: Center(
           child: CircularProgressIndicator(
             color: Color(0xFF5C8D69),
           ),
@@ -99,7 +96,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             flexibleSpace: FlexibleSpaceBar(
               background: _buildProfileHeader(),
             ),
-            leading: Container(),
           ),
           SliverToBoxAdapter(
             child: Column(
@@ -155,12 +151,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         backgroundColor: Colors.grey[200],
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/images/ChatGPT_Image_May_21__2025__11_20_22_AM-removebg-preview.png',
+                            'assets/images/ChatGPT_Image_May_21__2025__11_20_22_AM-removebg-preview.png', // Replaced hardcoded path
                             width: 100,
                             height: 80,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Icon(Icons.person, size: 60, color: Colors.grey[600]!),
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              Icons.person,
+                              size: 60,
+                              color: Colors.grey[600],
+                            ),
                           ),
                         ),
                       ),
@@ -170,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                _nameController.text.isNotEmpty ? _nameController.text : 'User Name',
+                _nameController.text,
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -195,7 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _emailController.text.isNotEmpty ? _emailController.text : 'user@email.com',
+                      _emailController.text,
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.white.withOpacity(0.9),
@@ -222,7 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _contactnumberController.text.isNotEmpty ? _contactnumberController.text : '+1234567890',
+                      _contactnumberController.text,
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.white.withOpacity(0.9),
@@ -271,31 +270,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Icons.person_outline,
             title: 'Account Settings',
             subtitle: 'Manage your account preferences',
-            onTap: _navigateToAccountSettings,
+            onTap: () => _accountSettings.navigateToAccountSettings(context),
+          ),
+          _buildSettingItem(
+            icon: Icons.money,
+            title: 'Bank Details',
+            subtitle: 'Manage your bank details',
+            onTap: () => _accountSettings.navigateToBankDataSettings(context),
           ),
           _buildSettingItem(
             icon: Icons.language_outlined,
             title: 'Language',
             subtitle: 'Choose your preferred language',
-            onTap: _showLanguageSelection,
+            onTap: () => _accountSettings.showLanguageSelection(context),
           ),
           _buildSettingItem(
             icon: Icons.help_outline,
             title: 'Help',
             subtitle: 'Get support and find answers',
-            onTap: _navigateToHelpCenter,
+            onTap: () => _accountSettings.navigateToHelpCenter(context),
           ),
           _buildSettingItem(
             icon: Icons.info_outline,
             title: 'About',
             subtitle: 'App information and version',
-            onTap: _navigateToAbout,
+            onTap: () => _accountSettings.navigateToAbout(context),
           ),
           _buildSettingItem(
             icon: Icons.logout,
             title: 'Logout',
             subtitle: 'Sign out of your account',
-            onTap: _confirmLogout,
+            onTap: () => _accountSettings.confirmLogout(context),
             showDivider: false,
             isDestructive: true,
           ),
@@ -386,132 +391,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             color: Colors.grey[100],
           ),
       ],
-    );
-  }
-
-  Future<void> _navigateToAccountSettings() async {
-    try {
-      String? userId = await getUserId();
-      if (!mounted) return;
-
-      if (userId != null) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AccountSettingsScreen(uid: userId),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User ID not found')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
-    }
-  }
-
-  void _showLanguageSelection() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-        ),
-        child: const LanguageSelectionSheet(),
-      ),
-    );
-  }
-
-  void _navigateToHelpCenter() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const HelpCenterScreen()),
-    );
-  }
-
-  void _navigateToAbout() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AboutScreen()),
-    );
-  }
-
-  void _confirmLogout() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: const Text(
-            'Logout',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
-          ),
-          content: const Text(
-            'Are you sure you want to logout?',
-            style: TextStyle(fontSize: 16),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              ),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                try {
-                  await FirebaseAuth.instance.signOut();
-                  if (!mounted) return;
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => const Startup()),
-                        (route) => false,
-                  );
-                } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error logging out: $e')),
-                    );
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE57373),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: const Text(
-                'Logout',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

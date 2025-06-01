@@ -19,3 +19,14 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        // CORRECT SYNTAX FOR KOTLIN DSL:
+        classpath("com.google.gms:google-services:4.3.15")
+    }
+}

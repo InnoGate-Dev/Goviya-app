@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/profile/profile_screen.dart';
-import '../firebase/firestore_service.dart';
 import '../util/util.dart';
 import 'accountdelete.dart';
 

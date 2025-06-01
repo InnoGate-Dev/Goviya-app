@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../firebase/firestore_service.dart';
 import '../models/user.dart';
+import '../notification_service.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   final String uid;
@@ -78,23 +79,47 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
 
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
-
       try {
+        // First get the current user data to preserve existing fields
+        UserModel currentUser = await _firestoreService.getUser(widget.uid) ??
+            UserModel(
+              uid: widget.uid,
+              name: '',
+              email: '',
+              nic: '',
+              address: '',
+              contactNumber: '',
+              district: '',
+              province: '',
+              dob: '',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            );
+
+        // Create updated user with preserved fields
         UserModel updatedUser = UserModel(
-          name: _nameController.text,
-          email: _emailController.text,
-          nic: _nicController.text,
-          address: _addressController.text,
-          contactNumber: _contactnumberController.text,
-          district: _districtController.text,
-          province: _provinceController.text,
-          dob: _dobController.text,
+          uid: widget.uid,
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim().toLowerCase(),
+          nic: _nicController.text.trim(),
+          address: _addressController.text.trim(),
+          contactNumber: _contactnumberController.text.trim(),
+          district: _districtController.text.trim(),
+          province: _provinceController.text.trim(),
+          dob: _dobController.text.trim(),
+          pickupLocation: currentUser.pickupLocation,
+          authProvider: currentUser.authProvider,
+          createdAt: currentUser.createdAt,
+          updatedAt: DateTime.now(), // Update the timestamp
+          isActive: currentUser.isActive,
+          defaultPickupAddress: currentUser.defaultPickupAddress,
         );
 
         await _firestoreService.updateUser(widget.uid, updatedUser);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User data updated successfully')),
+        NotificationService.showLocalNotification(
+          title: 'Profile details Update',
+          body: 'Your Profile details has been Updated successfully',
         );
         Navigator.pop(context);
       } catch (e) {
@@ -104,7 +129,6 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
       }
     }
   }
-
   // Handle date picking
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
