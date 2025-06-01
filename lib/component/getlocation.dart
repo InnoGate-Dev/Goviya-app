@@ -88,7 +88,19 @@ class _LocationButtonState extends State<LocationButton> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Location Permission Required'),
+          title: Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.location_on,
+                  color: Colors.red,
+                  size: 40.0,
+                ),
+                const SizedBox(height: 8.0), // Added some spacing
+                const Text('Location Permission Required'),
+              ],
+            ),
+          ),
           content: const Text(
               'Please enable location permissions to continue. This app needs access to your location.'),
           actions: <Widget>[

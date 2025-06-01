@@ -23,4 +23,15 @@ class BankDetailService {
       return {'status': 'error', 'message': e.toString()};
     }
   }
+
+  Future<Object> IsFarmerbankDataisAvia(String farmerId) async{
+    try{
+      final docRef = FirebaseFirestore.instance.collection("bank_details").doc(farmerId);
+      final docSnapshot = await docRef.get();
+      return docSnapshot.exists;
+    }catch(e){
+      return {'status': 'error', 'message': e.toString()};
+    }
+  }
+
 }

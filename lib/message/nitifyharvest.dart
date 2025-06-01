@@ -299,6 +299,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
             'isComplete': 'false',
             'isActive': 'true',
             'referenceNumber': '',
+            'price' : '',
           });
 
           // Show success message

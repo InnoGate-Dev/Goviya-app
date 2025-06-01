@@ -472,6 +472,22 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
             fontWeight: FontWeight.w600,
           ),
         ),
+        Text(
+          'Price : ',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        Text(
+          widget.notification.price == null ? "Not Allocated yet" : widget.notification.price,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
