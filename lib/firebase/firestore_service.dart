@@ -34,7 +34,7 @@ class FirestoreService {
       QuerySnapshot querySnapshot = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: uid)
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -106,7 +106,7 @@ class FirestoreService {
 
       WriteBatch batch = _db.batch();
       for (QueryDocumentSnapshot doc in notifications.docs) {
-        batch.update(doc.reference, {'isActive': 'false'});
+        batch.update(doc.reference, {'isActive': false});
       }
       await batch.commit();
     } catch (e) {
@@ -154,7 +154,7 @@ class FirestoreService {
 
       WriteBatch batch = _db.batch();
       for (QueryDocumentSnapshot doc in notifications.docs) {
-        batch.update(doc.reference, {'isActive': 'true'});
+        batch.update(doc.reference, {'isActive': true});
       }
       await batch.commit();
     } catch (e) {
