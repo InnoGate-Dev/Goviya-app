@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:goviya_app/firebase/bankdetailService.dart';
+import '../component/bankDataFillPopup.dart';
 import '../contactUs/contactUsMsg.dart';
 import '../firebase/firestore_service.dart';
 import '../message/nitifyharvest.dart';
@@ -20,6 +22,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
 
   final _firestoreService = FirestoreService();
   late final TextEditingController _usernameController;
+  final _bankdetilService = BankDetailService();
 
   bool isLoading = true;
   bool isLoadingDashboard = true;
@@ -108,6 +111,13 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           });
           // Load dashboard data after user is loaded
           await _loadDashboardData();
+
+          await _loadDashboardData();
+          // Check if bank details are set
+          bool isBankDataSet = await _isBankDataSet();
+          if (!isBankDataSet && mounted) {
+            showBankDetailsPromptDialog(context);
+          }
         }
       }
     } catch (e) {
@@ -120,6 +130,21 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       if (mounted) {
         setState(() => isLoading = false);
       }
+    }
+  }
+
+  Future<bool> _isBankDataSet() async {
+    try {
+      String? id = await getUserId();
+      if (id == null) return false;
+      return await _bankdetilService.isFarmerBankDataAvailable(id);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error checking bank details: $e')),
+        );
+      }
+      return false;
     }
   }
 

@@ -24,14 +24,14 @@ class BankDetailService {
     }
   }
 
-  Future<Object> IsFarmerbankDataisAvia(String farmerId) async{
-    try{
+  Future<bool> isFarmerBankDataAvailable(String farmerId) async {
+    try {
       final docRef = FirebaseFirestore.instance.collection("bank_details").doc(farmerId);
       final docSnapshot = await docRef.get();
       return docSnapshot.exists;
-    }catch(e){
-      return {'status': 'error', 'message': e.toString()};
+    } catch (e) {
+      // Log the error or handle it as needed
+      throw Exception('Failed to check bank details: $e');
     }
   }
-
 }
