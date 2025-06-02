@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:goviya_app/authentication/login.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/component/harvest_notify_popup.dart';
 import 'package:goviya_app/message/nitifyharvest.dart';
 import '../component/harvest_notify_card.dart';
 import '../firebase/firestore_service.dart';
-import '../home/notification.dart';
 import '../models/harvestNotification.dart';
-import '../constants/colors.dart';
-import '../util/util.dart';
 
 class InformPage extends StatefulWidget {
   final String uid;

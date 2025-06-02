@@ -220,71 +220,71 @@ class _StartupState extends State<Startup> {
 
                   const Spacer(),
 
-                  // Language dropdown
-                  Center(
-                    child: DropdownButton<String>(
-                      // The 'value' should now be the localized name of the currently selected language
-                      value: _getCurrentLocalizedLanguageName(context),
-                      hint: Text(
-                        appLocalizations.languageSelect, // Localized 'Language' hint
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 14,
-                        ),
-                      ),
-                      // Define each DropdownMenuItem with its localized text and corresponding locale
-                      items: [
-                        DropdownMenuItem<String>(
-                          value: appLocalizations.english, // Value is the localized string
-                          child: Text(
-                            appLocalizations.english, // Display the localized string
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: 14,
-                            ),
-                          ),
-                          onTap: () {
-                            // Call the setLocale method on GoviyaApp to change the language
-                            GoviyaApp.of(context)?.setLocale(const Locale('en', ''));
-                          },
-                        ),
-                        DropdownMenuItem<String>(
-                          value: appLocalizations.sinhala,
-                          child: Text(
-                            appLocalizations.sinhala,
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: 14,
-                            ),
-                          ),
-                          onTap: () {
-                            GoviyaApp.of(context)?.setLocale(const Locale('si', ''));
-                          },
-                        ),
-                        DropdownMenuItem<String>(
-                          value: appLocalizations.tamil,
-                          child: Text(
-                            appLocalizations.tamil,
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: 14,
-                            ),
-                          ),
-                          onTap: () {
-                            GoviyaApp.of(context)?.setLocale(const Locale('ta', ''));
-                          },
-                        ),
-                      ],
-                      // onChanged is not strictly necessary when using onTap for immediate changes,
-                      // but if you have other logic tied to selection, you can keep it.
-                      onChanged: (String? newValue) {
-                        // The actual language change is handled by onTap of DropdownMenuItem.
-                        // You can remove this onChanged if no other logic is needed here.
-                      },
-                      dropdownColor: Colors.black.withOpacity(0.8),
-                      underline: const SizedBox(),
-                    ),
-                  ),
+                  // // Language dropdown
+                  // Center(
+                  //   child: DropdownButton<String>(
+                  //     // The 'value' should now be the localized name of the currently selected language
+                  //     value: _getCurrentLocalizedLanguageName(context),
+                  //     hint: Text(
+                  //       appLocalizations.languageSelect, // Localized 'Language' hint
+                  //       style: TextStyle(
+                  //         color: Colors.white.withOpacity(0.8),
+                  //         fontSize: 14,
+                  //       ),
+                  //     ),
+                  //     // Define each DropdownMenuItem with its localized text and corresponding locale
+                  //     items: [
+                  //       DropdownMenuItem<String>(
+                  //         value: appLocalizations.english, // Value is the localized string
+                  //         child: Text(
+                  //           appLocalizations.english, // Display the localized string
+                  //           style: TextStyle(
+                  //             color: Colors.white.withOpacity(0.8),
+                  //             fontSize: 14,
+                  //           ),
+                  //         ),
+                  //         onTap: () {
+                  //           // Call the setLocale method on GoviyaApp to change the language
+                  //           GoviyaApp.of(context)?.setLocale(const Locale('en', ''));
+                  //         },
+                  //       ),
+                  //       DropdownMenuItem<String>(
+                  //         value: appLocalizations.sinhala,
+                  //         child: Text(
+                  //           appLocalizations.sinhala,
+                  //           style: TextStyle(
+                  //             color: Colors.white.withOpacity(0.8),
+                  //             fontSize: 14,
+                  //           ),
+                  //         ),
+                  //         onTap: () {
+                  //           GoviyaApp.of(context)?.setLocale(const Locale('si', ''));
+                  //         },
+                  //       ),
+                  //       DropdownMenuItem<String>(
+                  //         value: appLocalizations.tamil,
+                  //         child: Text(
+                  //           appLocalizations.tamil,
+                  //           style: TextStyle(
+                  //             color: Colors.white.withOpacity(0.8),
+                  //             fontSize: 14,
+                  //           ),
+                  //         ),
+                  //         onTap: () {
+                  //           GoviyaApp.of(context)?.setLocale(const Locale('ta', ''));
+                  //         },
+                  //       ),
+                  //     ],
+                  //     // onChanged is not strictly necessary when using onTap for immediate changes,
+                  //     // but if you have other logic tied to selection, you can keep it.
+                  //     onChanged: (String? newValue) {
+                  //       // The actual language change is handled by onTap of DropdownMenuItem.
+                  //       // You can remove this onChanged if no other logic is needed here.
+                  //     },
+                  //     dropdownColor: Colors.black.withOpacity(0.8),
+                  //     underline: const SizedBox(),
+                  //   ),
+                  // ),
                   const SizedBox(height: 16),
                 ],
               ),

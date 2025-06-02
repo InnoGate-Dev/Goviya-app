@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:goviya_app/models/harvestNotification.dart';
-import '../home/dashboard.dart';
-import '../models/dashboard_data.dart';
 import '../models/user.dart';
 
 class FirestoreService {
@@ -34,7 +32,7 @@ class FirestoreService {
       QuerySnapshot querySnapshot = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: uid)
-          .where('isActive', isEqualTo: 'true')
+          .where('isActive', isEqualTo: true)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -106,7 +104,7 @@ class FirestoreService {
 
       WriteBatch batch = _db.batch();
       for (QueryDocumentSnapshot doc in notifications.docs) {
-        batch.update(doc.reference, {'isActive': 'false'});
+        batch.update(doc.reference, {'isActive': false});
       }
       await batch.commit();
     } catch (e) {
@@ -154,7 +152,7 @@ class FirestoreService {
 
       WriteBatch batch = _db.batch();
       for (QueryDocumentSnapshot doc in notifications.docs) {
-        batch.update(doc.reference, {'isActive': 'true'});
+        batch.update(doc.reference, {'isActive': true});
       }
       await batch.commit();
     } catch (e) {

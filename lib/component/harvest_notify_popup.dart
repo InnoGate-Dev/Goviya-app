@@ -5,6 +5,7 @@ import '../firebase/firestore_service.dart';
 import '../models/harvestNotification.dart';
 import '../models/user.dart';
 import '../notification_service.dart';
+import '../util/util.dart';
 
 class HarvestNotifyPopUp extends StatefulWidget {
   final HarvestNotificationModel notification;
@@ -29,6 +30,8 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
+
+  List<HarvestNotificationModel> notifications = [];
 
   @override
   void initState() {
@@ -71,6 +74,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
   Future<void> _loadFarmerData() async {
     try {
       final userData = await _firestoreService.getUser(widget.notification.farmerId);
+
       if (mounted) {
         setState(() {
           _farmerData = userData;
@@ -435,7 +439,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
       children: [
         Row(
           children: [
-            Text(
+            const Text( // Made const
               'Name : ',
               style: TextStyle(
                 fontSize: 14,
@@ -456,7 +460,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           ],
         ),
         const SizedBox(height: 8),
-        Text(
+        const Text( // Made const
           'Reference Number : ',
           style: TextStyle(
             fontSize: 14,
@@ -465,14 +469,17 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           ),
         ),
         Text(
-          widget.notification.referenceNumber == null ? "Not Allocated yet" : widget.notification.referenceNumber,
+          // Use ?? to provide a default if referenceNumber is null or empty
+          widget.notification.referenceNumber.isNotEmpty
+              ? widget.notification.referenceNumber
+              : "Not Allocated yet",
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],
             fontWeight: FontWeight.w600,
           ),
         ),
-        Text(
+        const Text( // Made const
           'Price : ',
           style: TextStyle(
             fontSize: 14,
@@ -481,7 +488,10 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
           ),
         ),
         Text(
-          widget.notification.price == null ? "Not Allocated yet" : widget.notification.price,
+          // Convert price (double) to String
+          widget.notification.price == 0.00
+              ? "Not Allocated yet"
+              : 'Rs. ${widget.notification.price.toStringAsFixed(2)}',
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],
@@ -542,7 +552,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
                       ),
                     ),
                     Text(
-                      '${product.amount} kg',
+                      '${product.amount} kg', // product.amount is already double
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -587,11 +597,12 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
       icon: Icons.info_outline,
       iconColor: Colors.blue[400]!,
       child: Text(
-        widget.notification.isComplete == 'true' ? 'Completed' : 'Pending',
+        // Corrected boolean check for isComplete
+        widget.notification.isComplete ? 'Completed' : 'Pending',
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: widget.notification.isComplete == 'true'
+          color: widget.notification.isComplete
               ? Colors.green[700]
               : Colors.orange[700],
         ),

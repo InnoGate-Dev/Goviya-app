@@ -64,61 +64,76 @@ class TermsAndConditionsScreen extends StatelessWidget {
                 child: ListView(
                   children: const [
                     _PolicySection(
-                      title: '1. Introduction',
-                      content: 'Welcome to [App Name], a platform that connects farmers directly with consumers to facilitate the sale of fresh, locally grown agricultural products. By using our app, you agree to comply with these Terms and Conditions ("Terms"). If you do not agree with these Terms, please do not use our app.',
+                      title: 'Last Updated: May 23, 2025',
+                      content:
+                      'Please read these Terms & Conditions carefully before using GOVIYA App. By accessing or using the App, you agree to be bound by these Terms.',
                     ),
                     _PolicySection(
-                      title: '2. Account Registration',
-                      content: 'To access certain features, such as listing products or making purchases, you must create an account. You agree to provide accurate, current, and complete information during registration and maintain the confidentiality of your account credentials.',
+                      title: '1. Acceptance of Terms',
+                      content:
+                      'By installing, accessing, or using GOVIYA App, you confirm that you have read, understood, and agree to these Terms and our Privacy Policy. You must be at least 12 years old to use the App.',
                     ),
                     _PolicySection(
-                      title: '3. Use of the App',
-                      content: 'You agree to use the App only for lawful purposes and in accordance with these Terms. Prohibited activities include engaging in illegal or fraudulent activities, posting abusive or defamatory content, or interfering with the App’s functionality.',
+                      title: '2. License Grant',
+                      content:
+                      'We grant you a limited, non-exclusive, non-transferable, revocable license to use the App for your personal, non-commercial agricultural use in accordance with these Terms.',
                     ),
                     _PolicySection(
-                      title: '4. Farmer and Consumer Responsibilities',
-                      content: 'Farmers: You represent that you are the producer or authorized seller of listed products and that they comply with all applicable laws. Consumers: You agree to purchase products only from listed farmers and comply with their terms regarding payment and delivery.',
+                      title: '3. Intellectual Property Ownership',
+                      content:
+                      'All content and functionality in the App are owned by GOVIYA App and protected by intellectual property laws. You may not copy, reproduce, distribute, or create derivative works without permission.',
                     ),
                     _PolicySection(
-                      title: '5. Payments',
-                      content: 'All transactions are processed through our designated payment system. You must provide accurate billing information. We are not responsible for issues arising from payment processing, which is governed by the payment processor’s terms.',
+                      title: '4. User Conduct',
+                      content:
+                      'You agree not to use the App unlawfully, hack servers, or interfere with operations. Breaches may be prosecuted under Sri Lanka’s Computer Crimes Act No. 24 of 2007, with penalties up to LKR 300,000 and/or 5 years imprisonment.',
                     ),
                     _PolicySection(
-                      title: '6. Intellectual Property',
-                      content: 'The App and its content are owned by [Your Company Name] and protected by intellectual property laws. You may not reproduce or distribute content without our consent.',
+                      title: '5. Account Termination',
+                      content:
+                      'We may suspend or terminate your access without notice for violations of these Terms. Upon termination, your rights to use the App cease immediately.',
                     ),
                     _PolicySection(
-                      title: '7. User-Generated Content',
-                      content: 'If you post reviews or ratings, you are responsible for your content and grant [Your Company Name] a license to use it. We may remove content that violates these Terms.',
+                      title: '6. Disclaimers of Warranties',
+                      content:
+                      'The App is provided "AS IS" and "AS AVAILABLE" with no warranties. We do not guarantee uninterrupted, secure, or error-free use.',
                     ),
                     _PolicySection(
-                      title: '8. Privacy',
-                      content: 'Your use of the App is governed by our Privacy Policy, which details how we collect, use, and protect your personal information.',
+                      title: '7. Limitation of Liability',
+                      content:
+                      'To the fullest extent allowed by law, GOVIYA App is not liable for indirect, incidental, or consequential damages arising from use of the App.',
                     ),
                     _PolicySection(
-                      title: '9. Limitation of Liability',
-                      content: 'To the fullest extent permitted by law, [Your Company Name] shall not be liable for indirect or consequential damages arising from your use of the App.',
+                      title: '8. Indemnification',
+                      content:
+                      'You agree to indemnify and hold harmless GOVIYA App from claims, damages, or expenses arising from your breach of these Terms.',
                     ),
                     _PolicySection(
-                      title: '10. Disclaimers and Warranties',
-                      content: 'The App is provided "as is" without warranties. We do not guarantee uninterrupted or error-free operation.',
+                      title: '9. Governing Law & Dispute Resolution',
+                      content:
+                      'These Terms are governed by Sri Lankan law. Any disputes shall be resolved in the courts of Colombo, Sri Lanka.',
                     ),
                     _PolicySection(
-                      title: '11. Governing Law',
-                      content: 'These Terms are governed by the laws of [Your Jurisdiction]. Disputes will be resolved through [specify method, e.g., arbitration].',
+                      title: '10. Regulatory Compliance & Government Penalties',
+                      content:
+                      'You and GOVIYA App must comply with the PDPA No. 9 of 2022. Non-compliance can result in fines up to LKR 10,000,000. Breaches of the Computer Crimes Act can lead to legal prosecution.',
                     ),
                     _PolicySection(
-                      title: '12. Changes to Terms',
-                      content: 'We may update these Terms at any time. Continued use of the App constitutes acceptance of the updated Terms.',
+                      title: '11. Modifications to Terms',
+                      content:
+                      'We may update these Terms at any time. Continued use of the App indicates your acceptance of the new Terms.',
                     ),
-                    _PolicySection(
-                      title: '13. Termination',
-                      content: 'We may suspend or terminate your access to the App for violations of these Terms. Upon termination, your account data may be deleted.',
-                    ),
-                    _PolicySection(
-                      title: '14. Contact Us',
-                      content: 'For questions about these Terms, contact us at: [Your Email Address] or [Your Website Contact Page].',
-                    ),
+                    // _PolicySection(
+                    //   title: '12. Contact Us',
+                    //   content:
+                    //   'For any questions regarding these Terms:\n\n'
+                    //       '• Email: support@goviya.lk\n'
+                    //       '• Website: www.goviya.lk\n'
+                    //       '• Contact No: +94-77-XXXXXXX\n'
+                    //       '• Facebook: facebook.com/goviyasl\n'
+                    //       '• Instagram: instagram.com/goviya_app\n'
+                    //       '• LinkedIn: linkedin.com/company/goviyapp',
+                    // ),
                     SizedBox(height: 40),
                   ],
                 ),

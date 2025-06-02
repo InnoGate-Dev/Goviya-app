@@ -49,11 +49,11 @@ class _BankDataScreenState extends State<BankDataScreen> {
       BankDataModel? bankData = await _bankDetailService.loadUserBankData(widget.uid, context);
       if (bankData != null && mounted) {
         setState(() {
-          _bankNameController.text = bankData.bankname;
+          _bankNameController.text = bankData.bankName;
           _accountNumberController.text = bankData.bankAccountNumber;
           _accountHolderNameController.text = bankData.accountHolder;
           _branchController.text = bankData.bankBranch;
-          _farmerId = bankData.farmer_Id;
+          _farmerId = bankData.farmerId;
           _displayMissingDetailsPrompt = false; // Data found, hide prompt
         });
       } else if (mounted) {
@@ -115,11 +115,11 @@ class _BankDataScreenState extends State<BankDataScreen> {
 
       try {
         final bankDataToSave = BankDataModel(
-          bankname: _bankNameController.text.trim(),
+          bankName: _bankNameController.text.trim(),
           bankAccountNumber: _accountNumberController.text.trim(),
           accountHolder: _accountHolderNameController.text.trim(),
           bankBranch: _branchController.text.trim(),
-          farmer_Id: _farmerId ?? widget.uid,
+          farmerId: _farmerId ?? widget.uid,
         );
         final bankDetailsMap = bankDataToSave.toMap();
         await _bankDetailService.updateUserBankDetails(widget.uid, bankDetailsMap, context);

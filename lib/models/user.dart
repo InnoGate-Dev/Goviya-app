@@ -15,7 +15,7 @@ class UserModel {
   DateTime createdAt;
   DateTime updatedAt;
   bool isActive;
-  String? defaultPickupAddress;
+  String? defaultPickupAddress; // This can be null
 
   UserModel({
     required this.uid,
@@ -37,26 +37,26 @@ class UserModel {
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
-      uid: map['uid'] ?? '',
-      name: map['name'] ?? '',
-      email: map['email'] ?? '',
-      nic: map['nic'] ?? '',
-      address: map['address'] ?? '',
-      contactNumber: map['contact_number'] ?? '',
-      district: map['district'] ?? '',
-      province: map['province'] ?? '',
-      dob: map['dob'] ?? '',
-      pickupLocation: map['pickup_location'] != null
+      uid: map['uid'] as String? ?? '', // Explicit cast and null-check
+      name: map['name'] as String? ?? '',
+      email: map['email'] as String? ?? '',
+      nic: map['nic'] as String? ?? '',
+      address: map['address'] as String? ?? '',
+      contactNumber: map['contact_number'] as String? ?? '',
+      district: map['district'] as String? ?? '',
+      province: map['province'] as String? ?? '',
+      dob: map['dob'] as String? ?? '',
+      pickupLocation: (map['pickup_location'] is Map)
           ? {
-        'latitude': (map['pickup_location']['latitude'] as num).toDouble(),
-        'longitude': (map['pickup_location']['longitude'] as num).toDouble(),
+        'latitude': (map['pickup_location']['latitude'] as num?)?.toDouble() ?? 0.0, // Handle potential null or non-num
+        'longitude': (map['pickup_location']['longitude'] as num?)?.toDouble() ?? 0.0, // Handle potential null or non-num
       }
           : null,
-      authProvider: map['auth_provider'] ?? 'email',
-      createdAt: (map['created_at'] as Timestamp).toDate(),
-      updatedAt: (map['updated_at'] as Timestamp).toDate(),
-      isActive: map['is_active'] ?? true,
-      defaultPickupAddress: map['default_pickup_address'],
+      authProvider: map['auth_provider'] as String? ?? 'email',
+      createdAt: (map['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(), // Handle potential null Timestamp
+      updatedAt: (map['updated_at'] as Timestamp?)?.toDate() ?? DateTime.now(), // Handle potential null Timestamp
+      isActive: map['is_active'] as bool? ?? true, // Explicit cast and null-check
+      defaultPickupAddress: map['default_pickup_address'] as String?, // This can genuinely be null from Firestore
     );
   }
 
