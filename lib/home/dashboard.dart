@@ -99,7 +99,6 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
       }
     }
   }
-
   Future<void> _loadTotalEarnings() async {
     try {
       setState(() => isLoadingEarnings = true);

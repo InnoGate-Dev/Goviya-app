@@ -5,6 +5,7 @@ import '../firebase/firestore_service.dart';
 import '../models/harvestNotification.dart';
 import '../models/user.dart';
 import '../notification_service.dart';
+import '../util/util.dart';
 
 class HarvestNotifyPopUp extends StatefulWidget {
   final HarvestNotificationModel notification;
@@ -29,6 +30,8 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
+
+  List<HarvestNotificationModel> notifications = [];
 
   @override
   void initState() {
@@ -71,6 +74,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
   Future<void> _loadFarmerData() async {
     try {
       final userData = await _firestoreService.getUser(widget.notification.farmerId);
+
       if (mounted) {
         setState(() {
           _farmerData = userData;

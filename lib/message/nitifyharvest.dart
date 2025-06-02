@@ -1,8 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:goviya_app/message/message.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 import 'package:geolocator/geolocator.dart';
 import '../component/getlocation.dart';
 import '../firebase/firestore_service.dart';

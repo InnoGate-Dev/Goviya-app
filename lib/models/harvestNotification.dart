@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart'; // Import for Timestamp.toDate()
+
 class HarvestNotificationModel {
   final String id;
   final PickupLocation pickupLocation;
@@ -9,7 +11,7 @@ class HarvestNotificationModel {
   final String status;
   final bool isComplete;
   final bool isActive;
-  final double price;
+  final double price; // Price is a top-level field for the notification
 
   HarvestNotificationModel({
     required this.id,
@@ -34,24 +36,24 @@ class HarvestNotificationModel {
       if (value is num) {
         return value.toDouble();
       } else if (value is String) {
-        return double.tryParse(value) ?? 0.00;
+        return double.tryParse(value) ?? 0.0; // Default to 0.0 if parsing fails
       }
-      return 0.00;
+      return 0.0;
     }
 
     return HarvestNotificationModel(
       id: documentId,
       pickupLocation: PickupLocation.fromMap(data['pickup_location']),
-      products: (data['products'] as List)
-          .map((product) => Product.fromMap(product))
-          .toList(),
-      notes: data['notes'],
-      farmerId: data['farmer_id'],
-      referenceNumber: data['reference_number'] ?? '',
-      createdAt: data['created_at']?.toDate(),
-      status: data['status'] ?? 'Pending',
-      isComplete: data['isComplete'] ?? false,
-      isActive: data['isActive'] ?? false,
+      products: (data['products'] as List<dynamic>?)
+          ?.map((product) => Product.fromMap(product as Map<String, dynamic>))
+          .toList() ?? [], // Handle potential null 'products' or empty list
+      notes: data['notes'] as String?, // Cast to String?
+      farmerId: data['farmer_id'] as String, // Assume farmer_id is always present
+      referenceNumber: data['referenceNumber'] as String? ?? '', // Use 'referenceNumber' from data, default to empty string
+      createdAt: (data['created_at'] as Timestamp?)?.toDate(), // Safely convert Timestamp to DateTime
+      status: data['status'] as String? ?? 'Pending', // Default to 'Pending'
+      isComplete: data['isComplete'] as bool? ?? false, // Default to false
+      isActive: data['isActive'] as bool? ?? false, // Default to false
       price: _parsePrice(data['price']), // Use the helper function here
     );
   }
@@ -62,11 +64,11 @@ class HarvestNotificationModel {
       'products': products.map((product) => product.toMap()).toList(),
       'notes': notes,
       'farmer_id': farmerId,
-      'created_at': createdAt,
+      'created_at': createdAt != null ? Timestamp.fromDate(createdAt!) : null, // Convert DateTime to Timestamp
       'status': status,
       'isComplete': isComplete,
       'isActive': isActive,
-      'reference_number': referenceNumber,
+      'referenceNumber': referenceNumber, // Ensure this matches the field name in Firestore
       'price': price,
     };
   }
@@ -113,8 +115,9 @@ class PickupLocation {
   final double? latitude;
   final double? longitude;
   final String type; // 'address', 'coordinates', or 'both'
-  final String? address;
+  final String? address; // This will now hold default_pickup_address or an explicitly named 'address'
   final bool? isDefault;
+  final double? price; // Keeping this as it appeared under pickup_location in one image, though less consistent
 
   PickupLocation({
     this.accuracy,
@@ -123,16 +126,29 @@ class PickupLocation {
     required this.type,
     this.address,
     this.isDefault,
+    this.price,
   });
 
   factory PickupLocation.fromMap(Map<String, dynamic> data) {
+    // Helper to safely parse price, handling both num and String within PickupLocation
+    double? _parsePrice(dynamic value) {
+      if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        return double.tryParse(value) ?? 0.0;
+      }
+      return null; // Return null if not a valid number or string
+    }
+
     return PickupLocation(
-      accuracy: data['accuracy']?.toDouble(),
-      latitude: data['latitude']?.toDouble(),
-      longitude: data['longitude']?.toDouble(),
-      type: data['type'] ?? 'address',
-      address: data['address'],
-      isDefault: data['isDefault'] ?? false,
+      accuracy: (data['accuracy'] as num?)?.toDouble(),
+      latitude: (data['latitude'] as num?)?.toDouble(),
+      longitude: (data['longitude'] as num?)?.toDouble(),
+      type: data['type'] as String? ?? 'address', // Default to 'address' if type is missing
+      // Prioritize 'default_pickup_address', then 'address'
+      address: data['default_pickup_address'] as String? ?? data['address'] as String?,
+      isDefault: data['isDefault'] as bool? ?? false,
+      price: _parsePrice(data['price']), // Parse price within PickupLocation if present
     );
   }
 
@@ -142,8 +158,16 @@ class PickupLocation {
     if (accuracy != null) data['accuracy'] = accuracy;
     if (latitude != null) data['latitude'] = latitude;
     if (longitude != null) data['longitude'] = longitude;
-    if (address != null) data['address'] = address;
+    // Use 'default_pickup_address' for address type, or just 'address'
+    if (address != null) {
+      if (type == 'address' && isDefault == true) {
+        data['default_pickup_address'] = address;
+      } else {
+        data['address'] = address;
+      }
+    }
     if (isDefault != null) data['isDefault'] = isDefault;
+    if (price != null) data['price'] = price;
 
     return data;
   }
@@ -175,14 +199,14 @@ class Product {
       if (value is num) {
         return value.toDouble();
       } else if (value is String) {
-        return double.tryParse(value) ?? 0.0;
+        return double.tryParse(value) ?? 0.0; // Default to 0.0 if parsing fails
       }
       return 0.0;
     }
 
     return Product(
       amount: _parseAmount(data['amount']),
-      productName: data['productName'] ?? '',
+      productName: data['productName'] as String? ?? '', // Default to empty string
     );
   }
 
