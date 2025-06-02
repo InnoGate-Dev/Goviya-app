@@ -1,10 +1,8 @@
-// lib/startup.dart
+
 import 'dart:ui'; // Keep existing imports
 import 'package:flutter/material.dart'; // Keep existing imports
 import 'package:flutter/services.dart'; // Keep existing imports
 
-// Import your main.dart to access the GoviyaApp's state
-import 'package:goviya_app/main.dart';
 
 import 'authentication/login.dart';
 import 'authentication/signup.dart';
@@ -54,7 +52,6 @@ class _StartupState extends State<Startup> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background with gradient overlay (no change needed here)
           SizedBox(
             width: double.infinity,
             height: double.infinity,
