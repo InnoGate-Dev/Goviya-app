@@ -1,3 +1,4 @@
+// import statements remain unchanged
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -33,7 +34,6 @@ class PrivacyPolicyScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 16),
-              // Header with icon
               Row(
                 children: [
                   Container(
@@ -62,101 +62,107 @@ class PrivacyPolicyScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
 
-              // Privacy Policy Content in a scrollable container
               Expanded(
                 child: ListView(
                   children: const [
                     _PolicySection(
-                      title: 'Last Updated: May 20, 2025',
-                      content: 'This Privacy Policy describes Our policies and procedures on the collection, '
-                          'use and disclosure of Your information when You use the Service and tells '
-                          'You about Your privacy rights and how the law protects You.',
+                      title: 'Last Updated: May 23, 2025',
+                      content:
+                      'This Privacy Policy explains how GOVIYA App collects, uses, and protects your data while using the app to manage and sell your harvests directly to buyers.',
                     ),
 
                     _PolicySection(
                       title: '1. Information We Collect',
-                      content: 'We collect several different types of information for various purposes to provide '
-                          'and improve our Service to you:\n\n'
-                          '• Personal Data: While using our Service, we may ask you to provide us with '
-                          'certain personally identifiable information that can be used to contact or '
-                          'identify you. This may include, but is not limited to:\n'
-                          '  - Email address\n'
-                          '  - First name and last name\n'
-                          '  - Phone number\n'
-                          '  - Address, State, Province, ZIP/Postal code, City\n'
-                          '  - Date of birth\n'
-                          '  - National identity card details\n\n'
-                          '• Location Data: We may use and store information about your location if you '
-                          'give us permission to do so. We use this data to provide features of our '
-                          'Service and to improve and customize our Service.',
+                      content:
+                      'We collect several types of information:\n\n'
+                          '• Personal Information:\n'
+                          '  - Email address (required for registration)\n'
+                          '  - Full name\n'
+                          '  - Contact number\n'
+                          '  - NIC (National Identity Card)\n'
+                          '  - Address, Province, District\n\n'
+                          '• Agricultural Data:\n'
+                          '  - Product name (banana, Green chili)\n'
+                          '  - Quantity (kg)\n'
+                          '  - Harvest pickup address\n\n'
+
+                          '• Location Data:\n'
+                          '  -Address provided by user',
                     ),
 
                     _PolicySection(
-                      title: '2. Use of Your Personal Data',
-                      content: 'The Company may use Personal Data for the following purposes:\n\n'
-                          '• To provide and maintain our Service\n'
-                          '• To manage Your Account\n'
-                          '• To contact You regarding updates or informative communications related to '
-                          'the functionalities, products or contracted services\n'
-                          '• To provide You with news, special offers and general information about other '
-                          'goods, services and events which we offer\n'
-                          '• To manage Your requests and attend and manage Your plant care needs',
+                      title: '2. Use of Your Data',
+                      content:
+                      'We use your data to:\n\n'
+                          '• Create and manage your account\n'
+                          '• Enable buyers to view and contact you\n'
+                          '• Share your pickup address for harvest collection\n'
+                          '• Improve the app and prevent fraud',
                     ),
 
                     _PolicySection(
-                      title: '3. Disclosure of Your Personal Data',
-                      content: 'We may share Your personal information in the following situations:\n\n'
-                          '• With Service Providers: We may share Your personal information with Service '
-                          'Providers to monitor and analyze the use of our Service, or to contact You.\n'
-                          '• For business transfers: We may share or transfer Your personal information in '
-                          'connection with, or during negotiations of, any merger, sale of Company assets, '
-                          'financing, or acquisition of all or a portion of Our business to another company.\n'
-                          '• With Your consent: We may disclose Your personal information for any other '
-                          'purpose with Your consent.',
+                      title: '3. Data Sharing',
+                      content:
+                      'We do not sell your data. We may share information:\n\n'
+                          '• With trusted services like Firebase (Google)\n'
+                          '• With buyers (limited to contact and pickup info)\n'
+                          '• With authorities when legally required\n'
+                          '• With partners under strict agreements',
                     ),
 
                     _PolicySection(
-                      title: '4. Security of Your Personal Data',
-                      content: 'The security of Your Personal Data is important to Us, but remember that no method '
-                          'of transmission over the Internet, or method of electronic storage is 100% secure. '
-                          'While We strive to use commercially acceptable means to protect Your Personal Data, '
-                          'We cannot guarantee its absolute security.',
+                      title: '4. Security',
+                      content:
+                      'Your data is encrypted and stored on secure Firebase servers.\n\n'
+                          'We use:\n'
+                          '• SSL/TLS encryption\n'
+                          '• Role-based access controls\n'
+                          '• Secure authentication via Google Sign-In\n'
+                          '• Regular security reviews',
                     ),
 
                     _PolicySection(
-                      title: '5. Children\'s Privacy',
-                      content: 'Our Service does not address anyone under the age of 13. We do not knowingly collect '
-                          'personally identifiable information from anyone under the age of 13. If You are a '
-                          'parent or guardian and You are aware that Your child has provided Us with Personal '
-                          'Data, please contact Us.',
+                      title: '5. Your Rights',
+                      content:
+                      'You have the right to:\n\n'
+                          '• Access and update your information\n'
+                          '• Delete your account and associated data\n'
+                          '• Request data export\n'
+                          '• Withdraw consent anytime\n\n'
+                          'To make requests, contact: support@goviya.lk',
                     ),
 
                     _PolicySection(
-                      title: '6. Links to Other Websites',
-                      content: 'Our Service may contain links to other websites that are not operated by Us. If You '
-                          'click on a third party link, You will be directed to that third party\'s site. We '
-                          'strongly advise You to review the Privacy Policy of every site You visit.',
+                      title: '6. Data Retention',
+                      content:
+                      'We keep your data while your account is active and up to 6 months after deletion for audit. Anonymized data may be used for research.',
                     ),
 
                     _PolicySection(
-                      title: '7. Changes to this Privacy Policy',
-                      content: 'We may update Our Privacy Policy from time to time. We will notify You of any changes '
-                          'by posting the new Privacy Policy on this page and updating the "Last updated" date.',
+                      title: '7. Children’s Privacy',
+                      content:
+                      'GOVIYA is not intended for children under 13. We do not knowingly collect data from minors.',
                     ),
 
                     _PolicySection(
-                      title: '8. Contact Us',
-                      content: 'If you have any questions about this Privacy Policy, You can contact us:\n\n'
-                          '• By email: privacy@plantapp.com\n'
-                          '• By visiting our website: www.plantapp.com/contact',
+                      title: '8. Updates to Policy',
+                      content:
+                      'We may update this Privacy Policy. Updates will be posted in-app and the “Last Updated” date will be changed accordingly.',
                     ),
+
+                    // _PolicySection(
+                    //   title: '9. Contact Us',
+                    //   content:
+                    //   'For questions or privacy concerns:\n\n'
+                    //       '• Email: support@goviya.lk\n'
+                    //       '• Phone: +94-77-XXXXXXX',
+                    // ),
 
                     SizedBox(height: 40),
                   ],
                 ),
               ),
 
-              // Accept Button
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 child: SizedBox(
@@ -164,7 +170,6 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   height: 50,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Handle acceptance of privacy policy
                       Navigator.of(context).pop(true);
                     },
                     style: ElevatedButton.styleFrom(

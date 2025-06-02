@@ -278,12 +278,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             subtitle: 'Manage your bank details',
             onTap: () => _accountSettings.navigateToBankDataSettings(context),
           ),
-          _buildSettingItem(
-            icon: Icons.language_outlined,
-            title: 'Language',
-            subtitle: 'Choose your preferred language',
-            onTap: () => _accountSettings.showLanguageSelection(context),
-          ),
+          // _buildSettingItem(
+          //   icon: Icons.language_outlined,
+          //   title: 'Language',
+          //   subtitle: 'Choose your preferred language',
+          //   onTap: () => _accountSettings.showLanguageSelection(context),
+          // ),
           _buildSettingItem(
             icon: Icons.help_outline,
             title: 'Help',
