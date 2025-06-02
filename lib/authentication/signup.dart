@@ -616,34 +616,34 @@ class _SignupScreenState extends State<SignupScreen> {
                   readOnly: _setAddressAsDefault || _isLocationButtonUsed,
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Checkbox(
-                      value: _setAddressAsDefault,
-                      onChanged: (value) {
-                        setState(() {
-                          _setAddressAsDefault = value ?? false;
-                          if (_setAddressAsDefault) {
-                            _defaultPickupAddressController.text = _addressController.text;
-                            _isLocationButtonUsed = false; // Reset location button usage
-                            _currentPosition = null; // Clear current position
-                          } else {
-                            _defaultPickupAddressController.clear();
-                          }
-                        });
-                      },
-                    ),
-                    const Text('Set address as default pickup location'),
-                  ],
-                ),
-                const Center(child: Text('-- OR --', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.grey))),
-                const SizedBox(height: 10),
-                const Text('Set Current location as default pickup location'),
-                const SizedBox(height: 10),
-                LocationButton(
-                  onLocationObtained: _handleLocationObtained,
-                  enabled: !_setAddressAsDefault && !isDefaultPickupManuallyEdited,
-                ),
+                // Row(
+                //   children: [
+                //     Checkbox(
+                //       value: _setAddressAsDefault,
+                //       onChanged: (value) {
+                //         setState(() {
+                //           _setAddressAsDefault = value ?? false;
+                //           if (_setAddressAsDefault) {
+                //             _defaultPickupAddressController.text = _addressController.text;
+                //             _isLocationButtonUsed = false; // Reset location button usage
+                //             _currentPosition = null; // Clear current position
+                //           } else {
+                //             _defaultPickupAddressController.clear();
+                //           }
+                //         });
+                //       },
+                //     ),
+                //     const Text('Set address as default pickup location'),
+                //   ],
+                // ),
+                // const Center(child: Text('-- OR --', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.grey))),
+                // const SizedBox(height: 10),
+                // const Text('Set Current location as default pickup location'),
+                // const SizedBox(height: 10),
+                // LocationButton(
+                //   onLocationObtained: _handleLocationObtained,
+                //   enabled: !_setAddressAsDefault && !isDefaultPickupManuallyEdited,
+                // ),
                 const SizedBox(height: 24),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

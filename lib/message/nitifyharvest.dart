@@ -706,52 +706,52 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
               ),
               const SizedBox(height: 16),
 
-              const Center(
-                child: Text(
-                  '-- OR --',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+              // const Center(
+              //   child: Text(
+              //     '-- OR --',
+              //     style: TextStyle(
+              //       fontSize: 16,
+              //       fontWeight: FontWeight.w500,
+              //       color: Colors.grey,
+              //     ),
+              //   ),
+              // ),
+              // const SizedBox(height: 16),
 
               // Current Location Section
-              const Text(
-                'Current Location',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: LocationButton(
-                      onLocationObtained: _handleLocationObtained,
-                      isButtonDisabled: _shouldDisableLocationButton(),
-                    ),
-                  ),
-                  if (_currentPosition != null)
-                    Container(
-                      margin: const EdgeInsets.only(left: 8),
-                      child: IconButton(
-                        onPressed: _clearCurrentLocation,
-                        icon: const Icon(Icons.clear, color: Colors.red),
-                        tooltip: 'Clear location',
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.red.shade50,
-                          foregroundColor: Colors.red,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              // const Text(
+              //   'Current Location',
+              //   style: TextStyle(
+              //     fontSize: 16,
+              //     fontWeight: FontWeight.w500,
+              //     color: Colors.black,
+              //   ),
+              // ),
+              // const SizedBox(height: 8),
+              //
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       child: LocationButton(
+              //         onLocationObtained: _handleLocationObtained,
+              //         isButtonDisabled: _shouldDisableLocationButton(),
+              //       ),
+              //     ),
+              //     if (_currentPosition != null)
+              //       Container(
+              //         margin: const EdgeInsets.only(left: 8),
+              //         child: IconButton(
+              //           onPressed: _clearCurrentLocation,
+              //           icon: const Icon(Icons.clear, color: Colors.red),
+              //           tooltip: 'Clear location',
+              //           style: IconButton.styleFrom(
+              //             backgroundColor: Colors.red.shade50,
+              //             foregroundColor: Colors.red,
+              //           ),
+              //         ),
+              //       ),
+              //   ],
+              // ),
 
               // Display current location status
               if (_currentPosition != null)
@@ -797,33 +797,33 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 ),
 
               // Warning for disabled location button
-              if (_shouldDisableLocationButton())
-                Container(
-                  margin: const EdgeInsets.only(top: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange.shade200),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info, color: Colors.orange.shade600, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Location button is disabled because an address is already set. Clear the address to use location.',
-                          style: TextStyle(
-                            color: Colors.orange.shade700,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              // if (_shouldDisableLocationButton())
+              //   Container(
+              //     margin: const EdgeInsets.only(top: 8),
+              //     padding: const EdgeInsets.all(12),
+              //     decoration: BoxDecoration(
+              //       color: Colors.orange.shade50,
+              //       borderRadius: BorderRadius.circular(8),
+              //       border: Border.all(color: Colors.orange.shade200),
+              //     ),
+              //     child: Row(
+              //       children: [
+              //         Icon(Icons.info, color: Colors.orange.shade600, size: 20),
+              //         const SizedBox(width: 8),
+              //         Expanded(
+              //           child: Text(
+              //             'Location button is disabled because an address is already set. Clear the address to use location.',
+              //             style: TextStyle(
+              //               color: Colors.orange.shade700,
+              //               fontSize: 12,
+              //             ),
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
 
-              const SizedBox(height: 24),
+              //const SizedBox(height: 24),
 
               // Notes Section
               const Text(
