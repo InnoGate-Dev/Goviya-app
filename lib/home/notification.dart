@@ -1,88 +1,139 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:intl/intl.dart'; // For formatting dates
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-
-import '../util/NotificationProvider.dart'; // Adjust path
+import '../firebase/Getnotification.dart';
 
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+  final String farmerId;
+  final FireNotificationService _notificationService;
+
+  NotificationScreen({
+    required this.farmerId,
+    FireNotificationService? notificationService,
+    super.key,
+  }) : _notificationService = notificationService ?? FireNotificationService();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.clear_all),
-            onPressed: () {
-              Provider.of<NotificationProvider>(context, listen: false).clearAllNotifications();
-            },
-            tooltip: 'Clear All Notifications',
-          ),
-        ],
+        backgroundColor: Colors.white,
+        elevation: 0,
+        titleTextStyle: const TextStyle(
+          color: Colors.black,
+          fontWeight: FontWeight.bold,
+          fontSize: 20,
+        ),
       ),
-      body: Consumer<NotificationProvider>(
-        builder: (context, notificationProvider, child) {
-          if (notificationProvider.notifications.isEmpty) {
-            return const Center(
-              child: Text('No notifications yet!'),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: _notificationService.getNotificationsForFarmer(farmerId),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            String errorMessage = 'Error loading notifications';
+            if (snapshot.error.toString().contains('FAILED_PRECONDITION')) {
+              errorMessage =
+              'Unable to load notifications due to a database issue. Please try again later.';
+            }
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(errorMessage),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      // Force refresh by rebuilding the widget
+                      (context as Element).markNeedsBuild();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             );
           }
-          return ListView.builder(
-            itemCount: notificationProvider.notifications.length,
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text('No notifications found'));
+          }
+
+          final notifications = snapshot.data!.docs;
+          print('Notifications loaded: ${notifications.length}, fromCache: ${snapshot.data!.metadata.isFromCache}');
+
+          return ListView.separated(
+            itemCount: notifications.length,
+            separatorBuilder: (context, index) => const Divider(),
             itemBuilder: (context, index) {
-              final notification = notificationProvider.notifications[index];
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                child: ListTile(
-                  title: Text(notification.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(notification.body),
-                      const SizedBox(height: 4.0),
-                      Text(
-                        DateFormat('MMM dd, yyyy - hh:mm a').format(notification.timestamp),
-                        style: TextStyle(fontSize: 12.0, color: Colors.grey[600]),
-                      ),
-                    ],
+              final notification = notifications[index];
+              final data = notification.data() as Map<String, dynamic>;
+              final isRead = data['isRead'] ?? false;
+              final timestamp = (data['timestamp'] as Timestamp?)?.toDate();
+
+              return ListTile(
+                title: Text(
+                  data['title'] ?? 'No Title',
+                  style: TextStyle(
+                    fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
                   ),
-                  onTap: () {
-                    // Handle notification tap, e.g., navigate to a specific screen
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext dialogContext) {
-                        return AlertDialog(
-                          title: Text(notification.title),
-                          content: SingleChildScrollView(
-                            child: ListBody(
-                              children: <Widget>[
-                                Text(notification.body),
-                                const SizedBox(height: 10),
-                                Text('Data: ${notification.data}'),
-                              ],
-                            ),
-                          ),
-                          actions: <Widget>[
-                            TextButton(
-                              child: const Text('OK'),
-                              onPressed: () {
-                                Navigator.of(dialogContext).pop();
-                              },
-                            ),
-                          ],
-                        );
-                      },
-                    );
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(data['body'] ?? 'No Body'),
+                    if (timestamp != null)
+                      Text(
+                        _formatTimestamp(timestamp),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                  ],
+                ),
+                trailing: isRead
+                    ? null
+                    : IconButton(
+                  icon: const Icon(Icons.mark_email_read, color: Colors.blue),
+                  onPressed: () async {
+                    await _markAsRead(context, notification.id);
                   },
                 ),
+                onTap: () async {
+                  if (!isRead) {
+                    await _markAsRead(context, notification.id);
+                  }
+                },
               );
             },
           );
         },
       ),
     );
+  }
+
+  Future<void> _markAsRead(BuildContext context, String notificationId) async {
+    try {
+      await _notificationService.markNotificationAsRead(notificationId);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error marking notification as read: $e')),
+        );
+      }
+    }
+  }
+
+  String _formatTimestamp(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+    if (difference.inMinutes < 60) {
+      return '${difference.inMinutes} minutes ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours} hours ago';
+    } else {
+      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
+    }
   }
 }

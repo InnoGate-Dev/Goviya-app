@@ -62,9 +62,9 @@ class _GoviyaAppState extends State<GoviyaApp> {
         final appNotification = AppNotification.fromRemoteMessage(message);
         NotificationProvider().addNotification(appNotification);
         // Navigate if needed when app starts from terminated state by notification tap
-        if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-        }
+        // if (navigatorKey.currentState != null) {
+        //   navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
+        // }
       }
     });
 
@@ -84,9 +84,9 @@ class _GoviyaAppState extends State<GoviyaApp> {
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final appNotification = AppNotification.fromRemoteMessage(message);
       NotificationProvider().addNotification(appNotification);
-      if (navigatorKey.currentState != null) {
-        navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-      }
+      // if (navigatorKey.currentState != null) {
+      //   navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => NotificationScreen()));
+      // }
     });
   }
 

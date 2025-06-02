@@ -1,9 +1,6 @@
-
-import 'dart:ui'; // Keep existing imports
-import 'package:flutter/material.dart'; // Keep existing imports
-import 'package:flutter/services.dart'; // Keep existing imports
-
-
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'authentication/login.dart';
 import 'authentication/signup.dart';
 import 'l10n/app_localizations.dart';
@@ -20,21 +17,21 @@ class _StartupState extends State<Startup> {
   // String? selectedLanguage; // Remove this line
 
   // Helper method to get the localized name of the current language
-  String _getCurrentLocalizedLanguageName(BuildContext context) {
-    final appLocalizations = AppLocalizations.of(context)!;
-    final currentLocaleCode = Localizations.localeOf(context).languageCode;
-
-    switch (currentLocaleCode) {
-      case 'en':
-        return appLocalizations.english;
-      case 'ta':
-        return appLocalizations.tamil;
-      case 'si':
-        return appLocalizations.sinhala;
-      default:
-        return appLocalizations.english; // Fallback to English name
-    }
-  }
+  // String _getCurrentLocalizedLanguageName(BuildContext context) {
+  //   final appLocalizations = AppLocalizations.of(context)!;
+  //   final currentLocaleCode = Localizations.localeOf(context).languageCode;
+  //
+  //   switch (currentLocaleCode) {
+  //     case 'en':
+  //       return appLocalizations.english;
+  //     case 'ta':
+  //       return appLocalizations.tamil;
+  //     case 'si':
+  //       return appLocalizations.sinhala;
+  //     default:
+  //       return appLocalizations.english; // Fallback to English name
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {

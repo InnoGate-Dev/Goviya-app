@@ -75,7 +75,7 @@ class AboutScreen extends StatelessWidget {
 
                   // App Name and Version
                   const Text(
-                    'Goviya',
+                    'GOVIYA',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
