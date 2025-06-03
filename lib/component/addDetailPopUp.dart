@@ -15,16 +15,23 @@ class AdDetailPopup extends StatefulWidget {
 }
 
 class _AdDetailPopupState extends State<AdDetailPopup>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _animationController;
+  late AnimationController _bounceController;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
+  late Animation<double> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+
+    _bounceController = AnimationController(
+      duration: const Duration(milliseconds: 200),
       vsync: this,
     );
 
@@ -32,8 +39,12 @@ class _AdDetailPopupState extends State<AdDetailPopup>
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
+    );
+
+    _slideAnimation = Tween<double>(begin: 50.0, end: 0.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
 
     _animationController.forward();
@@ -42,6 +53,7 @@ class _AdDetailPopupState extends State<AdDetailPopup>
   @override
   void dispose() {
     _animationController.dispose();
+    _bounceController.dispose();
     super.dispose();
   }
 
@@ -55,33 +67,40 @@ class _AdDetailPopupState extends State<AdDetailPopup>
           insetPadding: const EdgeInsets.all(16),
           child: FadeTransition(
             opacity: _fadeAnimation,
-            child: ScaleTransition(
-              scale: _scaleAnimation,
-              child: Container(
-                width: double.infinity,
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.85,
-                  maxWidth: 400,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 30,
-                      offset: const Offset(0, 15),
-                      spreadRadius: 0,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildHeader(context),
-                    _buildContent(),
-                    _buildActionButtons(context),
-                  ],
+            child: Transform.translate(
+              offset: Offset(0, _slideAnimation.value),
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * 0.85,
+                    maxWidth: 400,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 6,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildHeader(context),
+                      _buildContent(),
+                      _buildActionButtons(context),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -93,17 +112,10 @@ class _AdDetailPopupState extends State<AdDetailPopup>
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primaryGreen,
-            AppColors.primaryGreen.withOpacity(0.8),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: const BorderRadius.only(
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        color: Color(0xFF4CAF50),
+        borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
@@ -117,8 +129,8 @@ class _AdDetailPopupState extends State<AdDetailPopup>
                 child: Text(
                   widget.ad.title,
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                     height: 1.2,
                   ),
@@ -141,31 +153,51 @@ class _AdDetailPopupState extends State<AdDetailPopup>
   }
 
   Widget _buildCloseButton(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: IconButton(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
-        padding: const EdgeInsets.all(8),
-        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+    return GestureDetector(
+      onTap: () {
+        _bounceController.forward().then((_) {
+          _bounceController.reverse();
+          Navigator.of(context).pop();
+        });
+      },
+      child: AnimatedBuilder(
+        animation: _bounceController,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: 1.0 - (_bounceController.value * 0.1),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.close_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildStatusChip() {
     final isAvailable = widget.ad.isAvailable.toLowerCase() == 'true';
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.3),
-          width: 1,
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF4CAF50).withOpacity(0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -174,7 +206,7 @@ class _AdDetailPopupState extends State<AdDetailPopup>
             width: 8,
             height: 8,
             decoration: BoxDecoration(
-              color: isAvailable ? Colors.green : Colors.orange,
+              color: isAvailable ? const Color(0xFF4CAF50) : const Color(0xFFFF9800),
               shape: BoxShape.circle,
             ),
           ),
@@ -182,9 +214,9 @@ class _AdDetailPopupState extends State<AdDetailPopup>
           Text(
             isAvailable ? 'Available' : 'Not Available',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isAvailable ? Colors.green[700] : Colors.orange[700],
+              color: isAvailable ? const Color(0xFF4CAF50) : const Color(0xFFFF9800),
             ),
           ),
         ],
@@ -211,7 +243,7 @@ class _AdDetailPopupState extends State<AdDetailPopup>
           Text(
             DateFormat('MMM dd, yyyy').format(widget.ad.dateTime!),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               color: Colors.white.withOpacity(0.9),
               fontWeight: FontWeight.w500,
             ),
@@ -224,7 +256,7 @@ class _AdDetailPopupState extends State<AdDetailPopup>
   Widget _buildContent() {
     return Flexible(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -232,30 +264,30 @@ class _AdDetailPopupState extends State<AdDetailPopup>
               icon: Icons.description_outlined,
               title: 'Description',
               content: widget.ad.description,
-              iconColor: Colors.blue,
+              iconColor: const Color(0xFF2196F3),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildInfoCard(
               icon: Icons.line_weight,
               title: 'Amount Required',
               content: widget.ad.requiredAmount,
-              iconColor: Colors.green,
+              iconColor: const Color(0xFF4CAF50),
               isHighlighted: true,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildInfoCard(
               icon: Icons.wallet,
               title: 'Budget',
               content: widget.ad.budget,
-              iconColor: Colors.green,
+              iconColor: const Color(0xFF4CAF50),
               isHighlighted: true,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildInfoCard(
               icon: Icons.star_outline_rounded,
               title: 'Required Qualifications',
               content: widget.ad.expectQual,
-              iconColor: Colors.amber,
+              iconColor: const Color(0xFFFFC107),
             ),
           ],
         ),
@@ -270,16 +302,24 @@ class _AdDetailPopupState extends State<AdDetailPopup>
     required Color iconColor,
     bool isHighlighted = false,
   }) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isHighlighted
-            ? AppColors.primaryGreen.withOpacity(0.05)
-            : Colors.grey[50],
+            ? const Color(0xFF4CAF50).withOpacity(0.08)
+            : const Color(0xFFF8F9FA),
         borderRadius: BorderRadius.circular(16),
         border: isHighlighted
-            ? Border.all(color: AppColors.primaryGreen.withOpacity(0.2))
+            ? Border.all(color: const Color(0xFF4CAF50).withOpacity(0.2))
             : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +334,7 @@ class _AdDetailPopupState extends State<AdDetailPopup>
                 ),
                 child: Icon(
                   icon,
-                  size: 20,
+                  size: 18,
                   color: iconColor,
                 ),
               ),
@@ -302,24 +342,24 @@ class _AdDetailPopupState extends State<AdDetailPopup>
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  color: Color(0xFF1F2937),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             content,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               color: isHighlighted
-                  ? AppColors.primaryGreen
-                  : Colors.grey[700],
+                  ? const Color(0xFF4CAF50)
+                  : const Color(0xFF6B7280),
               fontWeight: isHighlighted
                   ? FontWeight.w600
-                  : FontWeight.normal,
+                  : FontWeight.w400,
               height: 1.4,
             ),
           ),
@@ -332,10 +372,10 @@ class _AdDetailPopupState extends State<AdDetailPopup>
     final isAvailable = widget.ad.isAvailable.toLowerCase() == 'true';
 
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: const BorderRadius.only(
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(24),
           bottomRight: Radius.circular(24),
         ),
@@ -348,20 +388,20 @@ class _AdDetailPopupState extends State<AdDetailPopup>
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.orange[50],
+                color: const Color(0xFFFFEB3B).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.orange[200]!),
+                border: Border.all(color: const Color(0xFFFF9800).withOpacity(0.3)),
               ),
-              child: Row(
+              child: const Row(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.orange[700], size: 20),
-                  const SizedBox(width: 8),
+                  Icon(Icons.info_outline, color: Color(0xFFFF9800), size: 18),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'This listing is currently not available for new messages',
                       style: TextStyle(
-                        color: Colors.orange[700],
-                        fontSize: 13,
+                        color: Color(0xFFFF9800),
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -372,16 +412,30 @@ class _AdDetailPopupState extends State<AdDetailPopup>
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Back'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.grey[700],
-                    side: BorderSide(color: Colors.grey[300]!),
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.arrow_back_rounded, size: 18, color: Color(0xFF6B7280)),
+                        SizedBox(width: 6),
+                        Text(
+                          'Back',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -389,8 +443,8 @@ class _AdDetailPopupState extends State<AdDetailPopup>
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
-                child: ElevatedButton.icon(
-                  onPressed: isAvailable
+                child: GestureDetector(
+                  onTap: isAvailable
                       ? () {
                     Navigator.of(context).pop();
                     Navigator.push(
@@ -401,18 +455,41 @@ class _AdDetailPopupState extends State<AdDetailPopup>
                     );
                   }
                       : null,
-                  icon: const Icon(Icons.send_rounded, size: 18),
-                  label: const Text('Send Message'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryGreen,
-                    foregroundColor: Colors.white,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
+                    decoration: BoxDecoration(
+                      color: isAvailable ? const Color(0xFF4CAF50) : const Color(0xFFE5E7EB),
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: isAvailable
+                          ? [
+                        BoxShadow(
+                          color: const Color(0xFF4CAF50).withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                          : null,
                     ),
-                    disabledBackgroundColor: Colors.grey[300],
-                    disabledForegroundColor: Colors.grey[600],
-                    elevation: isAvailable ? 2 : 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.send_rounded,
+                          size: 18,
+                          color: isAvailable ? Colors.white : const Color(0xFF9CA3AF),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Send Message',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isAvailable ? Colors.white : const Color(0xFF9CA3AF),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
