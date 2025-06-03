@@ -9,18 +9,18 @@ class HelpCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAF9),
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
           'Help Center',
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: Colors.black,
           ),
         ),
-        backgroundColor: const Color(0xFF5C8D69),
+        backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -30,11 +30,6 @@ class HelpCenterScreen extends StatelessWidget {
             Container(
               width: double.infinity,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF5C8D69), Color(0xFF4A7C59)],
-                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
@@ -46,7 +41,7 @@ class HelpCenterScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Colors.black54,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -54,7 +49,7 @@ class HelpCenterScreen extends StatelessWidget {
                       'Find answers, report issues, or learn how to use the app',
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.black45,
                       ),
                     ),
                   ],
@@ -257,7 +252,7 @@ class HelpCenterScreen extends StatelessWidget {
                   icon: const Icon(Icons.chat_outlined),
                   label: const Text('Chat Support'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF5C8D69),
+                    backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

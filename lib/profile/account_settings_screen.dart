@@ -198,7 +198,7 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
         ),
         body: const Center(
           child: CircularProgressIndicator(
-            color: Color(0xFF5C8D69),
+            color: Colors.green,
           ),
         ),
       );
@@ -350,7 +350,7 @@ class _AccountSettingsScreen extends State<AccountSettingsScreen> {
                     child: ElevatedButton(
                       onPressed: _submitForm,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF5C8D69),
+                        backgroundColor: Colors.green,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),

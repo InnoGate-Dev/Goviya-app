@@ -90,25 +90,18 @@ class _FAQScreenState extends State<FAQScreen> {
           'FAQ',
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: Colors.black,
           ),
         ),
-        backgroundColor: const Color(0xFF5C8D69),
+        backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: Column(
         children: [
           // Search Section
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF5C8D69), Color(0xFF4A7C59)],
-              ),
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -117,7 +110,7 @@ class _FAQScreenState extends State<FAQScreen> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Colors.black,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -131,7 +124,7 @@ class _FAQScreenState extends State<FAQScreen> {
                     onChanged: _filterFAQs,
                     decoration: InputDecoration(
                       hintText: 'Search for answers...',
-                      prefixIcon: const Icon(Icons.search, color: Color(0xFF5C8D69)),
+                      prefixIcon: const Icon(Icons.search, color: Colors.green),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
                         icon: const Icon(Icons.clear),
@@ -143,7 +136,6 @@ class _FAQScreenState extends State<FAQScreen> {
                           : null,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
                       ),
                       filled: true,
                       fillColor: Colors.white,
