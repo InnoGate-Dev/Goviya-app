@@ -3,6 +3,7 @@ import 'package:goviya_app/home/dashboard.dart';
 import 'package:goviya_app/component/floatnavbar.dart';
 import 'package:goviya_app/home/notification.dart';
 import '../component/bankdata_popup.dart';
+import '../firebase/Getnotification.dart';
 import '../firebase/bankdetailService.dart';
 import '../util/util.dart';
 
@@ -17,9 +18,10 @@ class _HomePageState extends State<HomePage> {
   bool isReady = false;
   String? userId;
   bool isLoading = true;
-
+  int unreadNotificationCount = 0;
   // Initialize BankDetailService within the State class to allow dependency injection if needed
   final BankDetailService bankService = BankDetailService();
+  final FireNotificationService notificationService = FireNotificationService();
 
   @override
   void initState() {
@@ -57,6 +59,8 @@ class _HomePageState extends State<HomePage> {
           builder: (context) => const BankDetailsPopupScreen(),
         );
       }
+
+      await _loadUnreadNotificationCount();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -70,6 +74,25 @@ class _HomePageState extends State<HomePage> {
         });
       }
     }
+  }
+
+  Future<void> _loadUnreadNotificationCount() async {
+    if (userId != null) {
+      try {
+        final count = await notificationService.getUnreadNotificationCount(userId!);
+        if (mounted) {
+          setState(() {
+            unreadNotificationCount = count;
+          });
+        }
+      } catch (e) {
+        print('Error loading unread notification count: $e');
+      }
+    }
+  }
+
+  Future<void> _refreshNotificationCount() async {
+    await _loadUnreadNotificationCount();
   }
 
   @override
@@ -98,18 +121,51 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications, color: Colors.black),
-            // Disable button if userId is null
-            onPressed: userId == null
-                ? null
-                : () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => NotificationScreen(farmerId: userId!),
+          Stack(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications, color: Colors.black),
+                // Disable button if userId is null
+                onPressed: userId == null
+                    ? null
+                    : () async {
+                  // Navigate to notification screen
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => NotificationScreen(farmerId: userId!),
+                    ),
+                  );
+                  // Refresh notification count when returning
+                  _refreshNotificationCount();
+                },
+              ),
+              // Notification badge
+              if (unreadNotificationCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      unreadNotificationCount > 99 ? '99+' : '$unreadNotificationCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-              );
-            },
+            ],
           ),
         ],
       ),

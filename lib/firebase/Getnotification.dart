@@ -89,4 +89,19 @@ class FireNotificationService {
       throw Exception('Unexpected error while marking notification as read: $e');
     }
   }
+
+  Future<int> getUnreadNotificationCount(String userId) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('user_notification')
+          .where('farmer_id', isEqualTo: userId)
+          .where('isRead', isEqualTo: false)
+          .get();
+
+      return querySnapshot.docs.length;
+    } catch (e) {
+      print('Error getting unread notification count: $e');
+      return 0;
+    }
+  }
 }
