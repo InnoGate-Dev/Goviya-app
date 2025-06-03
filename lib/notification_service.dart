@@ -2,15 +2,18 @@
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter/material.dart';
+import 'package:goviya_app/util/util.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+
+import 'firebase/Getnotification.dart';
 
 class NotificationService {
   static final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
   FlutterLocalNotificationsPlugin();
-
+  // Changed to static
+  static final FireNotificationService _fireNotificationService = FireNotificationService();
   static String? _fcmToken;
   static Function(Map<String, dynamic>)? _onMessageCallback;
 
@@ -193,6 +196,13 @@ class NotificationService {
       platformDetails,
       payload: payload,
     );
+    // Corrected access to _fireNotificationService
+    String? userid = await getUserId();
+    await _fireNotificationService.addNotification({
+      'farmer_id': userid,
+      'title': title,
+      'body': body,
+    });
   }
 
   // Show scheduled notification (FIXED)

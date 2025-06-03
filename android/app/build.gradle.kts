@@ -5,6 +5,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     // FIXED: Remove duplicate - keep only one Google Services plugin
     id("com.google.gms.google-services")
+
 }
 
 android {
@@ -46,4 +47,5 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:32.2.2"))
     implementation("com.google.firebase:firebase-messaging")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation ("com.google.android.gms:play-services-base:18.5.0")
 }

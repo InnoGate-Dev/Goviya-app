@@ -130,7 +130,6 @@ class _LoginScreenState extends State<LoginScreen> {
       final userStatusResult = await _firebaseinstance.CheckIsUserActive(user.uid);
 
       if (userStatusResult == true) {
-        // User is active - save user ID and navigate to HomePage
         await saveUserId(user.uid);
         _navigateToHomePage();
         NotificationService.showLocalNotification(
@@ -138,7 +137,6 @@ class _LoginScreenState extends State<LoginScreen> {
           body: 'Goviya Modern solution to help farmers!',
         );
       } else {
-        // User account is deactivated - show account deleted popup
         setState(() {
           _showAccountDeletedPopup = true;
         });

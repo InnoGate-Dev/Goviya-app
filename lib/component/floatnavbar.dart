@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/explore/explore.dart';
 import '../home/home.dart';
-import '../message/message.dart'; // Make sure this import path is correct for InformPage
+import '../message/message.dart';
 import '../profile/profile.dart';
 import '../util/util.dart';
 
@@ -17,16 +17,27 @@ class NavBar extends StatefulWidget {
   State<NavBar> createState() => _NavBarState();
 }
 
-class _NavBarState extends State<NavBar> {
+class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
   late int _selectedIndex;
   bool isLoading = true;
   String? userId;
+  late AnimationController _animationController;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.currentIndex;
-    _loadUserId(); // Call _loadUserId when the widget initializes
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _loadUserId();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadUserId() async {
@@ -49,6 +60,9 @@ class _NavBarState extends State<NavBar> {
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
 
+    _animationController.reset();
+    _animationController.forward();
+
     setState(() {
       _selectedIndex = index;
     });
@@ -60,7 +74,7 @@ class _NavBarState extends State<NavBar> {
         destination = const HomePage();
         break;
       case 1:
-        destination = InformPage(uid: userId ?? ''); // Provide default value if userId is null
+        destination = InformPage(uid: userId ?? '');
         break;
       case 2:
         destination = ExploreAdsScreen();
@@ -77,52 +91,119 @@ class _NavBarState extends State<NavBar> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon) {
+  Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = _selectedIndex == index;
 
-    return InkWell(
-      onTap: () => _onItemTapped(index),
-      customBorder: const CircleBorder(),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Icon(
-          icon,
-          color: isSelected ? Colors.white : Colors.white.withOpacity(0.5),
-          size: 24,
-        ),
-      ),
+    return AnimatedBuilder(
+      animation: _animationController,
+      builder: (context, child) {
+        return GestureDetector(
+          onTap: () => _onItemTapped(index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? const Color(0xFF4CAF50).withOpacity(0.2)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? const Color(0xFF4CAF50)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: isSelected
+                        ? [
+                      BoxShadow(
+                        color: const Color(0xFF4CAF50).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                        : null,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isSelected
+                        ? Colors.white
+                        : const Color(0xFF6B7280),
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    color: isSelected
+                        ? const Color(0xFF4CAF50)
+                        : const Color(0xFF6B7280),
+                  ),
+                  child: Text(label),
+                ),
+                const SizedBox(height: 2),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 2,
+                  width: isSelected ? 20 : 0,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4CAF50),
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 16,
+      left: 5,
+      right: 5,
+      bottom: 5,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF5C8D69),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 10,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home),
-              _buildNavItem(1, Icons.eco),
-              _buildNavItem(2, Icons.explore),
-              _buildNavItem(3, Icons.person),
-            ],
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 6,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildNavItem(0, Icons.home_rounded, 'Home'),
+                _buildNavItem(1, Icons.agriculture_rounded, 'Farm'),
+                _buildNavItem(2, Icons.explore_rounded, 'Explore'),
+                _buildNavItem(3, Icons.person_rounded, 'Profile'),
+              ],
+            ),
           ),
         ),
       ),

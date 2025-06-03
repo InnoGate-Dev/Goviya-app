@@ -7,9 +7,7 @@ class UserGuideScreen extends StatefulWidget {
   State<UserGuideScreen> createState() => _UserGuideScreenState();
 }
 
-class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
+class _UserGuideScreenState extends State<UserGuideScreen> {
   final List<GuideSection> _guideSections = [
     GuideSection(
       title: 'Getting Started',
@@ -101,18 +99,6 @@ class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProv
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: _guideSections.length, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAF9),
@@ -121,77 +107,56 @@ class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProv
           'User Guide',
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: Colors.black,
           ),
         ),
-        backgroundColor: const Color(0xFF5C8D69),
+        backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withOpacity(0.7),
-          tabs: _guideSections.map((section) {
-            return Tab(
-              icon: Icon(section.icon, size: 20),
-              text: section.title,
-            );
-          }).toList(),
-        ),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
-      body: Column(
-        children: [
-          // Header Section
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF5C8D69), Color(0xFF4A7C59)],
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Header Section
+            Container(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Learn how to use the app',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Step-by-step guides to help you get the most out of our app',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Learn how to use the app',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Step-by-step guides to help you get the most out of our app',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white.withOpacity(0.9),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
-          // Content
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: _guideSections.map((section) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: _guideSections.map((section) {
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Section Header
                       Container(
+                        margin: const EdgeInsets.only(bottom: 16, top: 8),
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: section.color.withOpacity(0.1),
@@ -241,7 +206,6 @@ class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProv
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
 
                       // Steps
                       ...section.steps.asMap().entries.map((entry) {
@@ -250,12 +214,12 @@ class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProv
                         return _buildStepCard(step, index + 1, section.color);
                       }).toList(),
                     ],
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -359,7 +323,6 @@ class _UserGuideScreenState extends State<UserGuideScreen> with SingleTickerProv
       ),
     );
   }
-
 }
 
 class GuideSection {

@@ -1,19 +1,17 @@
-// lib/main.dart
-// ... existing imports
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:goviya_app/startup.dart';
 import 'package:goviya_app/util/NotificationProvider.dart';
-import 'package:provider/provider.dart'; // Add this import
+import 'package:provider/provider.dart';
+import 'auth_wrapper.dart';
 import 'firebase_options.dart';
 import 'home/notification.dart';
 import 'l10n/app_localizations.dart';
 import 'models/notification.dart';
-import 'notification_service.dart'; // Assuming this path
-
+import 'notification_service.dart';
 
 // Define a global key for the NavigatorState
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -64,9 +62,9 @@ class _GoviyaAppState extends State<GoviyaApp> {
         final appNotification = AppNotification.fromRemoteMessage(message);
         NotificationProvider().addNotification(appNotification);
         // Navigate if needed when app starts from terminated state by notification tap
-        if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-        }
+        // if (navigatorKey.currentState != null) {
+        //   navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
+        // }
       }
     });
 
@@ -86,9 +84,9 @@ class _GoviyaAppState extends State<GoviyaApp> {
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       final appNotification = AppNotification.fromRemoteMessage(message);
       NotificationProvider().addNotification(appNotification);
-      if (navigatorKey.currentState != null) {
-        navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => const NotificationScreen()));
-      }
+      // if (navigatorKey.currentState != null) {
+      //   navigatorKey.currentState!.push(MaterialPageRoute(builder: (context) => NotificationScreen()));
+      // }
     });
   }
 
@@ -124,7 +122,7 @@ class _GoviyaAppState extends State<GoviyaApp> {
           Locale('si', ''),
         ],
         locale: _locale,
-        home: const Startup(), // Startup and all its children will now have access
+        home: const AuthWrapper(), // Startup and all its children will now have access
       ),
     );
   }

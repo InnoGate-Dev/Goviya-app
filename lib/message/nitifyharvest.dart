@@ -223,7 +223,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
       }
     } else if (_addressController.text.trim().isNotEmpty) {
       if (_hasDefaultAddress && _addressController.text.trim() == _defaultAddress) {
-        return 'Using default address';
+        return 'Using default pickup address';
       } else {
         return 'Using custom address';
       }
@@ -865,7 +865,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 child: ElevatedButton(
                   onPressed: _submitForm,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF5C8D69),
+                    backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
