@@ -1,0 +1,292 @@
+name: iOS Test IPA Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-ios:
+    name: 🍎 Build iOS Test IPA
+    runs-on: macos-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          architecture: x64
+          
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '15.4'  # Updated to more recent stable version
+          
+      - name: Install dependencies
+        run: flutter pub get
+        
+      - name: Fix Firebase compatibility
+        run: |
+          # Update pubspec.yaml with compatible Firebase versions
+          if grep -q "firebase" pubspec.yaml; then
+            echo "Updating Firebase dependencies for compatibility..."
+            
+            # Create backup
+            cp pubspec.yaml pubspec.yaml.backup
+            
+            # Update to stable Firebase versions (more recent)
+            sed -i '' 's/firebase_core:.*/firebase_core: ^2.32.0/' pubspec.yaml
+            sed -i '' 's/firebase_auth:.*/firebase_auth: ^4.20.0/' pubspec.yaml
+            sed -i '' 's/cloud_firestore:.*/cloud_firestore: ^4.17.5/' pubspec.yaml
+            sed -i '' 's/firebase_storage:.*/firebase_storage: ^11.7.7/' pubspec.yaml
+            sed -i '' 's/firebase_messaging:.*/firebase_messaging: ^14.9.4/' pubspec.yaml
+            sed -i '' 's/firebase_analytics:.*/firebase_analytics: ^10.10.7/' pubspec.yaml
+            
+            echo "Updated pubspec.yaml with compatible Firebase versions"
+            flutter pub get
+          fi
+          
+      - name: Configure iOS settings
+        run: |
+          # Update iOS deployment target to 13.0
+          if [ -f ios/Podfile ]; then
+            # Fix platform line properly
+            sed -i '' "s/^# platform :ios.*/platform :ios, '13.0'/" ios/Podfile
+            sed -i '' "s/^platform :ios, '[0-9]*\.[0-9]*'/platform :ios, '13.0'/" ios/Podfile
+            
+            # Ensure platform line exists if not found
+            if ! grep -q "platform :ios" ios/Podfile; then
+              sed -i '' '1i\
+platform :ios, '\''13.0'\''
+' ios/Podfile
+            fi
+            
+            # Add post_install hook for Firebase compatibility
+            if ! grep -q "post_install do" ios/Podfile; then
+              cat >> ios/Podfile << 'EOF'
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+      config.build_settings['SWIFT_VERSION'] = '5.0'
+      
+      # Fix Firebase Swift concurrency warnings
+      if target.name.include?('Firebase')
+        config.build_settings['OTHER_SWIFT_FLAGS'] = '$(inherited) -Xfrontend -disable-availability-checking'
+      end
+      
+      # Fix architecture issues
+      config.build_settings.delete 'ARCHS'
+      config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
+      config.build_settings['VALID_ARCHS'] = 'arm64'
+    end
+  end
+end
+EOF
+            fi
+          fi
+          
+          # Update Xcode project settings
+          if [ -f ios/Runner.xcodeproj/project.pbxproj ]; then
+            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9]*\.[0-9]*/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
+            sed -i '' 's/SWIFT_VERSION = [0-9]*\.[0-9]*/SWIFT_VERSION = 5.0/g' ios/Runner.xcodeproj/project.pbxproj
+          fi
+          
+      - name: Fix AppDelegate deprecation
+        run: |
+          if [ -f ios/Runner/AppDelegate.swift ]; then
+            # Replace @UIApplicationMain with @main for newer Swift (only if not already done)
+            if grep -q "@UIApplicationMain" ios/Runner/AppDelegate.swift; then
+              sed -i '' 's/@UIApplicationMain/@main/' ios/Runner/AppDelegate.swift
+              echo "Fixed AppDelegate.swift deprecation warning"
+            fi
+          fi
+          
+      - name: Clean and prepare
+        run: |
+          flutter clean
+          flutter pub get
+          cd ios
+          rm -rf Pods/ Podfile.lock .symlinks/
+          rm -rf ~/Library/Developer/Xcode/DerivedData/* || true
+          
+      - name: Update CocoaPods and install
+        working-directory: ios
+        run: |
+          # Update CocoaPods
+          sudo gem install cocoapods
+          pod repo update
+          
+          # Install with compatibility flags
+          pod install --verbose --repo-update
+          
+      - name: Build iOS Release
+        run: |
+          # Set build environment
+          export DEVELOPER_DIR="/Applications/Xcode_15.4.app/Contents/Developer"
+          
+          # Verify Flutter doctor
+          flutter doctor -v
+          
+          # Build iOS with compatibility flags
+          flutter build ios \
+            --release \
+            --no-codesign \
+            --verbose \
+            --target-platform ios-arm64
+            
+      - name: Create Test IPA
+        run: |
+          cd build/ios/iphoneos
+          
+          # Verify build success
+          if [ ! -d "Runner.app" ]; then
+            echo "❌ Build failed - Runner.app not found!"
+            echo "Available files:"
+            ls -la
+            exit 1
+          fi
+          
+          echo "✅ Build successful - Creating IPA..."
+          
+          # Create IPA structure
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          
+          # Create the IPA file
+          zip -r "Goviya-Test.ipa" Payload
+          
+          # Verify IPA creation
+          if [ -f "Goviya-Test.ipa" ]; then
+            echo "✅ IPA created successfully!"
+            ls -lh Goviya-Test.ipa
+            file Goviya-Test.ipa
+          else
+            echo "❌ Failed to create IPA"
+            exit 1
+          fi
+          
+          # Create detailed info file
+          FLUTTER_VERSION=$(flutter --version | head -n 1)
+          BUILD_DATE=$(date)
+          FILE_SIZE=$(ls -lh Goviya-Test.ipa | awk '{print $5}')
+          
+          cat > test-info.txt << EOF
+📱 Goviya App - Test IPA Information
+=====================================
+
+🔧 Build Details:
+- App Name: Goviya App
+- Build Date: ${BUILD_DATE}
+- Build Type: Unsigned Test IPA
+- Flutter Version: ${FLUTTER_VERSION}
+- Xcode Version: 15.4
+- iOS Target: 13.0+
+- Git Commit: ${{ github.sha }}
+
+⚠️ Important Notes:
+- This is an UNSIGNED IPA file
+- FOR TESTING PURPOSES ONLY
+- Cannot be installed on physical devices
+- Works with iOS Simulator only
+
+🧪 Testing Options:
+1. iOS Simulator (Xcode required)
+2. Third-party testing services (Diawi, etc.)
+3. Development/testing environments
+
+📋 Technical Info:
+- Architecture: arm64
+- Bundle ID: com.example.goviyaApp
+- Min iOS Version: 13.0
+- File Size: ${FILE_SIZE}
+
+🚀 Next Steps for Real Device Installation:
+- Apple Developer Account (\$99/year)
+- Code signing certificates
+- Provisioning profiles
+- Device UDID registration
+
+EOF
+          
+      - name: Upload Test IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: goviya-test-ipa
+          path: |
+            build/ios/iphoneos/Goviya-Test.ipa
+            build/ios/iphoneos/test-info.txt
+          retention-days: 30
+          
+      - name: Create Test Release
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: "test-v${{ github.run_number }}"
+          name: "Goviya App Test Build v${{ github.run_number }}"
+          body: |
+            ## 🧪 Goviya App - Test IPA Build
+            
+            ### 📱 Test Build Ready!
+            
+            **File:** `Goviya-Test.ipa` (Unsigned)
+            **Purpose:** Testing and development only
+            **Built:** ${{ env.BUILD_DATE }}
+            
+            ### ⚠️ Testing Information:
+            
+            This IPA file is **unsigned** and created for testing purposes:
+            
+            ✅ **What works:**
+            - iOS Simulator testing
+            - Code analysis and review
+            - Development environment testing
+            
+            ❌ **What doesn't work:**
+            - Installation on physical iPhones/iPads
+            - Distribution through App Store
+            - Real device testing
+            
+            ### 🧪 How to Test:
+            
+            1. **iOS Simulator:**
+               - Open Xcode
+               - Launch iOS Simulator
+               - Drag and drop the IPA file
+            
+            2. **Third-party Services:**
+               - Upload to Diawi, InstallOnAir, etc.
+               - May work for some testing scenarios
+            
+            3. **Development Review:**
+               - Extract and analyze app structure
+               - Code review and validation
+            
+            ### 📋 Build Information:
+            - **Commit:** ${{ github.sha }}
+            - **Flutter:** Stable channel
+            - **iOS Target:** 13.0+
+            - **Architecture:** ARM64
+            
+            ### 🚀 For Production Release:
+            To create a real installable app, you'll need:
+            - Apple Developer Account ($99/year)
+            - Code signing setup
+            - App Store Connect access
+            
+            ---
+            
+            **Note:** This is a test build for development purposes only.
+          files: |
+            build/ios/iphoneos/Goviya-Test.ipa
+            build/ios/iphoneos/test-info.txt
+          draft: false
+          prerelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
