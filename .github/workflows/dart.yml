@@ -1,4 +1,4 @@
-name: iOS Test IPA Build
+name: iOS IPA Build
 
 on:
   workflow_dispatch:
