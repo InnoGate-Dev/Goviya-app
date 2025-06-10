@@ -1,0 +1,140 @@
+name: Android-APK-build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    name: 🤖 Android Build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          architecture: x64
+          
+      - name: Flutter version
+        run: flutter --version
+        
+      - name: Cache Flutter dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-cache-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-cache-
+            
+      - name: Install dependencies
+        run: flutter pub get
+        
+      - name: Run tests (optional)
+        run: flutter test
+        continue-on-error: true
+        
+      - name: Build APK (Debug)
+        run: flutter build apk --debug
+        
+      - name: Build APK (Release)
+        run: flutter build apk --release
+        
+      - name: Build App Bundle (Release)
+        run: flutter build appbundle --release
+        
+      - name: Rename APK files
+        run: |
+          # Create output directory
+          mkdir -p output
+          
+          # Copy and rename files with meaningful names
+          cp build/app/outputs/flutter-apk/app-debug.apk output/GoviyaApp-debug.apk
+          cp build/app/outputs/flutter-apk/app-release.apk output/GoviyaApp-release.apk
+          cp build/app/outputs/bundle/release/app-release.aab output/GoviyaApp-release.aab
+          
+          # Display file information
+          echo "📱 Built APK files:"
+          ls -la output/
+          
+          echo "📊 File sizes:"
+          du -h output/*
+          
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: output/GoviyaApp-debug.apk
+          retention-days: 30
+          
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk
+          path: output/GoviyaApp-release.apk
+          retention-days: 30
+          
+      - name: Upload App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-app-bundle
+          path: output/GoviyaApp-release.aab
+          retention-days: 30
+          
+      - name: Create Release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: "android-v${{ github.run_number }}"
+          name: "Android Build v${{ github.run_number }}"
+          body: |
+            🤖 **Android APK Build**
+            
+            **📱 Files included:**
+            - `GoviyaApp-debug.apk` - Debug version for testing
+            - `GoviyaApp-release.apk` - Release version for distribution
+            - `GoviyaApp-release.aab` - App Bundle for Google Play Store
+            
+            **Built from:** ${{ github.sha }}
+            **Build number:** ${{ github.run_number }}
+            **Build date:** ${{ github.event.head_commit.timestamp }}
+            
+            ### 📥 Installation:
+            1. Download the APK file to your Android device
+            2. Enable "Install from Unknown Sources" in your device settings
+            3. Tap the APK file to install
+            
+            ### 🔒 Security Note:
+            These APKs are unsigned/debug signed. For production use, consider proper signing with your own keystore.
+            
+          files: |
+            output/GoviyaApp-debug.apk
+            output/GoviyaApp-release.apk
+            output/GoviyaApp-release.aab
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '🤖 **Android APK built successfully!**\n\n📱 You can download the APK files from the [Artifacts section](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) of this workflow run.'
+            });
