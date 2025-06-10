@@ -1,14 +1,16 @@
-name: iOS-ipa-build
+name: iOS Release Build
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
+    tags:
+      - 'v*'
+  release:
+    types: [created]
 
 jobs:
   build-ios:
-    name: 🎉 iOS Build
+    name: 🍎 Build iOS Release
     runs-on: macos-latest
     
     steps:
@@ -21,94 +23,99 @@ jobs:
           channel: 'stable'
           architecture: x64
           
-      - name: Flutter version
-        run: flutter --version
-        
       - name: Install dependencies
         run: flutter pub get
         
-      - name: Fix iOS deployment target
+      - name: Configure iOS settings
         run: |
-          # Update Podfile to use iOS 13.0+
+          # Update iOS deployment target
           if [ -f ios/Podfile ]; then
             sed -i '' "s/# platform :ios.*/platform :ios, '13.0'/" ios/Podfile
-            sed -i '' "s/platform :ios, '9.0'/platform :ios, '13.0'/" ios/Podfile
-            sed -i '' "s/platform :ios, '11.0'/platform :ios, '13.0'/" ios/Podfile
-            sed -i '' "s/platform :ios, '12.0'/platform :ios, '13.0'/" ios/Podfile
+            sed -i '' "s/platform :ios, '[0-9]*\.[0-9]*'/platform :ios, '13.0'/" ios/Podfile
           fi
           
-          # Update Runner.xcodeproj deployment target
+          # Update Xcode project settings
           if [ -f ios/Runner.xcodeproj/project.pbxproj ]; then
-            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 9.0/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
-            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 11.0/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
-            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
+            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9]*\.[0-9]*/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
           fi
           
-      - name: Clean iOS build
+      - name: Clean and prepare
         run: |
           flutter clean
+          flutter pub get
           cd ios
-          rm -rf Pods/
-          rm -f Podfile.lock
-          rm -rf .symlinks/
-          cd ..
+          rm -rf Pods/ Podfile.lock .symlinks/
+          pod repo update
+          pod install --verbose
           
-      - name: Update CocoaPods repo
-        run: pod repo update
-        working-directory: ios
-        
-      - name: Install CocoaPods dependencies
-        run: pod install --verbose
-        working-directory: ios
-        
-      - name: Build iOS app
+      - name: Build iOS Release
         run: |
-          flutter build ios --release --no-codesign --verbose
+          flutter build ios --release --no-codesign
           
-      - name: Create IPA
+      - name: Create unsigned IPA
         run: |
           cd build/ios/iphoneos
-          
-          # Create Payload directory
           mkdir -p Payload
-          
-          # Copy app to Payload
           cp -r Runner.app Payload/
+          zip -r "YourApp-unsigned.ipa" Payload
           
-          # Create IPA
-          zip -r FlutterApp.ipa Payload
+          # Create info file
+          echo "📱 iOS Release Build Information" > build-info.txt
+          echo "=================================" >> build-info.txt
+          echo "Build Date: $(date)" >> build-info.txt
+          echo "Flutter Version: $(flutter --version | head -n 1)" >> build-info.txt
+          echo "Commit: ${{ github.sha }}" >> build-info.txt
+          echo "" >> build-info.txt
+          echo "⚠️  IMPORTANT NOTES:" >> build-info.txt
+          echo "- This is an UNSIGNED IPA file" >> build-info.txt
+          echo "- Cannot be installed on physical devices without signing" >> build-info.txt
+          echo "- Use for iOS Simulator testing only" >> build-info.txt
+          echo "- For App Store release, you need Apple Developer Account" >> build-info.txt
           
-          # Display file info
-          ls -la FlutterApp.ipa
-          file FlutterApp.ipa
-          
-      - name: Upload IPA artifact
+      - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ipa
-          path: build/ios/iphoneos/FlutterApp.ipa
-          retention-days: 30
+          name: ios-unsigned-release
+          path: |
+            build/ios/iphoneos/YourApp-unsigned.ipa
+            build/ios/iphoneos/build-info.txt
+          retention-days: 90
           
-      - name: Create Release (Optional)
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: "v${{ github.run_number }}"
-          name: "iOS Build v${{ github.run_number }}"
+          name: "iOS Release ${{ github.ref_name }}"
           body: |
-            🚀 **Automated iOS Build**
+            ## 🍎 iOS Release Build
             
-            **⚠️ Note:** This is an unsigned IPA file. It cannot be installed directly on physical devices without proper code signing.
+            ### 📦 What's Included:
+            - **YourApp-unsigned.ipa** - Unsigned iOS application
+            - **build-info.txt** - Build details and instructions
             
-            **Built from:** ${{ github.sha }}
-            **Build number:** ${{ github.run_number }}
+            ### ⚠️ Important Information:
             
-            ### Usage:
-            - For iOS Simulator testing
-            - For development purposes
-            - Requires proper signing for device installation
+            **This is an UNSIGNED IPA file:**
+            - ✅ Works with iOS Simulator
+            - ✅ Can be used for internal testing
+            - ❌ Cannot be installed on physical devices without code signing
+            - ❌ Cannot be distributed via App Store without Apple Developer Account
             
-          files: build/ios/iphoneos/FlutterApp.ipa
+            ### 🔧 For Device Installation:
+            To install on physical devices, you need:
+            1. Apple Developer Account ($99/year)
+            2. Code signing certificates
+            3. Provisioning profiles
+            
+            ### 🚀 Alternative Distribution Options:
+            - Use services like Diawi, InstallOnAir, or similar for testing
+            - Consider web-based PWA version for broader compatibility
+            - Build Android APK for wider device support
+            
+            **Built from commit:** `${{ github.sha }}`
+          files: |
+            build/ios/iphoneos/YourApp-unsigned.ipa
+            build/ios/iphoneos/build-info.txt
           draft: false
           prerelease: true
         env:
