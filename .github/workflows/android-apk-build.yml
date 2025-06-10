@@ -6,10 +6,25 @@ on:
   pull_request:
     branches: [ main, master ]
 
+# Add permissions at the workflow level
+permissions:
+  contents: write
+  actions: read
+  checks: write
+  pull-requests: write
+  issues: write
+
 jobs:
   build-android:
     name: 🤖 Android Build
     runs-on: ubuntu-latest
+    
+    # Add permissions at the job level too
+    permissions:
+      contents: write
+      actions: read
+      checks: write
+      pull-requests: write
     
     steps:
       - name: Checkout repository
