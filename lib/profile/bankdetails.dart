@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/bankdataModel.dart';
 import '../notification_service.dart';
 import '../util/bankdetail.dart';
+import '../util/util.dart';
 
 class BankDataScreen extends StatefulWidget {
   final String uid;
@@ -20,7 +21,6 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
   late TextEditingController _accountHolderNameController;
   late TextEditingController _branchController;
   String? _farmerId;
-
   bool isLoading = true;
   bool _isSaving = false;
   bool _displayMissingDetailsPrompt = false;
@@ -160,6 +160,10 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
   }
 
   Future<void> _submitForm() async {
+    String? uid = await getUserId();
+    if (uid == null || uid.isEmpty) {
+      throw Exception('User ID not found. Please log in again.');
+    }
     if (_formKey.currentState!.validate()) {
       bool? confirm = await _showConfirmDialog();
       if (confirm != true) return;
@@ -173,11 +177,11 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
           bankAccountNumber: _accountNumberController.text.trim(),
           accountHolder: _accountHolderNameController.text.trim(),
           bankBranch: _branchController.text.trim(),
-          farmerId: _farmerId ?? widget.uid,
+          farmerId: _farmerId ?? uid,
         );
 
         await _bankDetailService.updateUserBankDetails(
-            widget.uid,
+            uid,
             bankDataToSave.toMap(),
             context
         );
