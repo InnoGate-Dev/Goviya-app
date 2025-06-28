@@ -127,10 +127,17 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
+          mainAxisSize: MainAxisSize.min, // KEY FIX: Prevent overflow
           children: [
             const Icon(Icons.error_outline, color: Colors.white, size: 20),
             const SizedBox(width: 8),
-            Expanded(child: Text(message)),
+            Expanded( // Ensure text wraps properly
+              child: Text(
+                message,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+              ),
+            ),
           ],
         ),
         backgroundColor: Colors.red.shade600,
@@ -145,10 +152,17 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
+          mainAxisSize: MainAxisSize.min, // KEY FIX: Prevent overflow
           children: [
             const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
             const SizedBox(width: 8),
-            Expanded(child: Text(message)),
+            Expanded( // Ensure text wraps properly
+              child: Text(
+                message,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+              ),
+            ),
           ],
         ),
         backgroundColor: const Color(0xFF4CAF50),
@@ -214,6 +228,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
+            mainAxisSize: MainAxisSize.min, // KEY FIX: Prevent overflow
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
@@ -224,11 +239,17 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
                 child: const Icon(
                   Icons.security,
                   color: Color(0xFF4CAF50),
-                  size: 24,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Text('Confirm Bank Details'),
+              const SizedBox(width: 12), // Reduced spacing
+              const Expanded( // Allow text to wrap
+                child: Text(
+                  'Confirm Bank Details',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
+              ),
             ],
           ),
           content: const Text(
@@ -326,7 +347,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
             ),
           ),
           const SizedBox(width: 16),
-          Expanded(
+          Expanded( // KEY FIX: Allow text to take available space
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -337,6 +358,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF111827),
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   'Secure your payment information',
@@ -344,10 +366,12 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
                     fontSize: 14,
                     color: Colors.grey.shade600,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8), // Reduced spacing
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -473,6 +497,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
         border: Border.all(color: color.shade200),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start, // KEY FIX: Align to start
         children: [
           Container(
             padding: const EdgeInsets.all(8),
@@ -483,7 +508,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
             child: Icon(icon, color: color.shade700, size: 20),
           ),
           const SizedBox(width: 12),
-          Expanded(
+          Expanded( // KEY FIX: Allow text to wrap
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -616,6 +641,7 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
         child: _isSaving
             ? Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min, // KEY FIX: Prevent overflow
           children: [
             const SizedBox(
               width: 20,
@@ -626,26 +652,33 @@ class _BankDataScreenState extends State<BankDataScreen> with TickerProviderStat
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              'Saving Details...',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withOpacity(0.8),
+            Flexible( // KEY FIX: Allow text to wrap
+              child: Text(
+                'Saving Details...',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withOpacity(0.8),
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         )
             : const Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min, // KEY FIX: Prevent overflow
           children: [
             Icon(Icons.save_rounded, size: 20),
             SizedBox(width: 8),
-            Text(
-              'Save Details',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+            Flexible( // KEY FIX: Allow text to wrap
+              child: Text(
+                'Save Details',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
