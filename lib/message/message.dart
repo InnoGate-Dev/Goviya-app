@@ -66,6 +66,7 @@ class _InformPageState extends State<InformPage> {
             padding: EdgeInsets.all(20),
             child: Material(
               borderRadius: BorderRadius.circular(16),
+
               child: HarvestNotifyPopUp(notification: notificationMsg),
             ),
           ),

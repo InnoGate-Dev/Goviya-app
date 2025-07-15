@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/harvestNotification.dart';
-import 'HarvestNotifiPopup.dart';
+import 'harvest_notify_popup.dart';
 
 class HarvestNotificationCard extends StatefulWidget {
   final HarvestNotificationModel notification;
@@ -433,7 +433,7 @@ class _HarvestNotificationCardState extends State<HarvestNotificationCard>
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          child: NotificationDetailsPopup(
+          child: HarvestNotifyPopUp(
             notification: widget.notification,
           ),
         );
