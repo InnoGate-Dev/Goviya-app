@@ -8,10 +8,13 @@ class HarvestNotificationModel {
   final String? notes;
   final String farmerId;
   final DateTime? createdAt;
+  final DateTime? approvedAt;
+  final DateTime? updatedAt;
   final String status;
   final bool isComplete;
   final bool isActive;
   final double price; // Price is a top-level field for the notification
+  final double? totalPrice; // Total price from Firebase
 
   HarvestNotificationModel({
     required this.id,
@@ -22,9 +25,12 @@ class HarvestNotificationModel {
     this.notes,
     required this.farmerId,
     this.createdAt,
+    this.approvedAt,
+    this.updatedAt,
     required this.status,
     required this.isComplete,
     required this.isActive,
+    this.totalPrice,
   });
 
   factory HarvestNotificationModel.fromMap(
@@ -41,20 +47,34 @@ class HarvestNotificationModel {
       return 0.0;
     }
 
+    // Helper to safely parse optional price
+    double? _parseOptionalPrice(dynamic value) {
+      if (value == null) return null;
+      if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        return double.tryParse(value);
+      }
+      return null;
+    }
+
     return HarvestNotificationModel(
       id: documentId,
-      pickupLocation: PickupLocation.fromMap(data['pickup_location']),
+      pickupLocation: PickupLocation.fromMap(data['pickup_location'] ?? {}),
       products: (data['products'] as List<dynamic>?)
           ?.map((product) => Product.fromMap(product as Map<String, dynamic>))
           .toList() ?? [], // Handle potential null 'products' or empty list
       notes: data['notes'] as String?, // Cast to String?
-      farmerId: data['farmer_id'] as String, // Assume farmer_id is always present
+      farmerId: data['farmer_id'] as String? ?? '', // Handle potential null farmer_id
       referenceNumber: data['referenceNumber'] as String? ?? '', // Use 'referenceNumber' from data, default to empty string
       createdAt: (data['created_at'] as Timestamp?)?.toDate(), // Safely convert Timestamp to DateTime
+      approvedAt: (data['approvedAt'] as Timestamp?)?.toDate(), // Handle approvedAt timestamp
+      updatedAt: (data['updated_at'] as Timestamp?)?.toDate(), // Handle updated_at timestamp
       status: data['status'] as String? ?? 'Pending', // Default to 'Pending'
       isComplete: data['isComplete'] as bool? ?? false, // Default to false
       isActive: data['isActive'] as bool? ?? false, // Default to false
       price: _parsePrice(data['price']), // Use the helper function here
+      totalPrice: _parseOptionalPrice(data['totalPrice']), // Handle totalPrice
     );
   }
 
@@ -65,11 +85,14 @@ class HarvestNotificationModel {
       'notes': notes,
       'farmer_id': farmerId,
       'created_at': createdAt != null ? Timestamp.fromDate(createdAt!) : null, // Convert DateTime to Timestamp
+      'approvedAt': approvedAt != null ? Timestamp.fromDate(approvedAt!) : null, // Convert DateTime to Timestamp
+      'updated_at': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null, // Convert DateTime to Timestamp
       'status': status,
       'isComplete': isComplete,
       'isActive': isActive,
       'referenceNumber': referenceNumber, // Ensure this matches the field name in Firestore
       'price': price,
+      'totalPrice': totalPrice,
     };
   }
 
@@ -88,11 +111,14 @@ class HarvestNotificationModel {
     String? notes,
     String? farmerId,
     DateTime? createdAt,
+    DateTime? approvedAt,
+    DateTime? updatedAt,
     String? status,
     bool? isComplete,
     bool? isActive,
     String? referenceNumber,
     double? price,
+    double? totalPrice,
   }) {
     return HarvestNotificationModel(
       id: id ?? this.id,
@@ -102,10 +128,13 @@ class HarvestNotificationModel {
       notes: notes ?? this.notes,
       farmerId: farmerId ?? this.farmerId,
       createdAt: createdAt ?? this.createdAt,
+      approvedAt: approvedAt ?? this.approvedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
       status: status ?? this.status,
       isComplete: isComplete ?? this.isComplete,
       isActive: isActive ?? this.isActive,
       referenceNumber: referenceNumber ?? this.referenceNumber,
+      totalPrice: totalPrice ?? this.totalPrice,
     );
   }
 }
@@ -132,10 +161,11 @@ class PickupLocation {
   factory PickupLocation.fromMap(Map<String, dynamic> data) {
     // Helper to safely parse price, handling both num and String within PickupLocation
     double? _parsePrice(dynamic value) {
+      if (value == null) return null;
       if (value is num) {
         return value.toDouble();
       } else if (value is String) {
-        return double.tryParse(value) ?? 0.0;
+        return double.tryParse(value);
       }
       return null; // Return null if not a valid number or string
     }
@@ -190,8 +220,15 @@ class PickupLocation {
 class Product {
   final double amount;
   final String productName;
+  final double? price; // Individual product price
+  final double? productTotal; // Total price for this product
 
-  Product({required this.amount, required this.productName});
+  Product({
+    required this.amount,
+    required this.productName,
+    this.price,
+    this.productTotal,
+  });
 
   factory Product.fromMap(Map<String, dynamic> data) {
     // Safely parse amount, handling both num and String
@@ -204,14 +241,35 @@ class Product {
       return 0.0;
     }
 
+    // Safely parse optional price
+    double? _parseOptionalPrice(dynamic value) {
+      if (value == null) return null;
+      if (value is num) {
+        return value.toDouble();
+      } else if (value is String) {
+        return double.tryParse(value);
+      }
+      return null;
+    }
+
     return Product(
       amount: _parseAmount(data['amount']),
       productName: data['productName'] as String? ?? '', // Default to empty string
+      price: _parseOptionalPrice(data['price']),
+      productTotal: _parseOptionalPrice(data['productTotal']),
     );
   }
 
   Map<String, dynamic> toMap() {
-    return {'amount': amount, 'productName': productName};
+    final Map<String, dynamic> data = {
+      'amount': amount,
+      'productName': productName,
+    };
+
+    if (price != null) data['price'] = price;
+    if (productTotal != null) data['productTotal'] = productTotal;
+
+    return data;
   }
 
   double get numericAmount {
@@ -219,8 +277,7 @@ class Product {
   }
 
   bool get isValid {
-    return productName.isNotEmpty &&
-        amount > 0;
+    return productName.isNotEmpty && amount > 0;
   }
 
   @override
@@ -229,13 +286,14 @@ class Product {
   }
 }
 
-// Enum for harvest notification status
+// Enum for harvest notification status - Updated with all possible statuses
 enum HarvestStatus {
   pending('Pending'),
-  accepted('Accepted'),
-  inProgress('In Progress'),
-  completed('Completed'),
-  cancelled('Cancelled');
+  approved('Approved'),
+  onTheWay('On the Way'),
+  driverAllocated('Driver Allocated'),
+  paid('paid'),
+  picked('picked');
 
   const HarvestStatus(this.value);
   final String value;
@@ -253,17 +311,37 @@ extension HarvestNotificationModelExtension on HarvestNotificationModel {
   HarvestStatus get harvestStatus => HarvestStatus.fromString(status);
 
   bool get isPending => status == 'Pending';
+  bool get isApproved => status == 'Approved';
+  bool get isOnTheWay => status == 'On the Way';
+  bool get isDriverAllocated => status == 'Driver Allocated';
+  bool get isPaid => status == 'paid';
+  bool get isPicked => status == 'picked';
   bool get isCompleted => isComplete;
-  bool get isCancelled => status == 'Cancelled';
 
   String get formattedCreatedAt {
     if (createdAt == null) return 'Unknown';
     return '${createdAt!.day}/${createdAt!.month}/${createdAt!.year}';
   }
 
+  String get formattedApprovedAt {
+    if (approvedAt == null) return 'Not approved yet';
+    return '${approvedAt!.day}/${approvedAt!.month}/${approvedAt!.year}';
+  }
+
+  String get formattedUpdatedAt {
+    if (updatedAt == null) return 'Never updated';
+    return '${updatedAt!.day}/${updatedAt!.month}/${updatedAt!.year}';
+  }
+
   double get totalAmount {
     return products.fold(0.0, (sum, product) {
       return sum + product.numericAmount;
+    });
+  }
+
+  double get calculatedTotalPrice {
+    return products.fold(0.0, (sum, product) {
+      return sum + (product.productTotal ?? 0.0);
     });
   }
 

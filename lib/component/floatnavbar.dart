@@ -102,13 +102,13 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? const Color(0xFF4CAF50).withOpacity(0.2)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+            // decoration: BoxDecoration(
+            //   color: isSelected
+            //       ? const Color(0xFF4CAF50).withOpacity(0.2)
+            //       : Colors.transparent,
+            //   borderRadius: BorderRadius.circular(20),
+            // ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
