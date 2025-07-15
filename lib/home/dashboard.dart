@@ -620,7 +620,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   'Total Earnings',
                   displayValue, // Use the safe display value
                   Colors.green,
-                  Icons.attach_money,
+                  Icons.money,
                   true,
                   screenWidth,
                   screenHeight,
@@ -672,7 +672,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
           ),
           SizedBox(height: screenHeight * 0.01),
           Text(
-            amount == 0.0 ? 'Not available' : 'LKR ${_formatCurrency(amount)}',
+            amount == 0.00 ? 'Not available' : 'LKR ${amount}',
             style: TextStyle(
               fontSize: screenWidth * 0.04,
               fontWeight: FontWeight.bold,

@@ -23,8 +23,8 @@ class FirestoreDashService {
       final querySnapshot = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('status', isEqualTo: 'completed')
-          .where('isActive', isEqualTo: true)
+          .where('status', isEqualTo: 'paid')
+          .where('isComplete', isEqualTo: true)
           .get();
 
       double totalEarning = 0.0;
@@ -63,14 +63,14 @@ class FirestoreDashService {
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
           .where('status', isEqualTo: 'Pending')
-          .where('isActive', isEqualTo: true) // Assuming 'isActive' is boolean now based on other code
+          .where('isActive', isEqualTo: true)
           .count()
           .get();
 
       final reviewedCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('status', isEqualTo: 'reviewed')
+          .where('status', isEqualTo: 'Approved')
           .where('isActive', isEqualTo: true)
           .count()
           .get();
@@ -78,7 +78,7 @@ class FirestoreDashService {
       final pendingPickupCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('status', isEqualTo: 'pending_pickup')
+          .where('status', isEqualTo: 'On the Way')
           .where('isActive', isEqualTo: true)
           .count()
           .get();
@@ -86,7 +86,8 @@ class FirestoreDashService {
       final completedCount = await _db
           .collection('harvest_notification')
           .where('farmer_id', isEqualTo: farmerId)
-          .where('status', isEqualTo: 'completed')
+          .where('status', isEqualTo: 'paid')
+          .where('isComplete', isEqualTo: true)
           .where('isActive', isEqualTo: true)
           .count()
           .get();
