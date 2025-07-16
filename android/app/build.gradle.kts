@@ -10,6 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.goviya_app"
+   // namespace = "com.mj.flutter_keyboard_visibility"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
