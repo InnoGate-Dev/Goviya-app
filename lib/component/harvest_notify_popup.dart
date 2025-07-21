@@ -897,29 +897,33 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
       ),
       child: Row(
         children: [
-          // Remove Button - Show when onRemove is not null
-          Expanded(
-            child: TextButton(
-              onPressed: _showRemoveWarning,
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.red[50], // Light red background
-                padding: const EdgeInsets.symmetric(vertical: 12), // Vertical padding
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10), // Rounded corners
+          // Remove Button - Shown only if status is not "paid", "on the way", or "completed"
+          if (widget.notification.status != 'paid' &&
+              widget.notification.status != 'On the Way' &&
+              widget.notification.status != 'completed') ...[
+            Expanded(
+              child: TextButton(
+                onPressed: _showRemoveWarning,
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.red[50],
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-              child: Text(
-                'Remove',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.red[700], // Darker red text color
+                child: Text(
+                  'Remove',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.red[700],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          // Close Button - Always show
+            const SizedBox(width: 12),
+          ],
+          // Close Button - Always shown
           Expanded(
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -940,8 +944,7 @@ class _HarvestNotifyPopUpState extends State<HarvestNotifyPopUp> with SingleTick
               ),
             ),
           ),
-
-          // Action Button - Show when onActionTap is not null
+          // Action Button - Shown when onActionTap is not null
           if (widget.onActionTap != null) ...[
             const SizedBox(width: 12),
             Expanded(
