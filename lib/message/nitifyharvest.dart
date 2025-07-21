@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:goviya_app/message/message.dart';
 import 'package:geolocator/geolocator.dart';
 import '../component/getlocation.dart';
@@ -502,24 +503,44 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        TextFormField(
-                          controller: _products[index].nameController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter product name',
-                            hintStyle: const TextStyle(color: Colors.grey),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: Colors.grey),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(color: Colors.green),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                        TypeAheadFormField(
+                          textFieldConfiguration: TextFieldConfiguration(
+                            controller: _products[index].nameController,
+                            decoration: InputDecoration(
+                              hintText: 'Enter product name',
+                              hintStyle: const TextStyle(color: Colors.grey),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Colors.grey),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(color: Colors.green),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
                           ),
+                          suggestionsCallback: (pattern) async {
+                            final input = pattern.trim().toLowerCase();
+                            if (input.isEmpty) return [];
+
+                            final snapshot = await FirebaseFirestore.instance
+                                .collection('product_data')
+                                .where('name', isGreaterThanOrEqualTo: input)
+                                .where('name', isLessThan: input + 'z')
+                                .limit(5)
+                                .get();
+
+                            return snapshot.docs.map((doc) => doc['name'].toString()).toList();
+                          },
+                          itemBuilder: (context, suggestion) {
+                            return ListTile(
+                              title: Text(suggestion),
+                            );
+                          },
+                          onSuggestionSelected: (suggestion) {
+                            _products[index].nameController.text = suggestion;
+                          },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter product name';
@@ -530,6 +551,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             return null;
                           },
                         ),
+
                         const SizedBox(height: 16),
 
                         // Amount in Kilograms

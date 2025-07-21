@@ -64,4 +64,5 @@ class DashboardData {
       'price': price,
     };
   }
+
 }

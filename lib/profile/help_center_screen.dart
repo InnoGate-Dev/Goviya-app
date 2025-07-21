@@ -63,30 +63,30 @@ class HelpCenterScreen extends StatelessWidget {
               child: Column(
                 children: [
                   // Quick Actions
-                  _buildQuickActionCard(
-                    context,
-                    'Frequently Asked Questions',
-                    'Get instant answers to common questions',
-                    Icons.quiz_outlined,
-                    const Color(0xFF4CAF50),
-                        () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const FAQScreen()),
-                    ),
-                  ),
+                  // _buildQuickActionCard(
+                  //   context,
+                  //   'Frequently Asked Questions',
+                  //   'Get instant answers to common questions',
+                  //   Icons.quiz_outlined,
+                  //   const Color(0xFF4CAF50),
+                  //       () => Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(builder: (context) => const FAQScreen()),
+                  //   ),
+                  // ),
                   const SizedBox(height: 16),
 
-                  _buildQuickActionCard(
-                    context,
-                    'User Guide',
-                    'Learn how to make the most of our app',
-                    Icons.menu_book_outlined,
-                    const Color(0xFF2196F3),
-                        () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const UserGuideScreen()),
-                    ),
-                  ),
+                  // _buildQuickActionCard(
+                  //   context,
+                  //   'User Guide',
+                  //   'Learn how to make the most of our app',
+                  //   Icons.menu_book_outlined,
+                  //   const Color(0xFF2196F3),
+                  //       () => Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(builder: (context) => const UserGuideScreen()),
+                  //   ),
+                  // ),
                   const SizedBox(height: 32),
 
                   // Contact Section
