@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:goviya_app/explore/explore.dart';
 import '../home/home.dart';
 import '../message/message.dart';
+import '../priceList/listView.dart';
 import '../profile/profile.dart';
 import '../util/util.dart';
 
@@ -81,6 +82,9 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
         break;
       case 3:
         destination = const ProfilePage();
+        break;
+      case 4:
+        destination = const VegetableListPage();
         break;
       default:
         destination = const HomePage();
@@ -202,6 +206,7 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
                 _buildNavItem(1, Icons.agriculture_rounded, 'Farm'),
                 _buildNavItem(2, Icons.explore_rounded, 'Explore'),
                 _buildNavItem(3, Icons.person_rounded, 'Profile'),
+                _buildNavItem(4, Icons.grain, 'Product Price'),
               ],
             ),
           ),
