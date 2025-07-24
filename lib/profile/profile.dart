@@ -93,10 +93,9 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ),
-
-          NavBar(currentIndex: 3),
-
+          const NavBar(currentIndex: 3),
         ],
+
       ),
     );
   }
