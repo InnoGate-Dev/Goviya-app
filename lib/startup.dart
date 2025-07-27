@@ -65,6 +65,7 @@ class _StartupState extends State<Startup> {
               },
               blendMode: BlendMode.darken,
               child: Image.asset(
+                //'assets/images/productsvg.png',
                 'assets/images/start123.png',
                 fit: BoxFit.cover,
               ),
@@ -79,12 +80,11 @@ class _StartupState extends State<Startup> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Spacer(),
-
-                  // Title and tagline
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text( // Use localized app title
+                      Text(
+                        // Use localized app title
                         appLocalizations.appTitle, // 'GOVIYA'
                         style: const TextStyle(
                           color: Colors.white,
@@ -103,8 +103,10 @@ class _StartupState extends State<Startup> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text( // Use localized tagline
-                        appLocalizations.tagline, // 'Empowering farmers with modern solutions'
+                      Text(
+                        // Use localized tagline
+                        appLocalizations
+                            .tagline, // 'Empowering farmers with modern solutions'
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -112,6 +114,52 @@ class _StartupState extends State<Startup> {
                       ),
                     ],
                   ),
+                  // Title and tagline
+                  // Container(
+                  //   padding: const EdgeInsets.all(24),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white.withOpacity(0.15),
+                  //     borderRadius: BorderRadius.circular(20),
+                  //     border: Border.all(
+                  //       color: Colors.white.withOpacity(0.2),
+                  //       width: 1.5,
+                  //     ),
+                  //   ),
+                  //   child: Column(
+                  //     crossAxisAlignment: CrossAxisAlignment.start,
+                  //     children: [
+                  //       Text(
+                  //         // Use localized app title
+                  //         appLocalizations.appTitle, // 'GOVIYA'
+                  //         style: const TextStyle(
+                  //           color: Colors.white,
+                  //           fontSize: 40,
+                  //           fontWeight: FontWeight.bold,
+                  //           letterSpacing: 1.5,
+                  //         ),
+                  //       ),
+                  //       const SizedBox(height: 8),
+                  //       Container(
+                  //         width: 60,
+                  //         height: 4,
+                  //         decoration: BoxDecoration(
+                  //           color: const Color(0xFF0F5505),
+                  //           borderRadius: BorderRadius.circular(10),
+                  //         ),
+                  //       ),
+                  //       const SizedBox(height: 16),
+                  //       Text(
+                  //         // Use localized tagline
+                  //         appLocalizations
+                  //             .tagline, // 'Empowering farmers with modern solutions'
+                  //         style: const TextStyle(
+                  //           color: Colors.white,
+                  //           fontSize: 16,
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                   const Spacer(flex: 5),
 
                   // Buttons section
@@ -132,7 +180,8 @@ class _StartupState extends State<Startup> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text( // Use localized welcome message
+                            Text(
+                              // Use localized welcome message
                               appLocalizations.welcome, // 'Welcome'
                               style: const TextStyle(
                                 color: Colors.white,
@@ -141,8 +190,10 @@ class _StartupState extends State<Startup> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text( // Use localized welcome subtitle
-                              appLocalizations.welcomeSubtitle, // 'Connect with local farmers and vendors'
+                            Text(
+                              // Use localized welcome subtitle
+                              appLocalizations
+                                  .welcomeSubtitle, // 'Connect with local farmers and vendors'
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
@@ -157,7 +208,9 @@ class _StartupState extends State<Startup> {
                               child: ElevatedButton(
                                 onPressed: () {
                                   Navigator.of(context).push(
-                                    MaterialPageRoute(builder: (context) => const LoginScreen()),
+                                    MaterialPageRoute(
+                                      builder: (context) => const LoginScreen(),
+                                    ),
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
@@ -167,7 +220,8 @@ class _StartupState extends State<Startup> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: Text( // Use localized Login button text
+                                child: Text(
+                                  // Use localized Login button text
                                   appLocalizations.login, // 'Login'
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -186,7 +240,10 @@ class _StartupState extends State<Startup> {
                               child: ElevatedButton(
                                 onPressed: () {
                                   Navigator.of(context).push(
-                                    MaterialPageRoute(builder: (context) => const SignupScreen()),
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => const SignupScreen(),
+                                    ),
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
@@ -196,7 +253,8 @@ class _StartupState extends State<Startup> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: Text( // Use localized Register button text
+                                child: Text(
+                                  // Use localized Register button text
                                   appLocalizations.register, // 'Register'
                                   style: const TextStyle(
                                     color: Color(0xFF5C8D69),

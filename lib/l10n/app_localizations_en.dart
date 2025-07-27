@@ -9,17 +9,16 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GOVIYA';
+  String get appTitle => 'SupplyNet LK';
 
   @override
-  String get tagline => 'Empowering farmers with modern solutions...';
+  String get tagline => 'Empowering Businesses with modern solutions...';
 
   @override
   String get welcome => 'Welcome';
 
   @override
-  String get welcomeSubtitle =>
-      'To connect the farmers with Consumers and vendors';
+  String get welcomeSubtitle => 'First SriLankan B2B platform';
 
   @override
   String get login => 'Login';

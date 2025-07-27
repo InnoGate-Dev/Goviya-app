@@ -103,13 +103,13 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'GOVIYA'**
+  /// **'SupplyNet LK'**
   String get appTitle;
 
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
-  /// **'Empowering farmers with modern solutions...'**
+  /// **'Empowering Businesses with modern solutions...'**
   String get tagline;
 
   /// No description provided for @welcome.
@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'To connect the farmers with Consumers and vendors'**
+  /// **'First SriLankan B2B platform'**
   String get welcomeSubtitle;
 
   /// No description provided for @login.

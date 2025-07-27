@@ -120,4 +120,4 @@ flutter:
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/images/splash_logo.png"
+  image_path: "assets/images/logo-2.png"
