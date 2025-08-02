@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:goviya_app/explore/explore.dart';
+import 'package:goviya_app/productPrice/priceList.dart';
 import '../home/home.dart';
 import '../message/message.dart';
 import '../profile/profile.dart';
@@ -8,10 +9,7 @@ import '../util/util.dart';
 class NavBar extends StatefulWidget {
   final int currentIndex;
 
-  const NavBar({
-    Key? key,
-    this.currentIndex = 0,
-  }) : super(key: key);
+  const NavBar({Key? key, this.currentIndex = 0}) : super(key: key);
 
   @override
   State<NavBar> createState() => _NavBarState();
@@ -51,9 +49,9 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
       setState(() {
         isLoading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading user data: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading user data: $e')));
     }
   }
 
@@ -80,15 +78,18 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
         destination = ExploreAdsScreen();
         break;
       case 3:
+        destination = PriceList();
+        break;
+      case 4:
         destination = const ProfilePage();
         break;
       default:
         destination = const HomePage();
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => destination),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (context) => destination));
   }
 
   Widget _buildNavItem(int index, IconData icon, String label) {
@@ -116,25 +117,25 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF4CAF50)
-                        : Colors.transparent,
+                    color:
+                        isSelected
+                            ? const Color(0xFF4CAF50)
+                            : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: isSelected
-                        ? [
-                      BoxShadow(
-                        color: const Color(0xFF4CAF50).withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                        : null,
+                    boxShadow:
+                        isSelected
+                            ? [
+                              BoxShadow(
+                                color: const Color(0xFF4CAF50).withOpacity(0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                            : null,
                   ),
                   child: Icon(
                     icon,
-                    color: isSelected
-                        ? Colors.white
-                        : const Color(0xFF6B7280),
+                    color: isSelected ? Colors.white : const Color(0xFF6B7280),
                     size: 22,
                   ),
                 ),
@@ -144,9 +145,10 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    color: isSelected
-                        ? const Color(0xFF4CAF50)
-                        : const Color(0xFF6B7280),
+                    color:
+                        isSelected
+                            ? const Color(0xFF4CAF50)
+                            : const Color(0xFF6B7280),
                   ),
                   child: Text(label),
                 ),
@@ -201,7 +203,8 @@ class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
                 _buildNavItem(0, Icons.home_rounded, 'Home'),
                 _buildNavItem(1, Icons.agriculture_rounded, 'Farm'),
                 _buildNavItem(2, Icons.explore_rounded, 'Explore'),
-                _buildNavItem(3, Icons.person_rounded, 'Profile'),
+                _buildNavItem(3, Icons.local_florist, 'Pricing'),
+                _buildNavItem(4, Icons.person_rounded, 'Profile'),
               ],
             ),
           ),
