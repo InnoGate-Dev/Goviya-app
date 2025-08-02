@@ -12,7 +12,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-
   bool isLoading = true;
   String? userId;
 
@@ -33,9 +32,9 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         isLoading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading user data: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading user data: $e')));
     }
   }
 
@@ -50,10 +49,7 @@ class _ProfilePageState extends State<ProfilePage> {
           padding: EdgeInsets.only(left: 8.0),
           child: Text(
             "Profile",
-            style: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
           ),
         ),
         actions: [
@@ -62,19 +58,22 @@ class _ProfilePageState extends State<ProfilePage> {
             onSelected: (value) {
               if (value == 1) {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const DeleteAccountScreen()),
+                  MaterialPageRoute(
+                    builder: (context) => const DeleteAccountScreen(),
+                  ),
                 );
               }
             },
-            itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
-              const PopupMenuItem<int>(
-                value: 1,
-                child: ListTile(
-                  leading: Icon(Icons.delete, color: Colors.red),
-                  title: Text('Delete Account'),
-                ),
-              ),
-            ],
+            itemBuilder:
+                (BuildContext context) => <PopupMenuEntry<int>>[
+                  const PopupMenuItem<int>(
+                    value: 1,
+                    child: ListTile(
+                      leading: Icon(Icons.delete, color: Colors.red),
+                      title: Text('Delete Account'),
+                    ),
+                  ),
+                ],
           ),
         ],
       ),
@@ -82,20 +81,20 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           Positioned.fill(
             bottom: 80,
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : userId != null
-                ? ProfileScreen(uid: userId!)
-                : const Center(
-              child: Text(
-                'Unable to load profile',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-            ),
+            child:
+                isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : userId != null
+                    ? ProfileScreen(uid: userId!)
+                    : const Center(
+                      child: Text(
+                        'Unable to load profile',
+                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                      ),
+                    ),
           ),
 
-          NavBar(currentIndex: 3),
-
+          NavBar(currentIndex: 4),
         ],
       ),
     );
