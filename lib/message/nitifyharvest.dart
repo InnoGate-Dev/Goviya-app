@@ -71,7 +71,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
       if (user != null && mounted) {
         setState(() {
           // Check for default pickup address first
-          if (user.defaultPickupAddress != null && user.defaultPickupAddress!.isNotEmpty) {
+          if (user.defaultPickupAddress != null &&
+              user.defaultPickupAddress!.isNotEmpty) {
             _defaultAddress = user.defaultPickupAddress!;
             _hasDefaultAddress = true;
           }
@@ -126,9 +127,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
       setState(() {
         isLoading = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading user data: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading user data: $e')));
     }
   }
 
@@ -140,7 +141,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
         if (_currentPosition != null && !_hasDefaultLocation) {
           _currentPosition = null;
         }
-      } else if (value.trim().isEmpty && _currentPosition == null && !_useAddressAsPickup) {
+      } else if (value.trim().isEmpty &&
+          _currentPosition == null &&
+          !_useAddressAsPickup) {
         _pickupLocationType = 'none';
       }
     });
@@ -188,7 +191,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
       } else if (_useAddressAsPickup && _hasDefaultAddress) {
         _addressController.text = _defaultAddress!;
         _pickupLocationType = 'address';
-      } else if (_addressController.text.trim().isEmpty && !_useAddressAsPickup) {
+      } else if (_addressController.text.trim().isEmpty &&
+          !_useAddressAsPickup) {
         _pickupLocationType = 'none';
       }
     });
@@ -223,7 +227,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
         return 'Using current location coordinates';
       }
     } else if (_addressController.text.trim().isNotEmpty) {
-      if (_hasDefaultAddress && _addressController.text.trim() == _defaultAddress) {
+      if (_hasDefaultAddress &&
+          _addressController.text.trim() == _defaultAddress) {
         return 'Using default pickup address';
       } else {
         return 'Using custom address';
@@ -233,13 +238,16 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   }
 
   bool _validatePickupLocation() {
-    final bool hasAddress = _addressController.text.trim().isNotEmpty || _useAddressAsPickup;
+    final bool hasAddress =
+        _addressController.text.trim().isNotEmpty || _useAddressAsPickup;
     final bool hasLocation = _currentPosition != null;
 
     if (!hasAddress && !hasLocation) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please provide either an address or get current location for pickup'),
+          content: Text(
+            'Please provide either an address or get current location for pickup',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -247,10 +255,15 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     }
 
     // Ensure only one method is being used
-    if (hasAddress && hasLocation && !_useAddressAsPickup && !_hasDefaultLocation) {
+    if (hasAddress &&
+        hasLocation &&
+        !_useAddressAsPickup &&
+        !_hasDefaultLocation) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please use only one pickup location method (either address or location)'),
+          content: Text(
+            'Please use only one pickup location method (either address or location)',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -264,12 +277,18 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
     final String? userId = await getUserId();
     if (userId != null) {
       if (_formKey.currentState!.validate() && _validatePickupLocation()) {
-
         // Collect all product data with proper types
-        final List<ProductData> productsData = _products.map((product) => {
-          'productName': product.nameController.text.trim(),
-          'amount': double.parse(product.amountController.text.trim()),
-        }).toList();
+        final List<ProductData> productsData =
+            _products
+                .map(
+                  (product) => {
+                    'productName': product.nameController.text.trim(),
+                    'amount': double.parse(
+                      product.amountController.text.trim(),
+                    ),
+                  },
+                )
+                .toList();
 
         // Prepare pickup location data with proper types
         final PickupLocationData pickupLocationData = {};
@@ -278,18 +297,21 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
           pickupLocationData['type'] = 'address';
           pickupLocationData['default_pickup_address'] = _defaultAddress ?? '';
           pickupLocationData['isDefault'] = true;
-        } else if (_addressController.text.trim().isNotEmpty && _currentPosition == null) {
+        } else if (_addressController.text.trim().isNotEmpty &&
+            _currentPosition == null) {
           pickupLocationData['type'] = 'address';
-          pickupLocationData['default_pickup_address'] = _addressController.text.trim();
-          pickupLocationData['isDefault'] = _hasDefaultAddress &&
+          pickupLocationData['default_pickup_address'] =
+              _addressController.text.trim();
+          pickupLocationData['isDefault'] =
+              _hasDefaultAddress &&
               _addressController.text.trim() == _defaultAddress;
         } else if (_currentPosition != null) {
           pickupLocationData['type'] = 'coordinates';
           pickupLocationData['latitude'] = _currentPosition!.latitude;
           pickupLocationData['longitude'] = _currentPosition!.longitude;
           pickupLocationData['accuracy'] = _currentPosition!.accuracy;
-          pickupLocationData['isDefault'] = _hasDefaultLocation &&
-              _currentPosition == _defaultLocation;
+          pickupLocationData['isDefault'] =
+              _hasDefaultLocation && _currentPosition == _defaultLocation;
         }
 
         try {
@@ -390,9 +412,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -431,10 +451,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Fill in the details about your harvest to notify buyers',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 32),
 
@@ -485,7 +502,10 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             if (_products.length > 1)
                               IconButton(
                                 onPressed: () => _removeProduct(index),
-                                icon: const Icon(Icons.remove_circle, color: Colors.red),
+                                icon: const Icon(
+                                  Icons.remove_circle,
+                                  color: Colors.red,
+                                ),
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
                               ),
@@ -493,7 +513,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Product Name
+                        // Product Name with TypeAhead
                         const Text(
                           'Product Name',
                           style: TextStyle(
@@ -503,52 +523,71 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        TypeAheadFormField(
-                          textFieldConfiguration: TextFieldConfiguration(
-                            controller: _products[index].nameController,
-                            decoration: InputDecoration(
-                              hintText: 'Enter product name',
-                              hintStyle: const TextStyle(color: Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: Colors.grey),
+                        TypeAheadField<String>(
+                          controller: _products[index].nameController,
+                          builder: (context, controller, focusNode) {
+                            return TextFormField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              decoration: InputDecoration(
+                                hintText: 'Enter product name',
+                                hintStyle: const TextStyle(color: Colors.grey),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(
+                                    color: Colors.green,
+                                  ),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
                               ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                borderSide: const BorderSide(color: Colors.green),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            ),
-                          ),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Please enter product name';
+                                }
+                                if (value.trim().length < 2) {
+                                  return 'Product name must be at least 2 characters';
+                                }
+                                return null;
+                              },
+                            );
+                          },
                           suggestionsCallback: (pattern) async {
                             final input = pattern.trim().toLowerCase();
                             if (input.isEmpty) return [];
 
-                            final snapshot = await FirebaseFirestore.instance
-                                .collection('product_data')
-                                .where('name', isGreaterThanOrEqualTo: input)
-                                .where('name', isLessThan: input + 'z')
-                                .limit(5)
-                                .get();
+                            try {
+                              final snapshot =
+                                  await FirebaseFirestore.instance
+                                      .collection('product_data')
+                                      .where(
+                                        'name',
+                                        isGreaterThanOrEqualTo: input,
+                                      )
+                                      .where('name', isLessThan: input + 'z')
+                                      .limit(5)
+                                      .get();
 
-                            return snapshot.docs.map((doc) => doc['name'].toString()).toList();
+                              return snapshot.docs
+                                  .map((doc) => doc['name'].toString())
+                                  .toList();
+                            } catch (e) {
+                              return <String>[];
+                            }
                           },
                           itemBuilder: (context, suggestion) {
-                            return ListTile(
-                              title: Text(suggestion),
-                            );
+                            return ListTile(title: Text(suggestion));
                           },
-                          onSuggestionSelected: (suggestion) {
+                          onSelected: (suggestion) {
                             _products[index].nameController.text = suggestion;
-                          },
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter product name';
-                            }
-                            if (value.trim().length < 2) {
-                              return 'Product name must be at least 2 characters';
-                            }
-                            return null;
                           },
                         ),
 
@@ -578,7 +617,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _products[index].amountController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           decoration: InputDecoration(
                             hintText: 'Enter amount',
                             hintStyle: const TextStyle(color: Colors.grey),
@@ -601,7 +642,9 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             if (value == null || value.trim().isEmpty) {
                               return 'Please enter amount';
                             }
-                            final double? number = double.tryParse(value.trim());
+                            final double? number = double.tryParse(
+                              value.trim(),
+                            );
                             if (number == null || number <= 0) {
                               return 'Please enter valid amount greater than 0';
                             }
@@ -641,7 +684,8 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 'Current: ${_getPickupLocationSummary()}',
                 style: TextStyle(
                   fontSize: 12,
-                  color: _pickupLocationType == 'none' ? Colors.red : Colors.green,
+                  color:
+                      _pickupLocationType == 'none' ? Colors.red : Colors.green,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -696,18 +740,25 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 enabled: !_shouldDisableAddressField(),
                 onChanged: _onAddressChanged,
                 decoration: InputDecoration(
-                  hintText: _useAddressAsPickup
-                      ? 'Using default pickup address'
-                      : _currentPosition != null
-                      ? 'Location coordinates are being used'
-                      : 'Enter pickup location address',
+                  hintText:
+                      _useAddressAsPickup
+                          ? 'Using default pickup address'
+                          : _currentPosition != null
+                          ? 'Location coordinates are being used'
+                          : 'Enter pickup location address',
                   hintStyle: TextStyle(
-                    color: _shouldDisableAddressField() ? Colors.grey.shade400 : Colors.grey,
+                    color:
+                        _shouldDisableAddressField()
+                            ? Colors.grey.shade400
+                            : Colors.grey,
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(
-                      color: _shouldDisableAddressField() ? Colors.grey.shade300 : Colors.grey,
+                      color:
+                          _shouldDisableAddressField()
+                              ? Colors.grey.shade300
+                              : Colors.grey,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
@@ -719,7 +770,10 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                     borderSide: BorderSide(color: Colors.grey.shade300),
                   ),
                   filled: _shouldDisableAddressField(),
-                  fillColor: _shouldDisableAddressField() ? Colors.grey.shade100 : null,
+                  fillColor:
+                      _shouldDisableAddressField()
+                          ? Colors.grey.shade100
+                          : null,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -727,53 +781,6 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // const Center(
-              //   child: Text(
-              //     '-- OR --',
-              //     style: TextStyle(
-              //       fontSize: 16,
-              //       fontWeight: FontWeight.w500,
-              //       color: Colors.grey,
-              //     ),
-              //   ),
-              // ),
-              // const SizedBox(height: 16),
-
-              // Current Location Section
-              // const Text(
-              //   'Current Location',
-              //   style: TextStyle(
-              //     fontSize: 16,
-              //     fontWeight: FontWeight.w500,
-              //     color: Colors.black,
-              //   ),
-              // ),
-              // const SizedBox(height: 8),
-              //
-              // Row(
-              //   children: [
-              //     Expanded(
-              //       child: LocationButton(
-              //         onLocationObtained: _handleLocationObtained,
-              //         isButtonDisabled: _shouldDisableLocationButton(),
-              //       ),
-              //     ),
-              //     if (_currentPosition != null)
-              //       Container(
-              //         margin: const EdgeInsets.only(left: 8),
-              //         child: IconButton(
-              //           onPressed: _clearCurrentLocation,
-              //           icon: const Icon(Icons.clear, color: Colors.red),
-              //           tooltip: 'Clear location',
-              //           style: IconButton.styleFrom(
-              //             backgroundColor: Colors.red.shade50,
-              //             foregroundColor: Colors.red,
-              //           ),
-              //         ),
-              //       ),
-              //   ],
-              // ),
 
               // Display current location status
               if (_currentPosition != null)
@@ -787,14 +794,19 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.check_circle, color: Colors.green.shade600, size: 20),
+                      Icon(
+                        Icons.check_circle,
+                        color: Colors.green.shade600,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _hasDefaultLocation && _currentPosition == _defaultLocation
+                              _hasDefaultLocation &&
+                                      _currentPosition == _defaultLocation
                                   ? 'Default location coordinates:'
                                   : 'Current location coordinates:',
                               style: TextStyle(
@@ -805,7 +817,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                             ),
                             Text(
                               'Lat: ${_currentPosition!.latitude.toStringAsFixed(6)}, '
-                                  'Lng: ${_currentPosition!.longitude.toStringAsFixed(6)}',
+                              'Lng: ${_currentPosition!.longitude.toStringAsFixed(6)}',
                               style: TextStyle(
                                 color: Colors.green.shade700,
                                 fontSize: 11,
@@ -817,35 +829,6 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                     ],
                   ),
                 ),
-
-              // Warning for disabled location button
-              // if (_shouldDisableLocationButton())
-              //   Container(
-              //     margin: const EdgeInsets.only(top: 8),
-              //     padding: const EdgeInsets.all(12),
-              //     decoration: BoxDecoration(
-              //       color: Colors.orange.shade50,
-              //       borderRadius: BorderRadius.circular(8),
-              //       border: Border.all(color: Colors.orange.shade200),
-              //     ),
-              //     child: Row(
-              //       children: [
-              //         Icon(Icons.info, color: Colors.orange.shade600, size: 20),
-              //         const SizedBox(width: 8),
-              //         Expanded(
-              //           child: Text(
-              //             'Location button is disabled because an address is already set. Clear the address to use location.',
-              //             style: TextStyle(
-              //               color: Colors.orange.shade700,
-              //               fontSize: 12,
-              //             ),
-              //           ),
-              //         ),
-              //       ],
-              //     ),
-              //   ),
-
-              //const SizedBox(height: 24),
 
               // Notes Section
               const Text(
@@ -896,10 +879,7 @@ class _NotifyHarvestScreenState extends State<NotifyHarvestScreen> {
                   ),
                   child: const Text(
                     'Submit Harvest Notification',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
